@@ -32,7 +32,15 @@ Used at 1440 (desktop, main) and 390 (phone, must work, animation simplified is 
 
 ## Decided by Rufus (2026-11-28, after mood board 1)
 
-- **Mono, definitely.** Plus images.
+- **Mono is in the mix, not everywhere.** Rufus first said "I definitely think we want mono", then clarified: "I wasn't saying you had to use monospace… the Datopian brand ideas didn't use monospace. You don't need to use that all everywhere. That might be too much." So: mono for labels, numbers and small parts; reading and display type is open (the Datopian deck used a serif line and Didone year numerals).
+- **Images, and this is the direction.** On board 1: "the examples you had were really beautiful and spot on… this is the direction we want to go in". Per picture, in his words:
+  - Beetle drawer: "so beautiful".
+  - Herbarium specimens: "I like".
+  - Split-flap board: liked "mainly because of the yellow. It's just really beautiful."
+  - Departure Mono: "sort of cool screenshot", but "I'm not saying to follow it".
+  - Barograph: "not so attractive" (though he liked "the instrument pictures" as a kind).
+  - Making Software: "a bit cold".
+- **The Datopian deck "is maybe more coherent or mixes in here".** Treat it as a strong reference to blend with the object pictures.
 - **Match the app.** The deck's chosen design (`DESIGN.md` "The Deck" and `docs/mockups/chosen.html` on main) is the visual base: white, near-black ink, 1px grey rules, IBM Plex Mono for brand, counts, hosts, dates and keys, IBM Plex Sans for titles and prose, square corners, one accent in DataHub orange (`#fb923c` fill, `#ea580c` text). The site may push further (bigger type, images) but must look like the same product.
 - **The history of data as imagery and a second story.** From the Datopian deck "Data driving the world forward": Nightingale, Booth, Minard, the Babylonian map, Copernicus, a dated timeline. Resonant for why people curate data insights. Not to be adopted wholesale.
 - Mood board 1 was "fine": objects and labelled collections stay in the mix.
