@@ -2,6 +2,14 @@
 
 Running log of what DataDeck is for. Newest first. Raw ideas go here before they harden into [PRODUCT.md](../PRODUCT.md) or Beads.
 
+## 2026-11-28 — Rufus: direction approved, plus posting and site
+
+- Approved the deck direction: Mine (status) plus Found (scrapbook), with the viewer secondary. Now in [PRODUCT.md](../PRODUCT.md).
+- Mission control matters because looking at his own datasets often prompts a post about them.
+- **Posting is the big gap**: a background social media manager for data. Routes: Zernio, his own X account, or automating Chrome to post. Also post stories to DataHub.
+- **Build the website in parallel** with the product: write the offer, branding and feel. Plain HTML is fine, Flowershow optional. Hero animation inspired by https://code.storage/ (feel, not copy).
+- Side story worth telling: built on GPUI (Zed's GPU UI framework), novel and extremely fast.
+
 ## 2026-11-28 — Rufus: direction check
 
 What Rufus said (paraphrased from dictation):
