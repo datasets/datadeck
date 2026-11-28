@@ -36,6 +36,14 @@ Decided by Rufus (2026-11-28): the reader is **data curators**, with people who 
 
 **The competitor** is the scatter (bookmarks, tabs, notes, Are.na or Pinterest boards that don't know what data is) and, for sharing, not posting at all.
 
+## Why it matters: data has always moved the world (added 2026-11-28)
+
+Rufus's prompt, after reading the Datopian brand deck "Data driving the world forward": why does anyone curate data? Because data gives insight, and insight changes things. Florence Nightingale's mortality diagram (1858) changed army hospitals. Charles Booth's poverty map (1898) helped bring in old-age pensions and school meals. Minard drew Napoleon's march on one sheet. The Babylonian world map is a dataset in clay. Each of them was a person who collected data, saw what it said, and showed it to others.
+
+DataDeck puts you in that line. What you curate isn't just files; it's **data insights and data stories**: the series, the chart and the sentence about what it shows. The page can carry this as a quiet second story beside the product: a running timeline of moments when data moved the world, ending with today, where the job is the same and the tool is a deck.
+
+Not the Datopian language as-is. Candidate lines: "Data has been moving the world forward for centuries. Here's where you keep yours." / "Nightingale had a notebook. You have a deck."
+
 ## The big idea
 
 **One live collection.** Pinterest and Cosmos showed that people love collecting. For data, a pin that never changes is half the story, because data updates. DataDeck is a collection that stays alive. Everything you pin and everything you make sits on one deck that shows what changed. Seeing what changed is what makes you want to share it, so every card can become a post.

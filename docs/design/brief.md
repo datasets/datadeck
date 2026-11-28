@@ -30,6 +30,13 @@ Used at 1440 (desktop, main) and 390 (phone, must work, animation simplified is 
 - Content follows narrative.md (aspirational launch-day copy, no "works today" caveats).
 - No publishing without Rufus's yes.
 
+## Decided by Rufus (2026-11-28, after mood board 1)
+
+- **Mono, definitely.** Plus images.
+- **Match the app.** The deck's chosen design (`DESIGN.md` "The Deck" and `docs/mockups/chosen.html` on main) is the visual base: white, near-black ink, 1px grey rules, IBM Plex Mono for brand, counts, hosts, dates and keys, IBM Plex Sans for titles and prose, square corners, one accent in DataHub orange (`#fb923c` fill, `#ea580c` text). The site may push further (bigger type, images) but must look like the same product.
+- **The history of data as imagery and a second story.** From the Datopian deck "Data driving the world forward": Nightingale, Booth, Minard, the Babylonian map, Copernicus, a dated timeline. Resonant for why people curate data insights. Not to be adopted wholesale.
+- Mood board 1 was "fine": objects and labelled collections stay in the mix.
+
 ## Hypotheses to test on the board (not decisions)
 
 - **Monospace-led type.** Rufus: "I would definitely be going something pretty monospace. I'm not saying for sure, maybe try it."
