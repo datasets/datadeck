@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="160" height="160" shape-rendering="crispEdges" role="img" aria-label="DataDeck flap mark">
+  <title>DataDeck flap mark</title>
+  <rect width="16" height="16" fill="#121211"/>
+  <rect x="0" y="7.6" width="16" height=".5" fill="#fff"/>
+  <rect x="0" y="7" width="1" height="1.7" fill="#fff"/>
+  <rect x="15" y="7" width="1" height="1.7" fill="#fff"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" fill="#ffe600" shape-rendering="geometricPrecision"/>
+</svg>

@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck — mark options</title>
+<!--
+  Stage 3 of the look-and-feel process: six options for the mark. Standalone; no build step.
+  Each mark is also saved on its own in marks/*.svg. Pixel marks sit on a 16 x 12 grid.
+-->
+<link rel="icon" href="marks/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121211; --paper:#ffffff; --sheet:#f6f4ef; --rule:#cfccc3; --mute:#6c6a64;
+  --y:#ffe600; --orange-ink:#ea580c;
+  --didone:"Bodoni Moda","Bodoni 72","Didot","Playfair Display",Georgia,serif;
+  --serif:"Source Serif 4","Source Serif Pro","Iowan Old Style",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --gut:80px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sheet);color:#3b3a36;font:400 12.5px/1.55 var(--mono);border-top:6px solid var(--ink);-webkit-font-smoothing:antialiased}
+p{margin:0}
+.wrap{max-width:1440px;margin:0 auto;padding:34px var(--gut) 72px}
+h3{font:500 12.5px/1 var(--mono);margin:0 0 30px;display:flex;justify-content:space-between;gap:20px;color:var(--ink)}
+h3 span:last-child{color:var(--mute);font-weight:400}
+.lede{font:400 19px/1.45 var(--serif);color:var(--ink);max-width:800px;margin-bottom:56px}
+.lede em{font-style:italic}
+
+.opt{margin-bottom:64px}
+h4{font:400 11.5px/1 var(--mono);color:var(--mute);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:20px}
+h4 b{font-weight:500;color:var(--ink);margin-right:10px}
+h4 span:first-child{color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{--ground:var(--paper);background:var(--ground);color:var(--ink);border:1px solid var(--rule);padding:0 36px;min-width:0}
+.panel.ink{--ground:var(--ink);color:#fff;border-color:var(--ink)}
+.big-row{height:216px;display:flex;align-items:center;justify-content:center}
+.small-row{display:flex;align-items:flex-end;gap:40px;padding:18px 0 20px;border-top:1px solid var(--rule)}
+.panel.ink .small-row{border-top-color:#3a3936}
+.cellx{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cellx:first-child{margin-right:auto}
+.cellx small{font:400 10.5px/1 var(--mono);color:var(--mute)}
+.panel.ink .cellx small{color:#8d8a82}
+.favs{display:flex;align-items:flex-end;height:32px}
+
+/* marks */
+svg.px{display:block;flex:none}
+.k{fill:currentColor}.y{fill:var(--y)}.g{fill:var(--ground)}
+.lock{display:inline-flex;align-items:center;gap:9px;height:27px}
+.lock.l{gap:22px;height:auto}
+.wm{font:600 27px/1 var(--didone);font-optical-sizing:auto;letter-spacing:-.015em;white-space:nowrap}
+.wm.big{font-size:76px;letter-spacing:-.018em}
+.wm.tuned{letter-spacing:-.022em}
+.lock.wo{align-items:flex-end;gap:10px}
+.lock.wo .rule{display:block;width:44px;height:1px;background:currentColor;margin-bottom:5px}
+.lock.l.wo{gap:26px}
+.lock.l.wo .wm{font-size:96px}
+.lock.l.wo .rule{width:150px;height:2px;margin-bottom:17px}
+.dfav{display:flex;align-items:center;justify-content:center;background:currentColor;font-family:var(--didone);font-weight:600;line-height:1;overflow:hidden}
+.dfav b{color:var(--ground);font-weight:600;transform:translateY(-4%)}
+
+/* the walk */
+.extra{margin-top:16px}
+.track{position:relative;height:84px;background:var(--paper);border:1px solid var(--rule);overflow:hidden;color:var(--ink)}
+.track i{position:absolute;left:0;right:0;bottom:12px;height:1px;background:var(--ink)}
+.run{position:absolute;left:-95px;bottom:13px;animation:run 30s steps(270,end) infinite}
+.walker .f{visibility:hidden;animation:fr 0.66s step-end infinite}
+.walker .f1{animation-delay:0s}
+.walker .f2{animation-delay:-0.495s}
+.walker .f3{animation-delay:-0.330s}
+.walker .f4{animation-delay:-0.165s}
+@keyframes fr{0%{visibility:visible}25%{visibility:hidden}100%{visibility:hidden}}
+@keyframes run{to{transform:translateX(1350px)}}
+@media (prefers-reduced-motion:reduce){
+  .run{animation:none;left:40px}
+  .walker .f{animation:none}
+  .walker .f1{visibility:visible}
+}
+.cap{font:400 11px/1.4 var(--mono);color:var(--mute);margin-top:8px}
+
+.notes{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.notes p{display:grid;grid-template-columns:52px 1fr;gap:8px;max-width:560px}
+.notes b,.rec b{font-weight:500;color:var(--ink)}
+
+.rec{border-top:6px solid var(--ink);padding-top:26px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:40px}
+.rec h4{margin-bottom:14px}
+.rec .say{font:400 21px/1.4 var(--serif);color:var(--ink)}
+.rec .say em{font-style:italic}
+.rec p + p{margin-top:10px}
+.rec .show{display:flex;align-items:center;gap:20px;margin-top:20px;color:var(--ink)}
+.empty{background:var(--paper);border:1px dashed #b9b6ad;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink);margin-top:14px}
+.empty span{font:400 11px/1 var(--mono);color:var(--mute)}
+.files{margin-top:56px;color:var(--mute);font-size:11.5px}
+@media (max-width:900px){
+  :root{--gut:20px}
+  .pair,.notes,.rec{grid-template-columns:1fr}
+  .wm.big{font-size:44px}.lock.l.wo .wm{font-size:54px}.lock.l.wo .rule{width:60px;margin-bottom:9px}
+  .big-row{height:170px}.panel{padding:0 18px}.small-row{gap:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h3><span>DataDeck &mdash; the mark, six options</span><span>stage 3 specimen; marks at 120 px, nav size, and 32 / 16 px favicon, on white and on ink</span></h3>
+  <p class="lede">Rufus&rsquo;s idea: <em>an elephant for data</em>, because elephants remember; small, elegant, made of blocky pixels, pushing pieces of data around. Two elephants, one lockup, and three quieter marks to test it against.</p>
+
+  <section class="opt">
+    <h4><span><b>1</b> Pixel elephant A</span><span>side view, 16 &times; 12, pushing a card</span></h4>
+    <div class="pair">
+      <div class="panel white">
+        <div class="big-row"><svg class="px " width="160" height="120" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+      <div class="panel ink">
+        <div class="big-row"><svg class="px " width="160" height="120" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Says</b><span>It remembers, and it is busy: a small animal doing the app&rsquo;s job, moving the one card that changed.</span></p>
+      <p><b>Risk</b><span>A mascot sets a playful tone before the Didone can set a serious one; drawn any larger than a few dozen pixels it turns from elegant to cute.</span></p>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h4><span><b>2</b> Pixel elephant B</span><span>the calf, 16 &times; 12, card on its back; walks below</span></h4>
+    <div class="pair">
+      <div class="panel white">
+        <div class="big-row"><svg class="px " width="160" height="120" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="1" width="4" height="1" class="y"/>
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="2" y="2" width="4" height="1" class="y"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="15" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="3" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+</svg></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="1" width="4" height="1" class="y"/>
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="2" y="2" width="4" height="1" class="y"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="15" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="3" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="8" y="3" width="4" height="1" class="k"/>
+  <rect x="2" y="4" width="4" height="1" class="y"/>
+  <rect x="7" y="4" width="6" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="y"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="1" y="6" width="5" height="1" class="k"/>
+  <rect x="7" y="6" width="2" height="1" class="k"/>
+  <rect x="10" y="6" width="4" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="7" height="1" class="k"/>
+  <rect x="0" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="5" height="1" class="k"/>
+  <rect x="8" y="8" width="3" height="1" class="k"/>
+  <rect x="13" y="8" width="1" height="1" class="k"/>
+  <rect x="15" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="k"/>
+  <rect x="2" y="10" width="9" height="1" class="k"/>
+  <rect x="2" y="11" width="9" height="1" class="k"/>
+  <rect x="2" y="12" width="2" height="1" class="k"/>
+  <rect x="5" y="12" width="1" height="1" class="k"/>
+  <rect x="7" y="12" width="1" height="1" class="k"/>
+  <rect x="9" y="12" width="2" height="1" class="k"/>
+  <rect x="2" y="13" width="2" height="1" class="k"/>
+  <rect x="5" y="13" width="1" height="1" class="k"/>
+  <rect x="7" y="13" width="1" height="1" class="k"/>
+  <rect x="9" y="13" width="2" height="1" class="k"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="8" y="3" width="4" height="1" class="k"/>
+  <rect x="2" y="4" width="4" height="1" class="y"/>
+  <rect x="7" y="4" width="6" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="y"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="1" y="6" width="5" height="1" class="k"/>
+  <rect x="7" y="6" width="2" height="1" class="k"/>
+  <rect x="10" y="6" width="4" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="7" height="1" class="k"/>
+  <rect x="0" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="5" height="1" class="k"/>
+  <rect x="8" y="8" width="3" height="1" class="k"/>
+  <rect x="13" y="8" width="1" height="1" class="k"/>
+  <rect x="15" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="k"/>
+  <rect x="2" y="10" width="9" height="1" class="k"/>
+  <rect x="2" y="11" width="9" height="1" class="k"/>
+  <rect x="2" y="12" width="2" height="1" class="k"/>
+  <rect x="5" y="12" width="1" height="1" class="k"/>
+  <rect x="7" y="12" width="1" height="1" class="k"/>
+  <rect x="9" y="12" width="2" height="1" class="k"/>
+  <rect x="2" y="13" width="2" height="1" class="k"/>
+  <rect x="5" y="13" width="1" height="1" class="k"/>
+  <rect x="7" y="13" width="1" height="1" class="k"/>
+  <rect x="9" y="13" width="2" height="1" class="k"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+      <div class="panel ink">
+        <div class="big-row"><svg class="px " width="160" height="120" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="1" width="4" height="1" class="y"/>
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="2" y="2" width="4" height="1" class="y"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="15" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="3" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+</svg></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="1" width="4" height="1" class="y"/>
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="2" y="2" width="4" height="1" class="y"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="15" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="3" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="8" y="3" width="4" height="1" class="k"/>
+  <rect x="2" y="4" width="4" height="1" class="y"/>
+  <rect x="7" y="4" width="6" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="y"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="1" y="6" width="5" height="1" class="k"/>
+  <rect x="7" y="6" width="2" height="1" class="k"/>
+  <rect x="10" y="6" width="4" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="7" height="1" class="k"/>
+  <rect x="0" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="5" height="1" class="k"/>
+  <rect x="8" y="8" width="3" height="1" class="k"/>
+  <rect x="13" y="8" width="1" height="1" class="k"/>
+  <rect x="15" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="k"/>
+  <rect x="2" y="10" width="9" height="1" class="k"/>
+  <rect x="2" y="11" width="9" height="1" class="k"/>
+  <rect x="2" y="12" width="2" height="1" class="k"/>
+  <rect x="5" y="12" width="1" height="1" class="k"/>
+  <rect x="7" y="12" width="1" height="1" class="k"/>
+  <rect x="9" y="12" width="2" height="1" class="k"/>
+  <rect x="2" y="13" width="2" height="1" class="k"/>
+  <rect x="5" y="13" width="1" height="1" class="k"/>
+  <rect x="7" y="13" width="1" height="1" class="k"/>
+  <rect x="9" y="13" width="2" height="1" class="k"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="8" y="3" width="4" height="1" class="k"/>
+  <rect x="2" y="4" width="4" height="1" class="y"/>
+  <rect x="7" y="4" width="6" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="y"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="1" y="6" width="5" height="1" class="k"/>
+  <rect x="7" y="6" width="2" height="1" class="k"/>
+  <rect x="10" y="6" width="4" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="7" height="1" class="k"/>
+  <rect x="0" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="5" height="1" class="k"/>
+  <rect x="8" y="8" width="3" height="1" class="k"/>
+  <rect x="13" y="8" width="1" height="1" class="k"/>
+  <rect x="15" y="8" width="1" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="k"/>
+  <rect x="2" y="10" width="9" height="1" class="k"/>
+  <rect x="2" y="11" width="9" height="1" class="k"/>
+  <rect x="2" y="12" width="2" height="1" class="k"/>
+  <rect x="5" y="12" width="1" height="1" class="k"/>
+  <rect x="7" y="12" width="1" height="1" class="k"/>
+  <rect x="9" y="12" width="2" height="1" class="k"/>
+  <rect x="2" y="13" width="2" height="1" class="k"/>
+  <rect x="5" y="13" width="1" height="1" class="k"/>
+  <rect x="7" y="13" width="1" height="1" class="k"/>
+  <rect x="9" y="13" width="2" height="1" class="k"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="extra"><div class="track"><div class="run"><svg class="px walker" width="95" height="60" viewBox="0 0 19 12" shape-rendering="crispEdges" role="img" aria-label="The calf walks, pushing a card">
+<g class="f f1">
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="13" y="8" width="2" height="1" class="k"/>
+  <rect x="16" y="8" width="3" height="1" class="y"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="14" y="9" width="2" height="1" class="k"/>
+  <rect x="16" y="9" width="3" height="1" class="y"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="16" y="10" width="3" height="1" class="y"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+  <rect x="16" y="11" width="3" height="1" class="y"/>
+</g>
+<g class="f f2">
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="13" y="8" width="2" height="1" class="k"/>
+  <rect x="16" y="8" width="3" height="1" class="y"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="14" y="9" width="2" height="1" class="k"/>
+  <rect x="16" y="9" width="3" height="1" class="y"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="16" y="10" width="3" height="1" class="y"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+  <rect x="16" y="11" width="3" height="1" class="y"/>
+</g>
+<g class="f f3">
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="13" y="8" width="2" height="1" class="k"/>
+  <rect x="16" y="8" width="3" height="1" class="y"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="14" y="9" width="2" height="1" class="k"/>
+  <rect x="16" y="9" width="3" height="1" class="y"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="16" y="10" width="3" height="1" class="y"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+  <rect x="16" y="11" width="3" height="1" class="y"/>
+</g>
+<g class="f f4">
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="13" y="8" width="2" height="1" class="k"/>
+  <rect x="16" y="8" width="3" height="1" class="y"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="14" y="9" width="2" height="1" class="k"/>
+  <rect x="16" y="9" width="3" height="1" class="y"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="16" y="10" width="3" height="1" class="y"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="16" y="11" width="3" height="1" class="y"/>
+</g>
+</svg></div><i></i></div><p class="cap">4-frame walk, 5 px per pixel, 6 frames a second. Stands still under prefers-reduced-motion.</p></div>
+    <div class="notes">
+      <p><b>Says</b><span>I&rsquo;ll carry that. Rounder and younger, curled trunk, the card riding on its back; the friendlier of the two, and the clearer silhouette at 16 px.</span></p>
+      <p><b>Risk</b><span>Closer to a toy than a collector&rsquo;s cabinet, and a card on its back is luggage: it carries data, it does not move it.</span></p>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h4><span><b>3</b> Elephant + wordmark</span><span>elephant A beside Bodoni Moda 600</span></h4>
+    <div class="pair">
+      <div class="panel white">
+        <div class="big-row"><span class="lock l"><svg class="px " width="96" height="72" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm big">DataDeck</span></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+      <div class="panel ink">
+        <div class="big-row"><span class="lock l"><svg class="px " width="96" height="72" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm big">DataDeck</span></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px " width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="2" width="4" height="1" class="k"/>
+  <rect x="1" y="3" width="10" height="1" class="k"/>
+  <rect x="1" y="4" width="4" height="1" class="k"/>
+  <rect x="6" y="4" width="6" height="1" class="k"/>
+  <rect x="0" y="5" width="5" height="1" class="k"/>
+  <rect x="6" y="5" width="3" height="1" class="k"/>
+  <rect x="10" y="5" width="3" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="3" height="1" class="k"/>
+  <rect x="6" y="6" width="7" height="1" class="k"/>
+  <rect x="0" y="7" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="4" height="1" class="k"/>
+  <rect x="7" y="7" width="3" height="1" class="k"/>
+  <rect x="11" y="7" width="2" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="1" y="9" width="9" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="1" y="10" width="9" height="1" class="k"/>
+  <rect x="12" y="10" width="1" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="6" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="12" y="11" width="1" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+  <rect x="1" y="12" width="2" height="1" class="k"/>
+  <rect x="4" y="12" width="1" height="1" class="k"/>
+  <rect x="6" y="12" width="1" height="1" class="k"/>
+  <rect x="8" y="12" width="2" height="1" class="k"/>
+  <rect x="13" y="12" width="3" height="1" class="y"/>
+  <rect x="1" y="13" width="2" height="1" class="k"/>
+  <rect x="4" y="13" width="1" height="1" class="k"/>
+  <rect x="8" y="13" width="2" height="1" class="k"/>
+  <rect x="13" y="13" width="3" height="1" class="y"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Says</b><span>A serious name with a small creature at the door: the Didone carries the history, the pixels carry the software.</span></p>
+      <p><b>Risk</b><span>Two voices in one lockup. It only holds if the elephant stays small, no taller than the capital D.</span></p>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h4><span><b>4</b> The flap</span><span>ink split-flap tile, yellow flap mid-turn</span></h4>
+    <div class="pair">
+      <div class="panel white">
+        <div class="big-row"><span class="lock l"><svg class="px" width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="0" y="7.6" width="16" height=".5" class="g"/>
+  <rect x="0" y="7" width="1" height="1.7" class="g"/>
+  <rect x="15" y="7" width="1" height="1.7" class="g"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" class="y" shape-rendering="geometricPrecision"/>
+</svg><span class="wm big">DataDeck</span></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px" width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="0" y="7.6" width="16" height=".5" class="g"/>
+  <rect x="0" y="7" width="1" height="1.7" class="g"/>
+  <rect x="15" y="7" width="1" height="1.7" class="g"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" class="y" shape-rendering="geometricPrecision"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="0" y="7.6" width="16" height=".5" class="g"/>
+  <rect x="0" y="7" width="1" height="1.7" class="g"/>
+  <rect x="15" y="7" width="1" height="1.7" class="g"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" class="y" shape-rendering="geometricPrecision"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="2" y="8" width="12" height="5" class="y"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+      <div class="panel ink">
+        <div class="big-row"><span class="lock l"><svg class="px" width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="0" y="7.6" width="16" height=".5" class="g"/>
+  <rect x="0" y="7" width="1" height="1.7" class="g"/>
+  <rect x="15" y="7" width="1" height="1.7" class="g"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" class="y" shape-rendering="geometricPrecision"/>
+</svg><span class="wm big">DataDeck</span></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px" width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="0" y="7.6" width="16" height=".5" class="g"/>
+  <rect x="0" y="7" width="1" height="1.7" class="g"/>
+  <rect x="15" y="7" width="1" height="1.7" class="g"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" class="y" shape-rendering="geometricPrecision"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="0" y="7.6" width="16" height=".5" class="g"/>
+  <rect x="0" y="7" width="1" height="1.7" class="g"/>
+  <rect x="15" y="7" width="1" height="1.7" class="g"/>
+  <polygon points="2.6,8.1 13.4,8.1 14.2,12.6 1.8,12.6" class="y" shape-rendering="geometricPrecision"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect width="16" height="16" class="k"/>
+  <rect x="2" y="8" width="12" height="5" class="y"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Says</b><span>Something just changed. The site&rsquo;s own device for &ldquo;what moved&rdquo;, reduced to one tile.</span></p>
+      <p><b>Risk</b><span>Abstract: without the departures board beside it, it is a black square with a yellow stripe, and many apps own a black square.</span></p>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h4><span><b>5</b> The drawer</span><span>nine cells, one of them changed</span></h4>
+    <div class="pair">
+      <div class="panel white">
+        <div class="big-row"><span class="lock l"><svg class="px" width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg><span class="wm big">DataDeck</span></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px" width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+      <div class="panel ink">
+        <div class="big-row"><span class="lock l"><svg class="px" width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg><span class="wm big">DataDeck</span></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><svg class="px" width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg><span class="wm nav">DataDeck</span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><svg class="px" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="0" y="0" width="4" height="4" class="k"/>
+  <rect x="6" y="0" width="4" height="4" class="k"/>
+  <rect x="12" y="0" width="4" height="4" class="k"/>
+  <rect x="0" y="6" width="4" height="4" class="k"/>
+  <rect x="6" y="6" width="4" height="4" class="k"/>
+  <rect x="12" y="6" width="4" height="4" class="y"/>
+  <rect x="0" y="12" width="4" height="4" class="k"/>
+  <rect x="6" y="12" width="4" height="4" class="k"/>
+  <rect x="12" y="12" width="4" height="4" class="k"/>
+</svg></span><small>16</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Says</b><span>A cabinet of cards, and one has news. The deck itself, as a diagram.</span></p>
+      <p><b>Risk</b><span>Generic: a 3 &times; 3 grid already means &ldquo;apps&rdquo;, &ldquo;dashboard&rdquo; and a dozen other products.</span></p>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h4><span><b>6</b> Wordmark only</span><span>Bodoni Moda 600, optical size auto, &minus;22 tracking, short rule</span></h4>
+    <div class="pair">
+      <div class="panel white">
+        <div class="big-row"><span class="lock l wo"><span class="wm big tuned">DataDeck</span><i class="rule"></i></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><span class="lock wo"><span class="wm nav tuned">DataDeck</span><i class="rule"></i></span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><span class="dfav" style="width:32px;height:32px;font-size:30.08px"><b>D</b></span></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><span class="dfav" style="width:16px;height:16px;font-size:15.04px"><b>D</b></span></span><small>16</small></div>
+        </div>
+      </div>
+      <div class="panel ink">
+        <div class="big-row"><span class="lock l wo"><span class="wm big tuned">DataDeck</span><i class="rule"></i></span></div>
+        <div class="small-row">
+          <div class="cellx"><span class="lock"><span class="lock wo"><span class="wm nav tuned">DataDeck</span><i class="rule"></i></span></span><small>nav, 24 px</small></div>
+          <div class="cellx"><span class="favs"><span class="dfav" style="width:32px;height:32px;font-size:30.08px"><b>D</b></span></span><small>32</small></div>
+          <div class="cellx"><span class="favs"><span class="dfav" style="width:16px;height:16px;font-size:15.04px"><b>D</b></span></span><small>16</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Says</b><span>A title page. The name set like the years on the plates, with the rule waiting for what comes next.</span></p>
+      <p><b>Risk</b><span>No symbol: the favicon and dock icon fall back to a lone D, and nothing in it says data, cards or change.</span></p>
+    </div>
+  </section>
+
+  <section class="rec">
+    <div>
+      <h4><span><b>&rarr;</b> Recommendation</span></h4>
+      <p class="say">Option 3: the wordmark with elephant A beside it, <em>kept small</em>.</p>
+      <p>The Didone alone has no favicon and the abstract tiles have no memory; the elephant is the only mark here that somebody would describe to a friend, and at 16 &times; 12 it stays a specimen label rather than a cartoon.</p>
+      <div class="show"><span class="lock"><svg class="px " width="32" height="24" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="6" y="0" width="4" height="1" class="k"/>
+  <rect x="1" y="1" width="10" height="1" class="k"/>
+  <rect x="1" y="2" width="4" height="1" class="k"/>
+  <rect x="6" y="2" width="6" height="1" class="k"/>
+  <rect x="0" y="3" width="5" height="1" class="k"/>
+  <rect x="6" y="3" width="3" height="1" class="k"/>
+  <rect x="10" y="3" width="3" height="1" class="k"/>
+  <rect x="0" y="4" width="1" height="1" class="k"/>
+  <rect x="2" y="4" width="3" height="1" class="k"/>
+  <rect x="6" y="4" width="7" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="3" height="1" class="k"/>
+  <rect x="11" y="5" width="2" height="1" class="k"/>
+  <rect x="1" y="6" width="9" height="1" class="k"/>
+  <rect x="12" y="6" width="1" height="1" class="k"/>
+  <rect x="1" y="7" width="9" height="1" class="k"/>
+  <rect x="12" y="7" width="1" height="1" class="k"/>
+  <rect x="1" y="8" width="9" height="1" class="k"/>
+  <rect x="12" y="8" width="1" height="1" class="k"/>
+  <rect x="13" y="8" width="3" height="1" class="y"/>
+  <rect x="1" y="9" width="2" height="1" class="k"/>
+  <rect x="4" y="9" width="1" height="1" class="k"/>
+  <rect x="6" y="9" width="1" height="1" class="k"/>
+  <rect x="8" y="9" width="2" height="1" class="k"/>
+  <rect x="12" y="9" width="1" height="1" class="k"/>
+  <rect x="13" y="9" width="3" height="1" class="y"/>
+  <rect x="1" y="10" width="2" height="1" class="k"/>
+  <rect x="4" y="10" width="1" height="1" class="k"/>
+  <rect x="6" y="10" width="1" height="1" class="k"/>
+  <rect x="8" y="10" width="2" height="1" class="k"/>
+  <rect x="13" y="10" width="3" height="1" class="y"/>
+  <rect x="1" y="11" width="2" height="1" class="k"/>
+  <rect x="4" y="11" width="1" height="1" class="k"/>
+  <rect x="8" y="11" width="2" height="1" class="k"/>
+  <rect x="13" y="11" width="3" height="1" class="y"/>
+</svg><span class="wm nav">DataDeck</span></span></div>
+    </div>
+    <div>
+      <h4><span>Rules that keep it elegant</span></h4>
+      <p><b>Size</b> &mdash; whole pixels only: 1&times;, 2&times;, 3&times;. Never taller than the capital D in a lockup, never an illustration.</p>
+      <p><b>Colour</b> &mdash; ink or paper. The card it pushes is the only yellow; orange stays the &ldquo;yours&rdquo; mark.</p>
+      <p><b>Fallback</b> &mdash; where an animal is wrong (legal, invoices), option 6 alone. The flap stays a page device, not a logo.</p>
+    </div>
+    <div>
+      <h4><span>If the elephant is not the logo</span></h4>
+      <p>Keep it as the deck&rsquo;s resident: it walks a changed card into place in the hero animation, waits in empty states, and carries the &ldquo;couldn&rsquo;t read the data&rdquo; message. The logo is then option 6.</p>
+      <div class="empty"><svg class="px " width="48" height="36" viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="1" width="4" height="1" class="y"/>
+  <rect x="8" y="1" width="4" height="1" class="k"/>
+  <rect x="2" y="2" width="4" height="1" class="y"/>
+  <rect x="7" y="2" width="6" height="1" class="k"/>
+  <rect x="2" y="3" width="4" height="1" class="y"/>
+  <rect x="7" y="3" width="7" height="1" class="k"/>
+  <rect x="1" y="4" width="5" height="1" class="k"/>
+  <rect x="7" y="4" width="2" height="1" class="k"/>
+  <rect x="10" y="4" width="4" height="1" class="k"/>
+  <rect x="0" y="5" width="1" height="1" class="k"/>
+  <rect x="2" y="5" width="4" height="1" class="k"/>
+  <rect x="7" y="5" width="7" height="1" class="k"/>
+  <rect x="0" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="6" width="5" height="1" class="k"/>
+  <rect x="8" y="6" width="3" height="1" class="k"/>
+  <rect x="13" y="6" width="1" height="1" class="k"/>
+  <rect x="15" y="6" width="1" height="1" class="k"/>
+  <rect x="2" y="7" width="9" height="1" class="k"/>
+  <rect x="13" y="7" width="3" height="1" class="k"/>
+  <rect x="2" y="8" width="9" height="1" class="k"/>
+  <rect x="2" y="9" width="9" height="1" class="k"/>
+  <rect x="2" y="10" width="2" height="1" class="k"/>
+  <rect x="5" y="10" width="1" height="1" class="k"/>
+  <rect x="7" y="10" width="1" height="1" class="k"/>
+  <rect x="9" y="10" width="2" height="1" class="k"/>
+  <rect x="2" y="11" width="2" height="1" class="k"/>
+  <rect x="5" y="11" width="1" height="1" class="k"/>
+  <rect x="7" y="11" width="1" height="1" class="k"/>
+  <rect x="9" y="11" width="2" height="1" class="k"/>
+</svg><span>Nothing pinned yet. Paste a link.</span></div>
+    </div>
+  </section>
+
+  <p class="files">Files: marks/elephant-a.svg &middot; marks/elephant-b.svg &middot; marks/lockup.svg &middot; marks/flap.svg &middot; marks/drawer.svg &middot; marks/favicon.svg (elephant A, flips to paper on dark tabs). Wordmarks are live Bodoni Moda text, not outlines.</p>
+</div>
+</body>
+</html>
