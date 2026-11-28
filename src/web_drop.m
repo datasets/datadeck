@@ -73,6 +73,18 @@ void dd_install_web_drop(void *view, void *context, DDReceiveURL receive, DDRele
     [child.superview replaceSubview:child with:host];
     child.frame = host.bounds;
     [host addSubview:child];
+    // Moving GPUI's view under the drop host leaves the window as first responder
+    // once it becomes key, so plain key-downs (all typed text) never reach GPUI;
+    // only key equivalents do. Hand first responder back to GPUI's view.
+    [[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidBecomeKeyNotification
+                                                      object:child.window
+                                                       queue:nil
+                                                  usingBlock:^(NSNotification *note) {
+        NSWindow *window = note.object;
+        if (window.firstResponder == window || !window.firstResponder) {
+            [window makeFirstResponder:child];
+        }
+    }];
 }
 
 // The window server's number for the window holding `view`, for `screencapture -l`.
