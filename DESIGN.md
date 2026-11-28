@@ -16,15 +16,15 @@ The deck is the shell around everything else: one window that shows what you own
 
 **A Found item.** Thumbnail, title, source host, discovered data files, the note and when it was captured. In the Wall it is the thumbnail with one mono line.
 
-**Capture.** Capturing is as central as status. Paste anywhere on the Deck with nothing selected, or drop a link on the window: a web link becomes a card at the top of Found at once, and its title, thumbnail and data files fill in while you type or dictate a note beside it. Paste again for the next one. A link to a data file is saved and also opens in the viewer as a preview; copied cells open in the viewer directly. The Wall filtered to Found is the pinboard of everything you have collected.
+**Capture.** Capturing is as central as status. Paste anywhere on the Deck with nothing selected, or drop a link on the window: a web link becomes a card at the top of Found at once, and its title, thumbnail and data files fill in while you type or dictate a note beside it. Paste again for the next one. A link to a data file is saved and also opens in the viewer as a preview; copied cells open in the viewer directly. The Wall filtered to Found is the pinboard of everything you have collected. The capture shows in the right column: preview, title, link, data files (each opens in the viewer) and the note, with a mono "capturing…" line until the page has been read, or a plain line and Retry when it cannot be. Esc returns to Found with the capture still selected. While the note has focus, ⌘V pastes into it.
 
-**Search.** One field, focused with `⌘K`. Results come from Mine and Found together and keep their two columns. Pasting a URL captures it. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`.
+**Search.** One field, focused with `⌘K`. Results come from Mine and Found together and keep their two columns. A single link in the field is not searched: the results line says "↵ Capture host/path" and Enter saves it. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`, `is:404`, `is:live`. While searching, the tally line becomes the result counts, every matching item is listed (no group is capped, and items that need nothing appear under "Other matches") and matched words are marked.
 
 **Post.** Post is an action on any item (`P`), not a separate place. It opens in the right column so the list stays visible: chart image, caption, character count (a link counts as 23 on X), alt text, a checklist of channels with their state, then Post or Queue. For a Factory story it loads the copy already written in `PROMOTION.md` and writes `approve:` and `posted:` back. For a Found item it drafts from the note.
 
 **Building it in GPUI.** Everything is a fixed-height row, a grid of equal cells or a side panel, which `uniform_list` and flex cover. Draw the selection bar as a 2 px child rather than an inset shadow. Bundle Plex Sans as TTF beside Plex Mono. Reuse the notes editor for the caption.
 
-**Not yet designed.** First run and empty states, a capture in progress, posted and failed states, the outbox, per-channel caption editing and narrow windows.
+**Not yet designed.** First run and empty states, posted and failed states, the outbox, per-channel caption editing and narrow windows.
 
 ## Reading a dataset
 
