@@ -1,0 +1,104 @@
+<title>DataDeck mood board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column of large pictures, each with a take/leave caption; a quiet frame so the pictures do the talking. */
+:root{--bg:#fafaf8;--fg:#141414;--mute:#6b6b66;--rule:#deded8;--take:#2d6a4f;--leave:#9b2c3a;
+--mono:system-ui,-apple-system,"Segoe UI",sans-serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--fg:#ececea;--mute:#9a9a94;--rule:#2c2c2a;--take:#74c69d;--leave:#f08a98;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121211;--fg:#ececea;--mute:#9a9a94;--rule:#2c2c2a;--take:#74c69d;--leave:#f08a98;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1120px;margin:0 auto;padding-block:48px 96px;display:grid;gap:56px}
+header{display:grid;gap:14px;max-width:70ch}
+.k{font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--mute)}
+h1{font:600 clamp(28px,4vw,44px)/1.1 var(--mono);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font:600 20px/1.2 var(--mono);margin:0}
+p{margin:0}
+.feel{font:500 18px/1.4 var(--mono)}
+.notes{color:var(--mute);display:grid;gap:8px}
+section{display:grid;gap:28px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--fg);padding-top:12px;flex-wrap:wrap}
+figure{margin:0;display:grid;gap:12px}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--rule)}
+figcaption{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;font-size:15px}
+figcaption .t{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:600 15px/1.3 var(--mono)}
+figcaption .t a{color:var(--mute);font-weight:400;text-decoration:none;border-bottom:1px solid var(--rule)}
+figcaption .t a:hover{color:var(--fg)}
+.take b,.leave b{font:600 12px/1 var(--mono);letter-spacing:.06em;margin-right:6px}
+.take b{color:var(--take)}.leave b{color:var(--leave)}
+.credit{grid-column:1/-1;color:var(--mute);font-size:13px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media (max-width:760px){figcaption{grid-template-columns:1fr}.pair{grid-template-columns:1fr}}
+ol{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
+</style>
+<main>
+<header>
+  <span class="k">DATADECK · SITE · MOOD BOARD 1 · 2026-11-28</span>
+  <h1>Pictures to react to, not options to choose.</h1>
+  <p class="feel">Feel: “a collector's cabinet that updates itself.”</p>
+  <div class="notes">
+    <p>Tagline: <b>Pinterest for data. The pins update.</b> For people who follow data and post about it: one deck of everything you track and make, which notices when the numbers change and drafts the post.</p>
+    <p>Mostly real objects, because the feel is physical: collections of labelled things, and records that change. Two hypotheses to test: monospace for labels and numbers (your lean), and a signature where one item visibly updates in place. The first build already used a mono face; its problem was no point of view, not the type. No directions yet; those come after your reaction.</p>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><h2>References</h2><span class="k">6</span></div>
+
+  <figure><img src="solari-board.jpg" alt="Yellow split-flap departures board: times 12:53, 12:57, 1:55 beside destinations Middletown NY and Waldwick.">
+  <figcaption><span class="t">Split-flap departures board <a href="https://commons.wikimedia.org/wiki/File:NJT_Main_Line_Solari_board_at_Secaucus_Junction_detail_June_2026.jpg">Commons</a></span>
+  <p class="take"><b>TAKE →</b>Each value sits on a fanned stack of flaps: the old values are physically behind the current one. History lives under the latest number, in a fixed grid of rows that never reflows.</p>
+  <p class="leave"><b>LEAVE →</b>Transit yellow and the train-station cliché. Borrow the mechanism, not the livery.</p>
+  <span class="credit">Photo: 4300streetcar, CC BY 4.0.</span></figcaption></figure>
+
+  <figure><img src="herbarium.jpg" alt="Herbarium specimens on a table: a pressed thistle on a large sheet with a handwritten Flora Suecica label and barcode, a lichen on card, envelopes with typed labels and dates.">
+  <figcaption><span class="t">Herbarium specimens <a href="https://commons.wikimedia.org/wiki/File:Herbarium_GB_University_of_Gothenburg_Sweden_view_4.jpg">Commons</a></span>
+  <p class="take"><b>TAKE →</b>Every specimen carries its provenance: name, place, collector, date, barcode, on a small label in the corner. That is a dataset card. Generous space around each thing; the object is the hero.</p>
+  <p class="leave"><b>LEAVE →</b>Kraft-paper beige and handwriting as decoration. Twee if copied literally.</p>
+  <span class="credit">Photo: R. Henrik Nilsson, CC BY 4.0.</span></figcaption></figure>
+
+  <figure><img src="ms-crop.jpg" alt="Making Software: pixel-font title and an exploded blue line drawing of a floppy disk with monospace callouts such as TOP SHELL and MAGNETIC DISK.">
+  <figcaption><span class="t">Making Software <a href="https://www.makingsoftware.com">makingsoftware.com</a></span>
+  <p class="take"><b>TAKE →</b>Technical but warm: one ink colour, mono callouts with leader lines, FIG numbers. The product could be explained this way, as a labelled drawing.</p>
+  <p class="leave"><b>LEAVE →</b>Blue on everything, and the serif drop cap. It's a book; we're an app.</p></figcaption></figure>
+
+  <figure><img src="departure.jpg" alt="Departure Mono site: a pale specimen card for the letter Q in pixels, labelled LATIN CAPITAL LETTER Q, U+0051, ASCENDER 400, BASELINE 0, beside a grid of Greek glyphs.">
+  <figcaption><span class="t">Departure Mono <a href="https://departuremono.com">departuremono.com</a></span>
+  <p class="take"><b>TAKE →</b>The specimen card: one item with its measured labels (U+0051, BASELINE 0) set in small mono caps at the corners. That's exactly what a dataset card could be.</p>
+  <p class="leave"><b>LEAVE →</b>Pixel type for body text, and the all-dark foundry mood. A pixel face could work for the wordmark only.</p></figcaption></figure>
+
+  <figure><img src="specimen-drawer.jpg" alt="A museum drawer of beetles seen from above: columns of mounted specimens in equal rows, each group with a small printed genus label such as TENEBRIONIDAE and CRYPTICUS.">
+  <figcaption><span class="t">Beetle drawer, Natural History Museum <a href="https://commons.wikimedia.org/wiki/File:Drawer_27_(5555544961).jpg">Commons</a></span>
+  <p class="take"><b>TAKE →</b>The cabinet itself: hundreds of items in strict columns, every one labelled, readable as a whole and in detail. Scale varies (big beetles, tiny ones) but the grid holds. A deck of datasets at a glance.</p>
+  <p class="leave"><b>LEAVE →</b>Dead insects, obviously, and the Victorian tone. Take the order and the labels.</p>
+  <span class="credit">Photo: Natural History Museum, London, CC BY 2.0.</span></figcaption></figure>
+
+  <figure><img src="barograph.jpg" alt="A barograph in a wooden case: a paper chart on a drum with a grid and day labels, a green ink line traced by a pen arm linked to a stack of aneroid capsules.">
+  <figcaption><span class="t">Barograph, 1930 <a href="https://commons.wikimedia.org/wiki/File:Barograph_-_case,_drum,_etc._1930.jpg">Commons</a></span>
+  <p class="take"><b>TAKE →</b>A record that writes itself: one ink line on a fine grid, the day names along the top, the pen resting at “now”. The chart as an instrument, not a dashboard. A card's sparkline could feel like this.</p>
+  <p class="leave"><b>LEAVE →</b>Brass and mahogany. The instrument, not the antique.</p>
+  <span class="credit">Photo: Rosser1954, CC BY-SA 4.0.</span></figcaption></figure>
+
+</section>
+
+<section>
+  <div class="sec-head"><h2>Anti-reference and before</h2><span class="k">2</span></div>
+  <div class="pair">
+  <figure><img src="anti-saas.jpg" alt="A generic SaaS hero: centred headline with two highlighted words in blue, two buttons and a row of customer logos.">
+  <figcaption><span class="t">Generic SaaS hero <a href="https://salient.tailwindui.com">Tailwind template</a></span>
+  <p class="leave" style="grid-column:1/-1"><b>LEAVE →</b>Centred headline with a highlighted word, two pill buttons, a logo strip. Competent and anonymous: it could sell accounting or anything.</p></figcaption></figure>
+  <figure><img src="before.jpg" alt="The first DataDeck site build: a headline on the left and a tilted 3D stack of dataset rows on the right.">
+  <figcaption><span class="t">Before: our first build <a href="https://github.com/datasets/datadeck/tree/site/site">site/</a></span>
+  <p class="leave" style="grid-column:1/-1"><b>LEAVE →</b>Your words: “middle of the road… run-of-the-mill SaaS… no character.” The tilted deck looked good but didn't show what the product does.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Questions for your reaction</h2></div>
+  <ol>
+    <li>Which two or three of these pull hardest? I'd widen there next.</li>
+    <li>Real objects versus software sites: this board leans to objects. Right, or do you want more sites?</li>
+    <li>Monospace: all-mono (like code.storage), or mono for labels and numbers with a plainer face for reading (like Making Software)?</li>
+  </ol>
+  <p class="notes">Held back for later: Cosmos (the Pinterest-like collection), code.storage, a library card drawer, Teenage Engineering, the Iosevka site, Are.na. List in the repo at docs/design/moodboard-candidates.md.</p>
+</section>
+</main>
