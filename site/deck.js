@@ -1,277 +1,362 @@
-// The deck: one continuous animation of the offer, seen from one fixed camera.
-// A rack of strips (one per dataset) recedes from the viewer. Searching brings
-// matches to the front, one changes state, a pasted link becomes a strip, and
-// that strip opens into a draft post. Plain DOM so type stays crisp.
+// DataDeck launch page. No dependencies.
+// 1. Split-flap tiles.  2. The hero deck: a looping, pausable timeline of three scenes
+// (collect, see what moved, share).  3. The "Moved overnight" board flips when it scrolls
+// into view.  4. The wall: a real filter-as-you-type demo.  5. Download label per platform.
+//
+// The HTML ships as the composed still (every state visible). With motion allowed, the
+// script rewinds to the start and plays; with prefers-reduced-motion it leaves the still.
 (function () {
   "use strict";
 
-  var NAMES = ("airport-codes bond-yields-us-10y cash-surrender-value co2-ppm commodity-prices " +
-    "corruption-perceptions-index country-codes country-list cpi currency-codes dac-and-crs-code-lists " +
-    "education-us employment-us eu-emissions-trading-system exchange-rates expenditure-on-research " +
-    "finance-vix fips-10-4 gdp gdp-uk gdp-us geo-countries geo-nuts-administrative-boundaries gini-index " +
-    "glacier-mass-balance global-temp gold-prices house-prices-uk house-prices-us imf-weo inflation " +
-    "interest-rates investor-flow-of-funds-us language-codes media-types nasdaq-listings natural-gas " +
-    "nyse-other-listings oil-prices pharmaceutical-drug-spending population population-city " +
-    "population-growth-estimates s-and-p-500 s-and-p-500-companies sea-level-rise top-level-domain-names " +
-    "un-locode unece-units-of-measure world-cities co2-fossil-global co2-fossil-by-nation " +
-    "arctic-sea-ice-extent atmospheric-methane ocean-heat-content renewable-share-by-country " +
-    "electricity-mix-europe coal-plant-retirements battery-pack-prices solar-module-prices " +
-    "wind-capacity-installed ev-sales-by-market heat-pump-sales forest-area-change wildfire-burned-area " +
-    "life-expectancy child-mortality fertility-rate median-age-by-country urban-population-share " +
-    "literacy-rate years-of-schooling extreme-poverty-headcount income-share-top-1 working-hours " +
-    "trade-openness container-freight-rates shipping-traffic-suez wheat-prices rice-prices " +
-    "fertiliser-prices food-price-index meat-supply-per-person crop-yields-cereal fish-stocks-status " +
-    "uk-rail-punctuality uk-rents-index london-air-quality nhs-waiting-times us-housing-starts " +
-    "us-jobless-claims us-yield-curve fed-balance-sheet ecb-deposit-rate euro-area-inflation " +
-    "bitcoin-price-daily semiconductor-sales internet-users mobile-subscriptions arxiv-submissions " +
-    "patent-grants-by-office rd-spending-by-firm startup-funding-rounds nobel-laureates " +
-    "olympic-medals-by-nation premier-league-results marathon-world-records earthquakes-m6-plus " +
-    "volcanic-eruptions hurricane-tracks-atlantic river-discharge-thames groundwater-levels-india " +
-    "antibiotic-resistance vaccination-coverage measles-cases malaria-deaths tb-incidence " +
-    "air-passengers-by-route flight-delays-eu road-deaths bicycle-counts-paris metro-ridership " +
-    "book-sales-by-genre film-box-office museum-visitors languages-endangered library-loans " +
-    "election-turnout parliament-seats-women press-freedom-index refugee-population asylum-decisions " +
-    "minimum-wage-by-country union-membership gender-pay-gap remote-work-share").split(" ");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canAnimate = !reduced && "animate" in Element.prototype && "IntersectionObserver" in window;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
 
-  var SRC = ["github", "factory", "~/data", "github", "factory", "github"];
-  var FOUND = ["ourworldindata.org", "gapminder.org", "data.gov.uk", "ember-energy.org", "eia.gov"];
-  var AGE = ["2d", "5d", "1w", "3w", "2mo", "4h", "9d", "6w", "1d", "3mo"];
-  var GLYPH = { live: "●", review: "◐", draft: "○", found: "+" };
-  var PITCH = 34, SHOWN = 48, TILT = 50;
+  /* ---------- 1. split-flap tiles ---------- */
 
-  var stage = document.getElementById("stage");
-  if (!stage) return;
-  var plane = document.getElementById("plane");
-  var barLabel = document.getElementById("barLabel");
-  var barText = document.getElementById("barText");
-  var barCount = document.getElementById("barCount");
-  var capLine = document.getElementById("capLine");
-  var ticks = document.querySelectorAll("#rail span");
-  var post = document.getElementById("postCard");
-  var postCap = document.getElementById("postCap");
-  var wide = window.matchMedia("(min-width: 980px)");
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // The one real chart: Mauna Loa annual mean CO2, ppm (NOAA GML).
-  var CO2 = [[1960, 316.9], [1965, 320.0], [1970, 325.7], [1975, 331.1], [1980, 338.8], [1985, 346.4], [1990, 354.4],
-    [1995, 360.8], [2000, 369.7], [2005, 379.8], [2010, 390.1], [2015, 401.0], [2020, 414.2], [2024, 424.6]];
-  function chartPath(w, h, x0, y0) {
-    return CO2.map(function (p, i) {
-      var x = x0 + (p[0] - 1960) / 64 * w, y = y0 - (p[1] - 300) / 130 * h;
-      return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
-    }).join(" ");
-  }
-  document.getElementById("chartLine").setAttribute("d", chartPath(492, 118, 14, 132));
-
-  // Deterministic variety so every load looks the same.
-  var seed = 7;
-  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-
-  var items = NAMES.map(function (name, i) {
-    var r = rnd(), st = r < 0.5 ? "live" : r < 0.68 ? "review" : r < 0.86 ? "draft" : "found";
-    var src = st === "found" ? FOUND[i % FOUND.length] : SRC[i % SRC.length];
-    if (name === "co2-ppm") { st = "review"; src = "github"; }
-    return { name: name, st: st, src: src, age: AGE[Math.floor(rnd() * AGE.length)] };
-  });
-  var TOTAL = items.length;
-  // The strip a pasted link turns into. Hidden until the Found scene.
-  var FOUND_URL = "gml.noaa.gov/ccgg/trends";
-  var FOUND_TITLE = "Trends in atmospheric CO₂";
-  var found = { name: FOUND_URL, st: "found", src: "gml.noaa.gov", age: "now", extra: true };
-  items.unshift(found);
-
-  var L = (SHOWN + 4) * PITCH;
-  plane.style.height = L + "px";
-  plane.style.transformOrigin = "50% " + L + "px";
-
-  items.forEach(function (it) {
-    var el = document.createElement("div");
-    el.className = "strip off" + (it.extra ? " new" : "");
-    el.innerHTML = '<span class="g"></span><span class="n"></span><span class="s"></span><span class="a"></span>' +
-      (it.extra ? '<svg class="spark" viewBox="0 0 46 17"><path d="' + chartPath(44, 14, 1, 18) +
-        '" fill="none" stroke="#aa4169" stroke-width="1.5"/></svg>' : "");
-    it.el = el;
-    it.g = el.children[0]; it.n = el.children[1]; it.s = el.children[2]; it.a = el.children[3];
-    it.g.textContent = GLYPH[it.st];
-    it.n.textContent = it.name;
-    it.s.textContent = it.src;
-    it.a.textContent = it.age;
-    plane.appendChild(el);
-  });
-  var co2 = items.filter(function (it) { return it.name === "co2-ppm"; })[0];
-
-  var state = { query: "", extra: false, post: false };
-
-  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-
-  // Nearest strip sits at the plane's bottom edge; the rest recede behind it.
-  // Matches come to the front, everything else stays in the deck, dimmed.
-  function render() {
-    var q = state.query, front = [], back = [];
-    items.forEach(function (it) {
-      if (it.extra) { if (state.extra) front.unshift(it); else it.el.classList.add("off"); return; }
-      (!q || it.name.indexOf(q) !== -1 ? front : back).push(it);
+  // Turn "426.9" into one tile per character. The whole value stays readable to
+  // assistive tech through aria-label.
+  function buildFlaps(el) {
+    var text = el.textContent;
+    el.setAttribute("aria-label", text.trim());
+    if (!el.hasAttribute("data-to")) el.setAttribute("data-to", text);
+    el.textContent = "";
+    text.split("").forEach(function (ch) {
+      var b = document.createElement("b"), i = document.createElement("i");
+      b.setAttribute("aria-hidden", "true");
+      if (ch === "." || ch === ":") b.className = "pt";
+      i.textContent = ch;
+      b.appendChild(i);
+      el.appendChild(b);
     });
-    var hits = q ? front.length : 0;
-    front.concat(back).forEach(function (it, p) {
-      var slot = p + (q && p >= hits ? 1 : 0), on = slot < SHOWN && !(it.extra && state.post);
-      it.el.classList.toggle("off", !on);
-      it.el.classList.toggle("dim", !!q && p >= hits);
-      it.el.classList.toggle("hit", !!q && p < hits);
-      if (!on) return;
-      it.el.style.transform = "translateY(" + (L - (slot + 1) * PITCH) + "px)";
-      if (!it.extra && it.q !== q) {
-        var i = q ? it.name.indexOf(q) : -1;
-        it.n.innerHTML = i < 0 ? esc(it.name)
-          : esc(it.name.slice(0, i)) + "<mark>" + esc(q) + "</mark>" + esc(it.name.slice(i + q.length));
-        it.q = q;
-      }
-    });
-    var near = stage.offsetHeight - (wide.matches ? 108 : 78);
-    plane.style.transform = "translate3d(0," + (near - L) + "px,0) rotateX(" + TILT + "deg)";
-    plane.classList.toggle("back", state.post);
-    barCount.textContent = q ? hits + " of " + TOTAL : (TOTAL + (state.extra ? 1 : 0)) + " items";
   }
+  function tileChar(b) { return b.firstChild.textContent; }
 
-  function say(step, text) {
-    capLine.textContent = text;
-    for (var i = 0; i < ticks.length; i++) ticks[i].classList.toggle("on", i === step);
-  }
-  function setStatus(it, st, age) {
-    it.g.textContent = GLYPH[st];
-    it.a.textContent = age;
-  }
-  // Every scene starts from a known state, so cancelling one mid-way leaks nothing.
-  function reset(extra, resolved, postOpen) {
-    co2.el.classList.remove("flash");
-    setStatus(co2, "review", "5d");
-    found.n.textContent = resolved ? FOUND_TITLE : FOUND_URL;
-    found.el.classList.toggle("has-spark", !!resolved);
-    if (!postOpen) { post.classList.remove("open", "draw"); postCap.textContent = ""; }
-    barLabel.textContent = "Search"; barText.textContent = "";
-    state = { query: "", extra: !!extra, post: !!postOpen };
-  }
-
-  // Cancellable timeline: starting a new playlist rejects every pending wait.
-  var run = 0;
-  function wait(ms) {
-    var id = run;
-    return new Promise(function (res, rej) {
-      setTimeout(function () { id === run ? res() : rej("cancel"); }, ms);
+  // One flap turning over: the tile tips away, the character changes, it lands.
+  function flipTile(b, ch, half) {
+    var i = b.firstChild;
+    if (!canAnimate) { i.textContent = ch; return Promise.resolve(); }
+    half = half || 90;
+    return b.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-90deg)" }],
+      { duration: half, easing: "ease-in" }).finished.then(function () {
+      i.textContent = ch;
+      return b.animate([{ transform: "rotateX(90deg)" }, { transform: "rotateX(0deg)" }],
+        { duration: half, easing: "ease-out" }).finished;
     });
   }
 
-  var CAPTION = "CO₂ at Mauna Loa: 317 ppm in 1960, 425 ppm in 2024.";
-  var scenes = {
-    overview: async function () {
-      reset(); render();
-      say(0, "Everything you own or found, on one deck.");
-      await wait(1500);
-    },
-    filter: async function () {
-      say(0, "One box finds anything.");
-      var word = "co2";
-      for (var i = 1; i <= word.length; i++) {
-        state.query = word.slice(0, i);
-        barText.textContent = state.query;
-        render();
-        await wait(i === word.length ? 1300 : 170);
-      }
-    },
-    status: async function () {
-      say(0, "See where each one stands.");
-      await wait(350);
-      setStatus(co2, "live", "now");
-      co2.el.classList.add("flash");
-      await wait(1100);
-      co2.el.classList.remove("flash");
-      await wait(700);
-    },
-    found: async function () {
-      reset(); render();
-      barLabel.textContent = "Paste a link";
-      say(1, "Paste a link. It becomes a card.");
-      await wait(700);
-      barText.textContent = "https://" + FOUND_URL + "/";
-      await wait(550);
-      barText.textContent = "";
-      state.extra = true;
-      render();
-      await wait(600);
-      found.n.textContent = FOUND_TITLE;
-      found.el.classList.add("has-spark");
-      await wait(1500);
-    },
-    post: async function () {
-      reset(true, true); render();
-      say(2, "Any card can become a post.");
-      await wait(500);
-      state.post = true; render();
-      post.classList.add("open");
-      await wait(200);
-      post.classList.add("draw");
-      await wait(900);
-      postCap.textContent = CAPTION;
-      await wait(2300);
-      post.classList.remove("open", "draw");
-      postCap.textContent = "";
-      state.post = false; render();
-      await wait(300);
+  // Roll a digit tile through the values in between, as a real board does (5, 6, 7, 8, 9).
+  function rollTile(b, to) {
+    var from = tileChar(b), a = parseInt(from, 10), z = parseInt(to, 10), p = Promise.resolve();
+    if (isNaN(a) || isNaN(z) || a === z) return from === to ? p : flipTile(b, to);
+    var n = a;
+    function next() { n = (n + 1) % 10; return String(n); }
+    do {
+      p = p.then(function () { return flipTile(b, next(), 70); });
+      a = (a + 1) % 10;
+    } while (a !== z);
+    return p;
+  }
+
+  function setFlaps(el, text) {
+    $$("b", el).forEach(function (b, k) { b.firstChild.textContent = text.charAt(k); });
+  }
+  function flipFlaps(el, text) {
+    return Promise.all($$("b", el).map(function (b, k) {
+      var ch = text.charAt(k);
+      return tileChar(b) === ch ? null : rollTile(b, ch);
+    }));
+  }
+
+  $$(".flaps").forEach(buildFlaps);
+
+  /* ---------- 2. the hero deck ---------- */
+
+  var deck = $("#deck");
+  if (deck) heroDeck();
+
+  function heroDeck() {
+    var paste = $("#paste"), typed = $(".typed", paste), steps = $("#steps");
+    var stepEls = $$("li[data-step]", steps), co2 = $("#co2flaps");
+    var pp = $("#pp");
+    var URL_TEXT = "https://data.giss.nasa.gov/gistemp/";
+    var STATES = ["is-added", "is-co2", "is-gdp", "is-slip", "is-sent", "is-posted"];
+    var CANCEL = {};
+    var gen = 0, inView = false, userPaused = false, bars = [];
+
+    if (!canAnimate) return;            // leave the composed still
+
+    function playing() { return inView && !userPaused && !document.hidden; }
+
+    // A wait that only counts time while the deck is on screen and not paused.
+    function wait(ms) {
+      var my = gen;
+      return new Promise(function (resolve, reject) {
+        var left = ms, last = performance.now();
+        function tick(now) {
+          if (my !== gen) return reject(CANCEL);
+          if (playing()) left -= Math.min(now - last, 100);
+          last = now;
+          if (left <= 0) resolve(); else requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
     }
-  };
+    function syncBars() {
+      bars.forEach(function (a) { if (a.playState !== "finished") { if (playing()) a.play(); else a.pause(); } });
+    }
 
-  var lists = {
-    all: ["overview", "filter", "status", "found", "post"],
-    mine: ["overview", "filter", "status"],
-    found: ["found"],
-    post: ["post"]
-  };
-  var current = "all", playing = false;
-  function play(name, force) {
-    if (still || (name === current && playing && !force)) return;
-    current = name; playing = true;
-    var list = lists[name];
-    ++run;
-    (async function () {
-      try { for (;;) for (var i = 0; i < list.length; i++) await scenes[list[i]](); }
-      catch (e) { if (e !== "cancel") throw e; }
-    })();
-  }
-  function pause() { ++run; playing = false; }
+    // Name the step in the caption and run its progress rule.
+    function step(n, ms) {
+      stepEls.forEach(function (li) { li.classList.toggle("on", +li.getAttribute("data-step") === n); });
+      var a = $(".prog", stepEls[n - 1]).animate(
+        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, fill: "forwards", easing: "linear" });
+      bars.push(a);
+      if (!playing()) a.pause();
+    }
 
-  window.addEventListener("resize", render);
+    function reset() {
+      deck.classList.add("no-anim");
+      STATES.forEach(function (c) { deck.classList.remove(c); });
+      setFlaps(co2, co2.getAttribute("data-from"));
+      typed.textContent = "";
+      paste.classList.remove("has-text", "enter");
+      bars.forEach(function (a) { a.cancel(); });
+      bars = [];
+      stepEls.forEach(function (li) { li.classList.remove("on"); });
+      void deck.offsetWidth;
+      deck.classList.remove("no-anim");
+    }
 
-  // Reduced motion: no loop. Each section shows the end state of its scene.
-  function stillFrame(name) {
-    if (name === "found") { reset(true, true); say(1, "Paste a link. It becomes a card."); }
-    else if (name === "post") { reset(true, true, true); post.classList.add("open", "draw"); postCap.textContent = CAPTION; say(2, "Any card can become a post."); }
-    else { reset(); state.query = "co2"; barText.textContent = "co2"; say(0, "One box finds anything."); }
-    render();
-  }
+    // Scene 1. A link is typed into the paste field; the vacant cell becomes card No. 010.
+    async function sceneCollect() {
+      step(1, 4700);
+      await wait(600);
+      paste.classList.add("has-text");
+      for (var k = 1; k <= URL_TEXT.length; k++) {
+        typed.textContent = URL_TEXT.slice(0, k);
+        await wait(36);
+      }
+      await wait(380);
+      paste.classList.add("enter");
+      await wait(240);
+      paste.classList.remove("enter", "has-text");
+      typed.textContent = "";
+      deck.classList.add("is-added");
+      await wait(2200);
+    }
 
-  // On wide screens the deck is pinned, so each section of the page drives its own scene.
-  var sections = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting || !wide.matches) return;
-      var name = e.target.getAttribute("data-scene");
-      if (!name) return;                       // later sections hold the last scene
-      if (still) stillFrame(name); else play(name);
+    // Scene 2. Two sources changed overnight: CO2 rolls 426.5 to 426.9, then GDP gains 2026.
+    async function sceneMoved() {
+      step(2, 5600);
+      await wait(500);
+      deck.classList.add("is-co2");
+      await wait(260);
+      await flipFlaps(co2, co2.getAttribute("data-to"));
+      await wait(1700);
+      deck.classList.add("is-gdp");
+      await wait(2300);
+    }
+
+    // Scene 3. The GDP card opens its drafted post; one keystroke sends it; it is stamped.
+    async function sceneShare() {
+      step(3, 5400);
+      await wait(400);
+      deck.classList.add("is-slip");
+      await wait(2500);
+      deck.classList.add("is-sent");
+      await wait(280);
+      deck.classList.add("is-posted");
+      await wait(320);
+      deck.classList.remove("is-sent");
+      await wait(1900);
+    }
+
+    // Rest, dim, rewind.
+    async function sceneRest() {
+      await wait(500);
+      deck.classList.add("is-resetting");
+      await wait(420);
+      reset();
+      deck.classList.remove("is-resetting");
+      await wait(700);
+    }
+
+    async function loop() {
+      var my = ++gen;
+      try {
+        while (my === gen) {
+          await sceneCollect();
+          await sceneMoved();
+          await sceneShare();
+          await sceneRest();
+        }
+      } catch (e) { if (e !== CANCEL) throw e; }
+    }
+
+    steps.classList.remove("all");
+    deck.classList.add("animating");
+    pp.hidden = false;
+    reset();
+
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      syncBars();
+    }, { threshold: 0.25 }).observe(deck);
+    document.addEventListener("visibilitychange", syncBars);
+
+    pp.addEventListener("click", function () {
+      userPaused = !userPaused;
+      pp.setAttribute("aria-pressed", String(userPaused));
+      pp.lastElementChild.textContent = userPaused ? "Play" : "Pause";
+      syncBars();
     });
-  }, { rootMargin: "-45% 0px -45% 0px" });
-  document.querySelectorAll(".words > section").forEach(function (s) { sections.observe(s); });
-  wide.addEventListener("change", function () { render(); if (!wide.matches) play("all"); });
 
-  if (still) { stillFrame("mine"); return; }
+    loop();
+  }
 
-  // Only animate while the deck is on screen and the tab is visible.
-  var onScreen = true;
-  new IntersectionObserver(function (entries) {
-    onScreen = entries[0].isIntersecting;
-    if (onScreen && !document.hidden) { if (!playing) play(current, true); } else pause();
-  }).observe(stage);
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) pause(); else if (onScreen) play(current, true);
-  });
+  /* ---------- 3. the "Moved overnight" board ---------- */
 
-  play("all", true);
+  (function board() {
+    var el = $("#board");
+    if (!el || !canAnimate) return;
+    var rows = $$(".row.is-on", el);
+    rows.forEach(function (r) {
+      var now = $(".now .flaps", r);
+      r.classList.remove("is-on");
+      r.classList.add("wait");
+      setFlaps(now, now.getAttribute("data-from"));
+    });
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      rows.forEach(function (r, k) {
+        setTimeout(function () {
+          var now = $(".now .flaps", r);
+          r.classList.add("is-on");
+          r.classList.remove("wait");
+          flipFlaps(now, now.getAttribute("data-to"));
+        }, 500 + k * 650);
+      });
+    }, { threshold: 0.6 });
+    io.observe(el);
+  })();
+
+  /* ---------- 4. the wall ---------- */
+
+  (function wall() {
+    var tiles = $("#tiles"), q = $("#q"), count = $("#count");
+    if (!tiles) return;
+    var N = window.matchMedia("(max-width: 760px)").matches ? 40 : window.matchMedia("(max-width: 1240px)").matches ? 120 : 150;
+
+    var SINGLES = [
+      ["CO₂ at Mauna Loa", "gml.noaa.gov"], ["Global temperature anomaly", "data.giss.nasa.gov"],
+      ["Arctic sea ice extent", "nsidc.org"], ["Sea level rise", "climate.nasa.gov"],
+      ["Brent crude prices", "eia.gov"], ["Gold prices", "github.com/you", 1], ["Atmospheric methane", "gml.noaa.gov"],
+      ["Ocean heat content", "ncei.noaa.gov"], ["Glacier mass balance", "wgms.ch"], ["S&P 500", "github.com/you", 1],
+      ["Fed balance sheet", "fred.stlouisfed.org"], ["ECB deposit rate", "ecb.europa.eu"],
+      ["Earthquakes, M6 and up", "usgs.gov"], ["Atlantic hurricane tracks", "nhc.noaa.gov"],
+      ["Palmer penguins", "github.com"], ["Nobel laureates", "nobelprize.org"], ["arXiv submissions", "arxiv.org"],
+      ["Container freight rates", "unctad.org"], ["Wheat prices", "fao.org"], ["Food price index", "fao.org"],
+      ["Battery pack prices", "ourworldindata.org"], ["Solar module prices", "ourworldindata.org"],
+      ["Country codes", "github.com/you", 1], ["Airport codes", "github.com/you", 1]
+    ];
+    var KINDS = [
+      ["CO₂ emissions", "ourworldindata.org"], ["GDP growth", "data.worldbank.org"], ["population", "population.un.org"],
+      ["life expectancy", "data.worldbank.org"], ["inflation, CPI", "fred.stlouisfed.org"], ["unemployment", "ilo.org"],
+      ["house prices", "oecd.org"], ["electricity mix", "ember-energy.org"], ["child mortality", "childmortality.org"],
+      ["fertility rate", "population.un.org"], ["measles cases", "who.int"], ["road deaths", "who.int"],
+      ["EV sales", "iea.org"], ["solar capacity", "irena.org"], ["minimum wage", "ilo.org"], ["election turnout", "idea.int"],
+      ["rents index", "oecd.org"], ["energy prices", "iea.org"]
+    ];
+    var PLACES = ["World", "US", "UK", "India", "China", "Brazil", "Nigeria", "Germany", "Japan", "France", "Kenya", "Mexico", "EU"];
+
+    var seed = 23;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+
+    var items = [], seen = {};
+    for (var i = 0; items.length < N; i++) {
+      var it;
+      if (i % 6 === 0 && i / 6 < SINGLES.length) {
+        var s = SINGLES[i / 6];
+        it = { t: s[0], h: s[1], mine: !!s[2] };
+      } else {
+        var k = KINDS[(i * 7) % KINDS.length], p = PLACES[(i * 5 + (i >> 3)) % PLACES.length];
+        it = { t: p + " " + k[0], h: k[1], mine: false };
+        if (i % 17 === 4) { it.h = "github.com/you"; it.mine = true; }
+      }
+      if (seen[it.t]) continue;
+      seen[it.t] = 1;
+      it.hay = (it.t + " " + it.h + (it.mine ? " mine yours" : "")).toLowerCase().replace(/₂/g, "2");
+      items.push(it);
+    }
+
+    function spark() {
+      var bars = rnd() < 0.22, d = "", v = 5 + rnd() * 14, drift = (rnd() - 0.45) * 3;
+      for (var x = 0; x <= 11; x++) {
+        v = Math.max(2, Math.min(22, v + drift + (rnd() - 0.5) * 9));
+        d += bars ? "M" + (4 + x * 8.3).toFixed(1) + " 23V" + (24 - v).toFixed(1)
+          : (x ? "L" : "M") + (2 + x * 8.7).toFixed(1) + " " + (24 - v).toFixed(1);
+      }
+      return '<svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="' + d +
+        '" fill="none" stroke="#121211" stroke-width="' + (bars ? 3.2 : 1.1) + '" vector-effect="non-scaling-stroke"/></svg>';
+    }
+    function esc(s) { return s.replace(/&/g, "&amp;"); }
+
+    tiles.innerHTML = items.map(function (it) {
+      return '<div class="tile" role="listitem">' + spark() + "<span>" + esc(it.t) + "</span><small>" +
+        (it.mine ? '<i class="yours-mark"></i>' : "") + it.h + "</small></div>";
+    }).join("");
+    var els = $$(".tile", tiles);
+
+    function filter() {
+      var t0 = performance.now();
+      var words = q.value.toLowerCase().replace(/₂/g, "2").split(/\s+/).filter(Boolean), n = 0;
+      for (var j = 0; j < items.length; j++) {
+        var ok = true;
+        for (var w = 0; w < words.length; w++) if (items[j].hay.indexOf(words[w]) < 0) { ok = false; break; }
+        els[j].classList.toggle("off", !ok);
+        if (ok) n++;
+      }
+      var ms = performance.now() - t0;
+      count.innerHTML = "<b>" + n + "</b> of " + items.length + " cards" +
+        (words.length ? " &middot; " + (ms < 0.1 ? "under 0.1" : ms.toFixed(1)) + " ms" : "");
+    }
+    q.addEventListener("input", filter);
+    filter();
+
+    // Show it working once, unless the reader got there first.
+    if (!canAnimate) return;
+    var touched = false, demo = "prices";
+    ["focus", "pointerdown", "keydown"].forEach(function (ev) {
+      q.addEventListener(ev, function () {
+        if (!touched) { touched = true; if (q.value) { q.value = ""; filter(); } }
+      });
+    });
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      var k = 0;
+      (function type() {
+        if (touched) return;
+        if (k < demo.length) { q.value = demo.slice(0, ++k); filter(); setTimeout(type, 190); }
+        else setTimeout(function () { if (!touched) { q.value = ""; filter(); } }, 2600);
+      })();
+    }, { threshold: 0.7 });
+    io.observe($("#wall"));
+  })();
+
+  /* ---------- 5. download label per platform ---------- */
+
+  (function platform() {
+    var uad = navigator.userAgentData;
+    var p = ((uad && uad.platform) || navigator.platform || "") + " " + navigator.userAgent;
+    var os = /Android|iPhone|iPad/i.test(p) ? "mac" : /Win/i.test(p) ? "win" : /Linux|X11|CrOS/i.test(p) ? "linux" : "mac";
+    var NAME = { mac: "Mac", win: "Windows", linux: "Linux" };
+    var others = ["mac", "win", "linux"].filter(function (o) { return o !== os; }).map(function (o) { return NAME[o]; });
+    $$("[data-dl-label]").forEach(function (el) { el.textContent = "Download for " + NAME[os]; });
+    $$("[data-dl-also]").forEach(function (el) { el.textContent = "Also for " + others.join(" and ") + ". Free."; });
+    $$("[data-os]").forEach(function (a) { a.classList.toggle("alt", a.getAttribute("data-os") !== os); });
+  })();
 })();
