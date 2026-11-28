@@ -92,7 +92,7 @@ impl MineGroup {
             Self::CopyReadyUnposted => "Live, copy ready, not posted",
             Self::Stuck => "Stuck or out of step",
             Self::Broken404 => "Page returns 404 on DataHub",
-            Self::Datasets => "Datasets",
+            Self::Datasets => "Datasets, last pushed",
             Self::Fine => "Everything else",
         }
     }

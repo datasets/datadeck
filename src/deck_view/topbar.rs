@@ -50,6 +50,7 @@ fn search(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> i
     let on = view.search_focus.is_focused(window);
     div()
         .id("deck-search")
+        .key_context("DeckSearch")
         .track_focus(&view.search_focus)
         .flex_1()
         .min_w_0()

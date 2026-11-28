@@ -1,4 +1,5 @@
-//! Post panel (right column, `P`). Placeholder until the Post package.
+//! Post panel (`P`). Placeholder until the Post package. The caller places it: the
+//! List puts it in the Found column's place, other views beside their body.
 
 use super::DeckView;
 use super::state::ItemId;
@@ -14,11 +15,7 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
         ItemId::Found(id) => format!("found:{id}"),
     };
     div()
-        .w(px(420.))
-        .flex_none()
-        .h_full()
-        .border_l_1()
-        .border_color(rgb(RULE))
+        .size_full()
         .child(placeholder(
             "Post",
             format!("{name} · {}", post.channel.label()),

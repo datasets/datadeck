@@ -15,7 +15,7 @@ pub(super) fn render(view: &DeckView, _: &mut Window, _: &mut Context<DeckView>)
         "Wall",
         format!(
             "{charts} Mine items with a chart · {} Found captures",
-            view.found
+            view.found.len()
         ),
     )
     .into_any_element()

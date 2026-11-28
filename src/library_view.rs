@@ -16,6 +16,22 @@ pub fn bind_keys(cx: &mut App) {
     ]);
 }
 
+/// One capture for the Deck's Found column.
+#[derive(Clone)]
+pub struct FoundItem {
+    pub id: i64,
+    pub title: String,
+    pub host: String,
+    /// Milliseconds since the epoch.
+    pub captured_at: Option<i64>,
+    /// Data file URLs or paths.
+    pub files: Vec<String>,
+    /// The first non-empty line of the note.
+    pub note: String,
+    /// A small PNG (at most 320 × 200).
+    pub thumbnail: Option<Arc<Image>>,
+}
+
 pub enum LibraryEvent {
     OpenData(String),
 }
@@ -63,6 +79,18 @@ impl Entry {
             entry.item.capture_label = other.capture_label;
         }
         entry
+    }
+
+    fn found_item(&self) -> FoundItem {
+        FoundItem {
+            id: self.item.id,
+            title: self.title().to_owned(),
+            host: self.host.clone(),
+            captured_at: self.item.captured_at,
+            files: self.item.files.clone(),
+            note: catalog::note_excerpt(&self.item.notes),
+            thumbnail: self.preview.clone(),
+        }
     }
 
     fn order(&self) -> (Option<i64>, i64) {
@@ -169,9 +197,9 @@ impl LibraryView {
         window.focus(&self.focus);
     }
 
-    /// How many captures the inbox holds (the Deck's Found count).
-    pub fn found_count(&self) -> usize {
-        self.entries.len()
+    /// The captures, newest first, as the Deck's Found column shows them.
+    pub fn found_items(&self) -> Vec<FoundItem> {
+        self.entries.iter().map(Entry::found_item).collect()
     }
 
     /// Shows one capture's notes, as selecting it in the list does.

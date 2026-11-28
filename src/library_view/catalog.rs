@@ -19,7 +19,7 @@ fn metadata() -> Div {
         .text_color(rgb(MUTED))
 }
 
-fn note_excerpt(text: &str) -> String {
+pub(super) fn note_excerpt(text: &str) -> String {
     text.lines()
         .map(str::trim)
         .find(|line| !line.is_empty())

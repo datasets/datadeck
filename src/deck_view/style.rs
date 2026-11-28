@@ -97,3 +97,10 @@ pub fn placeholder(title: &'static str, detail: String) -> Div {
                 .child(detail),
         )
 }
+
+/// One line of text cut with an ellipsis. GPUI 0.2.2's `truncate()` keeps the first
+/// (unconstrained) measurement in flex rows; a one-line clamp re-measures at the
+/// final width, so the ellipsis lands where the text is cut.
+pub fn one_line<E: Styled>(element: E) -> E {
+    element.overflow_hidden().text_ellipsis().line_clamp(1)
+}

@@ -293,7 +293,7 @@ impl Deck {
         let deck = cx.new(|cx| DeckView::new(state, startup, cx));
         cx.subscribe_in(&deck, window, Self::deck_event).detach();
         cx.observe(&library, |s, library, cx| {
-            let found = library.read(cx).found_count();
+            let found = library.read(cx).found_items();
             s.deck.update(cx, |deck, cx| deck.set_found(found, cx));
         })
         .detach();
