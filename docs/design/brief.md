@@ -1,0 +1,45 @@
+# DataDeck site: design brief
+
+Stage 1 of the design track (designing-look-and-feel skill). Source of truth for what the page says: [narrative.md](narrative.md). This brief covers how it should look and feel. Decisions get written here as Rufus makes them.
+
+## Goal
+
+A launch page for DataDeck that makes one idea land in a few seconds: **one live collection of all the data you care about, yours and tracked, that shows what changed and turns anything into a post**. It sets the DataDeck brand (wordmark, type, colour, signature component) and feels premium and characterful, not run-of-the-mill SaaS.
+
+## Who it's for
+
+Data curators: people who collect and keep an eye on data they care about (economists, climate writers, newsletter authors, data nerds). Inner ring: people who wrangle data in public. They are visually literate, have seen every SaaS template, and respond to craft, density and nerdy precision.
+
+## What the page has to do
+
+| Part | What it needs |
+|---|---|
+| Hero | The idea in one line plus an animation that shows the product doing its job: collect → see what moved → share. Not an abstract flourish. |
+| Collect | Paste a link, it becomes a card; your own data joins the same deck, marked as yours. |
+| See what moved | The deck stays current; changes are visible at a glance. |
+| Share | Any card becomes a drafted post; you send it. |
+| Fast and native | GPUI story: no browser inside, Mac, Windows and Linux. |
+| Get it | Download for three platforms. |
+
+Used at 1440 (desktop, main) and 390 (phone, must work, animation simplified is fine).
+
+## Fixed
+
+- Plain HTML/CSS/JS in `site/`, no build step, self-hosted fonts.
+- Name: DataDeck.
+- Content follows narrative.md (aspirational launch-day copy, no "works today" caveats).
+- No publishing without Rufus's yes.
+
+## Hypotheses to test on the board (not decisions)
+
+- **Monospace-led type.** Rufus: "I would definitely be going something pretty monospace. I'm not saying for sure, maybe try it."
+- **Feel:** "a collector's cabinet that updates itself", with timestamps and terse change lines borrowed from "wire service". Tagline: "Pinterest for data. The pins update."
+- **Signature idea:** an item that visibly updates in place, like a split-flap board or a card in a catalogue drawer getting a new stamp.
+
+## Before
+
+The first build (commit `bbaad89`, screenshots in `docs/images/site/`). Rufus: "middle of the road… run-of-the-mill SaaS… no character". The animation was "pretty cool but doesn't really get me to what the product is really doing".
+
+## Done-check for the design track
+
+Feel agreed → mood board reacted to → 2–3 directions as specimens, one picked → wordmark picked → full page built in that direction at 1440 and 390, critiqued, with screenshots and a recording; `docs/brand.md` rewritten to match.

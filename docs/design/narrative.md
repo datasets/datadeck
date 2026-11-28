@@ -1,63 +1,60 @@
-# DataDeck narrative (draft 2)
+# DataDeck narrative (draft 3)
 
-Stage 1 of the site work: what we are trying to say, before content or design. Written as the press release for launch day, describing the product as it will be, not as it is today. Quotes are illustrative. Rough on purpose: react to it, don't polish it. Draft 1 was critiqued by a subagent; its main points are applied here (one story instead of a feature list, a narrower reader, and a sharper big idea taken from the vision notes).
+Stage 1 of the site work: what we are trying to say, before content or design. Written as the press release for launch day, describing the product as it will be, not as it is today. Quotes are illustrative. Draft 3 was critiqued by a subagent; its points are applied (an honest meaning for "update", a real change in place of a capture in the morning scene, fixes for Mac-only and "no accounts" contradictions, a narrower page reader, a less generic opening).
+
+Decided by Rufus (2026-11-28): the reader is **data curators**, with people who wrangle data in public as the inner ring; the big idea is **one live collection** (the A+B pairing from the first session) holding the data you track and the data you make on one deck, each item marked as yours or tracked; **no separate shelves**. DataDeck is a **native desktop app, not Mac-only**: GPUI targets macOS, Windows and Linux. Draft 2's "Strava for your data" is folded in as a benefit ("the post is already written"), not the frame.
 
 ## Press release from the future
 
-**DataDeck: when your data changes, the post is already written**
+**DataDeck: Pinterest for data. The pins update.**
 
-*A native Mac app for people who maintain lots of data in public. It watches your repos and your finds, shows what moved, and drafts the post.*
+*A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.*
 
-**Launch day, 2027.** You maintain forty datasets on GitHub, a publishing pipeline and a folder of things you mean to write about. Something changes every week. A new year of figures lands, a story goes live, you find a better source. Almost none of it gets posted, because posting means hunting for the chart, taking a screenshot, writing a caption and opening four tabs. Today we're releasing DataDeck, which fixes that.
+**Launch day, 2027.** The UN put out new population figures in July. You found out in October, from someone else's chart. If you follow data, you know the feeling: the series you care about live in bookmarks, tabs and a notes app, and they go stale without telling you. When you do notice, sharing means hunting for the chart, taking a screenshot and writing a caption. Today we're releasing DataDeck: one deck for all the data you care about, which notices when it changes.
 
-**One morning with DataDeck.** You open the deck. Overnight, `co2-ppm` picked up a new month and `un-population` went live as 2.1.0. Yesterday you pasted a link to a new ECB rates file, and it's now a card with its chart and a note. Each of these items has a post already drafted: chart, one-line caption, link. You edit one word on the population post and press ⌘↩. It goes to X and to DataHub. The other two wait for you.
+**One morning with DataDeck.** You open the deck. Three things moved overnight. The World Bank GDP series you pinned last spring has a new year. The CO₂ series on your climate board has a new monthly reading. The `un-population` dataset you maintain on GitHub went live as 2.1.0. Each card shows what changed, and each has a post ready: the chart drawn from the new data, a one-line caption, the link. You change one word on the GDP post and send it with one keystroke. The other two wait for you.
 
-**How it works.** DataDeck reads the state your work already keeps: commits, release tags, your pipeline's publication list and your folders. You don't maintain a new database. Anything you find on the web goes on the same deck as a card, stored as a plain Markdown file. Every item shows when it last changed and whether it's draft, in review or live. One search box finds anything. Every item can become a post. DataDeck drafts the post; you choose what to send. It never posts on its own.
+**How it works.** Paste a link or drop a file and it becomes a card: title, chart, the data files on the page and your note. Point DataDeck at your GitHub repos or folders and your own datasets join the same deck, marked as yours. Every card re-checks its source. When it can read the data, the card shows what moved: a new year, a new row, a new release. When it can't, it tells you the page changed. One search box finds anything; "mine" is one filter away. Each card is a plain Markdown file in a folder you own.
 
-**Quote (illustrative).** "I'd open my laptop to post one chart and lose an hour finding it. Now I open the deck, see what moved this week, and the post is half-written before I've decided to send it." — an open-data maintainer in the preview
+**Posting, on your terms.** The draft is a starting point: the chart, the change in plain words ("GDP 2026: +2.1%"), the link. You edit it and you send it, to X, Bluesky or DataHub. DataDeck never posts on its own. There's no DataDeck account; you connect your own social accounts.
 
-**Founder quote (illustrative).** "I post more about my data when I can see it. So DataDeck shows me, and writes the first draft." — Rufus Pollock
+**Quote (illustrative).** "I used to keep forty tabs of data I meant to come back to. Now it's one deck, and it tells me when something changes." — a climate newsletter writer in the preview
 
-**Fast because it's native.** DataDeck is a real Mac app built on GPUI, the GPU framework behind the Zed editor. There's no browser inside, so a deck of a thousand items filters as fast as you type.
+**Founder quote (illustrative).** "I missed a new year of figures I'd been waiting months for. I found out from someone else's post. That's why DataDeck exists." — Rufus Pollock
 
-**Availability.** Free for Mac. Your finds are Markdown files and your status comes from your own repos, so you can leave whenever you like.
+**Fast.** Thousands of cards filter as fast as you type, because DataDeck is a real native app with no browser inside. It's built on GPUI, the GPU framework behind the Zed editor, and runs on Mac, Windows and Linux.
+
+**Availability.** Free, for Mac, Windows and Linux. Your cards are Markdown files and your own data stays in your own repos, so you can leave whenever you like.
 
 ## The reader
 
-One person who maintains 20 to 100 public datasets or data stories (GitHub repos, a publishing pipeline, folders) and already posts charts on X or Bluesky now and then. Today they check GitHub tabs and a `publications.csv`, screenshot a chart, and write the caption in X. Mostly they don't post at all. Not posting is the real competitor.
+**Data curators** (our word, not page copy). People who collect and keep an eye on data they care about.
 
-Second ring, later: data journalists, researchers and newsletter writers who collect sources more than they maintain them.
+**Write the page for one person: someone who posts a chart a week.** A newsletter writer, a climate or economics writer, an open-data maintainer. They follow a set of series, they get caught out by stale figures, and they already post, so all three verbs (collect, see what moved, share) land.
 
-## The big idea (needs a decision)
+**Inner ring: maintainers of public datasets on GitHub.** Part of their deck is their own work, so DataDeck is also mission control. This is Rufus's own case and the first users, not the whole audience.
 
-What *is* DataDeck, in one picture? This choice drives the hero, the animation and the look.
+**The competitor** is the scatter (bookmarks, tabs, notes, Are.na or Pinterest boards that don't know what data is) and, for sharing, not posting at all.
 
-- **A. Mission control.** A wall of status for everything you own. Picture: a big board. Risk: a monitoring tool, with Post bolted on.
-- **B. The loop: found → kept → posted.** Picture: inputs on one side, a feed of posts on the other. Risk: reads as three features, not one thing.
-- **C. Lightroom for data.** Import everything, flag the keepers, share them. Picture: a contact sheet of datasets. Risk: a borrowed frame; datasets aren't developed like photos.
-- **D. Strava for your data.** The work happens anyway (commits, releases, finds). DataDeck turns that activity into something worth showing. Picture: a terse, timestamped feed of what changed. One line ticks to `live` and its post card slides out beside it, ready to send. *Every time your data changes, DataDeck has the post ready.*
+## The big idea
 
-**Recommendation: D.** It comes from your own note that "looking at his own datasets often prompts a post about them". It also explains why mission control and a social manager belong in one app: status is the prompt to post. The cost is that Found becomes a second source in the feed rather than a co-headline, even though capture is the most finished part today. Draft 1 recommended B told through C, which the critique rightly called the safe middle.
+**One live collection.** Pinterest and Cosmos showed that people love collecting. For data, a pin that never changes is half the story, because data updates. DataDeck is a collection that stays alive. Everything you pin and everything you make sits on one deck that shows what changed. Seeing what changed is what makes you want to share it, so every card can become a post.
+
+Three things in one picture, in order: **collect** (pin anything, or point at your own), **see what moved** (each card re-checks its source), **share** (the post is already drafted).
+
+The hero animation should show exactly that: a dense, calm deck of cards; a link is pasted and becomes a card; a few cards tick to show what changed (one of them yours); one opens into a drafted post.
 
 ## Positioning, in one line
 
-For people who maintain lots of data in public, DataDeck turns what changed into posts, drafted and waiting, instead of screenshots and good intentions.
+For people who follow data and post about it, DataDeck is one fast deck for everything you track and make: it notices when the numbers change and drafts the post.
 
-Candidate taglines:
+**Tagline: "Pinterest for data. The pins update."** Concrete, with a twist, and the second half carries the big idea. The risk is that Pinterest suggests weddings and recipes; the visuals pull it back. Section headline: "When your data changes, the post is already written."
 
-1. When your data changes, the post is already written.
-2. Know what you've got. Post what's good.
-3. Your data's wire service.
+## Feel
 
-## Feel (first pass)
+**"A collector's cabinet that updates itself."** The pleasure of a well-kept collection (drawers, labels, specimens, catalogue cards) with live data inside. It mirrors the tagline. Borrow from "wire service" its timestamps and terse change lines as a visual device, not the frame. Rufus leans "pretty monospace (maybe, try it)": to test on the mood board.
 
-Candidate feel phrases:
-
-1. **"Your data's wire service."** Terse, timestamped; every item is a dispatch. It suits monospace type and builds the urge to post into the look.
-2. **"A field notebook with a flight deck inside."** Personal and plain on the outside, precise and fast underneath.
-3. **"The quiet control room."** Everything visible, calm, instant. Pleasant, but the blandest of the three.
-
-Character: confident, plain-spoken, a bit nerdy and proud of it, fast, personal (your data, not your team's), no corporate gloss.
+Character: confident, plain-spoken, nerdy and proud of it, fast, personal (your collection, not your team's), no corporate gloss.
 
 **What we are not:**
 
@@ -65,15 +62,17 @@ Character: confident, plain-spoken, a bit nerdy and proud of it, fast, personal 
 - A data catalogue for enterprises: no governance, lineage or seats.
 - A host or publisher. Your repos and DataHub do that; DataDeck points at them.
 - A notebook or spreadsheet. A viewer exists for a quick look, and it isn't the point.
-- A team or cloud tool. There are no accounts; it's local files.
-- An engagement autoposter. It never posts without you, and the tone isn't AI-written.
+- A team or cloud tool. No DataDeck account; local files.
+- An engagement autoposter. It never posts without you.
 - A generic SaaS page with a gradient hero, three feature cards and a logo strip.
-- Twee or scrapbooky.
+- Twee or scrapbooky. A cabinet, not a craft box.
+- Mac-only.
 
-## Decisions for Rufus
+## What the page will need to answer
 
-1. **Big idea:** A, B, C or D? Recommended: D, Strava for your data.
-2. **Is posting the product?** Recommended: yes. Mine and Found feed posts. This commits us to building posting before launch.
-3. **Own data first, finds second?** Recommended: yes. Finds join the feed as a second source.
-4. **Drafts only, no auto-posting at launch?** Recommended: yes. It drafts everything and you send with one key.
-5. **Feel phrase:** Recommended: "Your data's wire service", with "field notebook / flight deck" as backup.
+- What can you pin? Any URL, a CSV or other data file, a GitHub repo, the main data portals.
+- What happens when DataDeck can't read a page's data? It shows "page changed" (recommended, so you can pin anything).
+- Where does a card's chart come from? Drawn from the data where it can be read; a captured image otherwise, marked as such.
+- Do checks run in the background or only while the app is open?
+- Why is it free, and will it stay free?
+- A real product screenshot and a download per OS.
