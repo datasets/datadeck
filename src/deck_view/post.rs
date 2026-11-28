@@ -249,9 +249,12 @@ pub(super) fn meta_line(view: &DeckView, id: &ItemId, draft: &Draft, copy: &Draf
 /// Where the selected channel stands: "draft ready", "approved", "posted x.com/…".
 fn state_line(state: &ChannelState) -> Div {
     let posted = matches!(state, ChannelState::Posted(_));
+    // A plain line: a one-line clamp here measured the text too short.
     div()
         .flex_none()
-        .map(one_line)
+        .w_full()
+        .overflow_hidden()
+        .whitespace_nowrap()
         .font_family(MONO)
         .text_size(px(11.5))
         .line_height(px(16.))

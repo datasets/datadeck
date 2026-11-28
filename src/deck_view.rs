@@ -989,7 +989,7 @@ impl DeckView {
         self.state.prune_triage_skips(&self.factory.items);
         self.apply_startup(cx);
         self.keep_selection();
-        self.scroll_to_selection();
+        self.scroll_after_load();
         let charts: Vec<PathBuf> = self
             .factory
             .items
@@ -1033,7 +1033,29 @@ impl DeckView {
             Some(_) => {}
         }
         self.keep_selection();
-        self.scroll_to_selection();
+        self.scroll_after_load();
+    }
+
+    /// Scrolls to the selection after a load, unless it is among the first rows. The
+    /// list may not have its final height yet in that frame, and a scroll then can
+    /// push a row that is already in view under the column heading.
+    fn scroll_after_load(&self) {
+        const FIRST_ROWS: usize = 6;
+        let row = if self.state.mode == ViewMode::Wall {
+            self.state
+                .selected
+                .as_ref()
+                .and_then(|s| self.wall_ids().iter().position(|id| id == s))
+                .map(|i| i / self.wall_cols.get().max(1))
+        } else {
+            self.state.selected_found(&self.found_ids()).or_else(|| {
+                self.state
+                    .selected_row(&self.mine_rows(), &self.factory.items)
+            })
+        };
+        if row.is_some_and(|row| row >= FIRST_ROWS) {
+            self.scroll_to_selection();
+        }
     }
 
     fn set_mode(&mut self, mode: ViewMode, cx: &mut Context<Self>) {
