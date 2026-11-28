@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck — Pinterest for data. The pins update.</title>
+<meta name="description" content="DataDeck is a fast desktop app for the data you follow and the data you make. Paste a link, and it tells you when the numbers change, with the post already drafted. Free for Mac, Windows and Linux.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#collect">Skip to what it does</a>
+
+<div class="page">
+  <div class="log">
+
+    <header class="top">
+      <p class="brand"><a href="#top" aria-label="DataDeck, top of page"><b>DATADECK</b><span class="blk" aria-hidden="true"></span></a><br>
+        <span>DECK.LOG</span><br>
+        <span>CHECKED <time id="clock">06:42</time></span></p>
+      <nav aria-label="Site">
+        <a href="#get">[ DOWNLOAD ]</a>
+        <a href="https://github.com/datasets/datadeck">[ GITHUB ]</a>
+        <a href="#collect">[ WHAT IT DOES ]</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="row hero" data-scene="all">
+        <div class="m"><div class="mi"><span class="no">000</span><span class="ts">card</span></div></div>
+        <div class="c">
+          <p class="orn" aria-hidden="true">~*~ one night in a deck of 168 cards ~*~</p>
+          <h1><span>Pinterest for data.</span> <span>The pins <mark>update.</mark></span></h1>
+          <p class="standfirst">A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.</p>
+          <p class="cta">
+            <a class="btn" id="dl" href="https://github.com/datasets/datadeck/releases">Download for <span id="os">Mac</span></a>
+            <span class="fine" id="also">Also for Windows and Linux. Free.</span>
+          </p>
+          <pre class="tail" aria-label="What the deck logged overnight"><span class="t">23:58</span>  <b>collect</b>   a link becomes a card
+<span class="t">06:14</span>  <b>moved</b>     426.5 <span class="ar"></span> 426.9 ppm
+<span class="t">06:42</span>  <b>share</b>     the post is drafted. you send it.</pre>
+        </div>
+      </section>
+
+      <section class="row" id="collect" data-scene="collect">
+        <div class="m"><div class="mi"><span class="no">001</span><span class="ts">23:58</span></div></div>
+        <div class="c">
+          <p class="k"># COLLECT</p>
+          <h2>Paste a link. It becomes a card.</h2>
+          <p>Paste a link or drop a file. DataDeck reads it and makes a card: title, chart, the data files, your note.</p>
+          <p>Your own GitHub repos join the same deck, marked as <span class="yours">yours</span>.</p>
+          <pre class="lg" aria-label="Log: a link is pasted and becomes a card"><span class="t">23:58:02</span>  paste  gml.noaa.gov/ccgg/trends
+<span class="t">23:58:03</span>  read   co2_mm_mlo.csv · 824 rows
+<span class="t">23:58:03</span>  chart  monthly mean, 1958 to now
+<span class="t">23:58:03</span>  <b>card   + CO<sub>2</sub> at Mauna Loa</b></pre>
+        </div>
+      </section>
+
+      <section class="row" id="moved" data-scene="moved">
+        <div class="m"><div class="mi"><span class="no">002</span><span class="ts">06:14</span></div></div>
+        <div class="c">
+          <p class="k"># SEE WHAT MOVED</p>
+          <h2>Every card goes back to its source.</h2>
+          <p>Each card re-checks where it came from and shows what changed: a new year, a new row, a new release. If it can&rsquo;t read the data, it tells you the page changed.</p>
+          <pre class="lg tbl" aria-label="Table: what changed overnight">+----------------------+------------------------+
+| CARD                 | SINCE YOU LAST LOOKED  |
++----------------------+------------------------+
+| CO<sub>2</sub> at Mauna Loa     | <mark>426.5 <span class="ar"></span> 426.9 ppm</mark>      |
+| World GDP            | <mark>new year 2026 · +2.1%</mark>  |
+| UK rents index       | page changed           |
+| 165 others           | <i>no change</i>              |
++----------------------+------------------------+</pre>
+        </div>
+      </section>
+
+      <section class="row" id="share" data-scene="share">
+        <div class="m"><div class="mi"><span class="no">003</span><span class="ts">06:42</span></div></div>
+        <div class="c">
+          <p class="k"># SHARE</p>
+          <h2>The post is already drafted.</h2>
+          <p>The chart, the change in plain words, the link. You edit and send. It never posts on its own.</p>
+          <pre class="lg" aria-label="Log: a post is drafted and waits to be sent"><span class="t">06:42:10</span>  draft  chart + 2 lines + link
+<span class="t">06:42:10</span>  to     Bluesky · X · DataHub
+<span class="t">06:42:10</span>  <b>hold   waiting for you</b>
+<span class="t">06:43:27</span>  sent   by you, with <kbd>return</kbd></pre>
+        </div>
+      </section>
+
+      <section class="row" id="fast" data-scene="fast">
+        <div class="m"><div class="mi"><span class="no">004</span><span class="ts">gpu</span></div></div>
+        <div class="c">
+          <p class="k"># FAST</p>
+          <h2>Thousands of cards filter as you type.</h2>
+          <p>Native, built on GPUI, the GPU framework behind the Zed editor. No browser inside. Mac, Windows, Linux.</p>
+          <p class="keys" aria-label="Keyboard shortcuts"><span><kbd>&#8984;K</kbd> search or paste</span><span><kbd>&#8984;1</kbd> list</span><span><kbd>&#8984;2</kbd> wall</span><span><kbd>&#8984;3</kbd> triage</span><span><kbd>return</kbd> post</span></p>
+        </div>
+      </section>
+
+      <section class="row" id="yours" data-scene="yours">
+        <div class="m"><div class="mi"><span class="no">005</span><span class="ts">~/deck</span></div></div>
+        <div class="c">
+          <p class="k"># YOURS</p>
+          <h2>Cards are Markdown files in a folder you own.</h2>
+          <p>No DataDeck account. Free.</p>
+          <pre class="lg file" aria-label="A card as a Markdown file"><span class="t">~/deck/co2-at-mauna-loa.md</span>
+---
+title:   CO<sub>2</sub> at Mauna Loa
+source:  https://gml.noaa.gov/ccgg/trends/
+checked: 2026-11-29 06:14
+latest:  426.9 ppm
+---
+The one chart I show everyone first.</pre>
+        </div>
+      </section>
+
+      <section class="row get" id="get" data-scene="all">
+        <div class="m"><div class="mi"><span class="no">006</span><span class="ts">get it</span></div></div>
+        <div class="c">
+          <p class="k"># DOWNLOAD</p>
+          <h2>Start your deck tonight.</h2>
+          <ul class="dl">
+            <li><a href="https://github.com/datasets/datadeck/releases"><b>[ Mac ]</b><span>Apple silicon and Intel</span><i aria-hidden="true">.dmg</i></a></li>
+            <li><a href="https://github.com/datasets/datadeck/releases"><b>[ Windows ]</b><span>10 and 11</span><i aria-hidden="true">.exe</i></a></li>
+            <li><a href="https://github.com/datasets/datadeck/releases"><b>[ Linux ]</b><span>x86-64 and ARM</span><i aria-hidden="true">.tar.gz</i></a></li>
+          </ul>
+          <p class="fine">Free. No account. Your cards stay in your folder.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="row foot">
+      <div class="m"><div class="mi"><span class="no">EOF</span></div></div>
+      <div class="c">
+        <p class="orn" aria-hidden="true">~*~</p>
+        <p>DataDeck is open source: <a href="https://github.com/datasets/datadeck">github.com/datasets/datadeck</a></p>
+        <p>People have been pinning data up since 1786. <a href="#">Data through the ages <span class="ar"></span></a></p>
+        <p class="credits">Two old cards hide in the deck. Florence Nightingale, <i>Diagram of the Causes of Mortality in the Army in the East</i>, 1858 (David Rumsey Map Collection scan; public domain). W. E. B. Du Bois, <i>City and Rural Population, 1890</i>, shown in Paris in 1900 (Library of Congress; public domain). Type: IBM Plex, SIL Open Font License.</p>
+      </div>
+    </footer>
+  </div>
+
+  <aside class="stage-wrap" aria-label="The deck, animated">
+    <div class="stage" id="stage">
+      <p class="vh">An animation of DataDeck. A deep deck of 168 data cards recedes into the distance. A link is pasted and becomes a new card. A filter brings forward the cards that moved overnight, and one changes from 426.5 to 426.9 parts per million. That card opens into a drafted post with its chart, which is then sent.</p>
+      <button class="pause" id="pause" type="button" aria-pressed="false">[ pause ]</button>
+
+      <div class="scene" aria-hidden="true">
+        <div class="cap">
+          <div class="rail" id="rail"><span>00 deck</span><span>01 collect</span><span>02 moved</span><span>03 share</span></div>
+          <p class="cap-line" id="capLine">Everything you follow, on one deck.</p>
+          <p class="tally"><span><b id="tCards">168</b> cards</span><span class="mv"><b>3</b> moved<span class="x"> overnight</span></span><span id="tPostWrap"><b>1</b> <span id="tPost">post ready</span></span><time id="sClock">06:42</time></p>
+        </div>
+
+        <div class="world" id="world"><div class="plane" id="plane"></div></div>
+
+        <div class="post" id="post">
+          <div class="post-in">
+            <div class="post-head"><b>Draft post</b><span>from CO<sub>2</sub> at Mauna Loa</span></div>
+            <div class="chart-wrap">
+              <svg class="chart" viewBox="0 0 520 170" preserveAspectRatio="none" focusable="false">
+                <path class="grid" d="M0 42.5H520M0 85H520M0 127.5H520"/>
+                <path class="line" id="chartLine" d=""/>
+              </svg>
+              <span class="cover" id="cover"></span>
+              <span class="lbl l1">317 ppm<br><i>1960</i></span>
+              <span class="lbl l2"><b>426.9 ppm</b><br><i>Oct 2026</i></span>
+              <span class="dot"></span>
+            </div>
+            <p class="post-cap" id="postCap"></p>
+            <p class="post-link">gml.noaa.gov/ccgg/trends</p>
+            <div class="post-foot">
+              <span class="to">to <i>Bluesky</i><i>X</i><i>DataHub</i></span>
+              <span class="send" id="send"><svg viewBox="0 0 14 12" width="13" height="11" focusable="false"><path d="M12.5 1v5.5H2.5M5.5 3.2 2.2 6.5l3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> <span id="sendText">send</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bar">
+          <span class="bar-label" id="barLabel">search or paste</span>
+          <span class="bar-text" id="barText"></span><span class="caret"></span>
+          <span class="bar-count" id="barCount">168 cards</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>
