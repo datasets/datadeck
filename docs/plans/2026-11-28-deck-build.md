@@ -13,6 +13,17 @@ The app opens on the Deck: List (Mine from Factory files plus Found from the inb
 - No new database. No dark mode. No release, signing or publishing.
 - Every package leaves `cargo test --locked` green and the app runnable, and is committed on `deck-build`.
 
+## Capture is a primary feature (Rufus, 2026-11-28)
+
+Rufus: "I just want to paste a URL and like literally just come to the app and not even have to select a text box, just hit paste and I get something working. It's also the case that I might want to be able to hit paste with a data file and it just previews it for me." The Deck must keep and improve what the current app already does (`Deck::paste_data` in `src/main.rs`, `capture_bookmark` and `open_location` in `src/library_navigation.rs`, link drop in `src/web_links.rs`):
+
+- **⌘V anywhere on the Deck, no field focused.** Bind paste under the `DeckShell` context to the existing `PasteData` path. Dropping a link on the window does the same.
+- **A web link** is captured: a new Found card appears at the top at once, selected, marked as capturing while title, thumbnail and data files are fetched in the background (existing enrichment). The user stays on the Deck. The right column shows the capture with its note field focused so they can type or dictate straight away; pasting again captures the next link.
+- **A link to a data file** (existing `web_links::looks_like_table`) is both saved to Found and opened in the viewer as a preview. Back returns to the Deck.
+- **Copied cells or delimited text** open in the viewer as now (`capture::clipboard_table`).
+- **The Wall with the Found filter is the pinboard**: captures only, thumbnails first. Capture works from every view.
+- Later, not in this build: a "to process" state on Found items so Found can act as an inbox of datasets to work on.
+
 ## Architecture
 
 Keep `struct Deck` in `src/main.rs` as the window root. Add the shell as a child entity, the way `LibraryView` is mounted today.
@@ -95,15 +106,16 @@ impl DeckState { fn move_selection(&mut self, delta: isize, rows, found); fn tri
 
 ## Work packages
 
-Order: 1, then 2, then 3. After 3: 4, 5 and 6 touch separate files. 7 follows 6. 8 is last.
+Order: 1, then 2, then 3. After 3: 4, 5 and 6 touch separate files. 9 follows 4. 7 follows 6. 8 is last.
 
 1. **Factory model, parsers, roll-up.** `src/factory*`, fixtures, `mod factory;`. Unit tests: grouping, one item per slug, tally, missing directory, promotion sections, `{link}`, `x_length`, intent encoding, `age_label`.
-2. **Shell skeleton, fonts, tokens.** Bundle `assets/fonts/IBMPlexSans-{Regular,Medium,SemiBold}.ttf` (already downloaded from the IBM/plex repository, OFL) via `add_fonts`. `deck_view.rs`, `state.rs`, `style.rs`, `topbar.rs`, stubs for the four views, `main.rs`. App opens on the Deck with the real tally; ⌘1/⌘2/⌘3 switch placeholder views; last view persisted; Open file works; `--library` unchanged. Register every action, key binding, CLI flag and env var here so later packages edit only their own file.
+2. **Shell skeleton, fonts, tokens.** Bundle `assets/fonts/IBMPlexSans-{Regular,Medium,SemiBold}.ttf` (already downloaded from the IBM/plex repository, OFL) via `add_fonts`. `deck_view.rs`, `state.rs`, `style.rs`, `topbar.rs`, stubs for the four views, `main.rs`. App opens on the Deck with the real tally; ⌘V anywhere and link drop keep working through the existing paste path (see Capture above); ⌘1/⌘2/⌘3 switch placeholder views; last view persisted; Open file works; `--library` unchanged. Register every action, key binding, CLI flag and env var here so later packages edit only their own file.
 3. **List view.** `deck_view/list.rs`. Mine rows 34 px with a 2 px selection child; group headers are list rows of the same height; Found rows fixed height with a 96×64 thumbnail. Tests for `mine_rows` and `move_selection`. Enter opens a story URL, a Found data file or notes. Empty-Mine hint names the path.
 4. **Search and capture.** `state.rs`, `topbar.rs`, `source.rs`. Tests for `parse_query` and hits. ⌘K focuses; pasting a URL captures.
 5. **Wall.** `deck_view/wall.rs`. Uniform cells for items with a chart. Test for `wall_items`.
 6. **Post panel.** `deck_view/post.rs`. `P` opens, Esc closes. Chart, caption per channel (read-only text), X character count, channel checklist (display only), Copy text, Copy image, Open story, Open X compose. No file writes.
 7. **Triage.** `deck_view/triage.rs`. One waiting item at a time; Post uses the panel's actions; Queue and Skip advance in memory only. Test for `triage_queue`.
+9. **Capture on the Deck.** `deck_view/capture.rs` (new), `deck_view.rs`, `library_navigation.rs`. Paste or drop a link: the card appears at the top of Found, selected, with a capturing state; the right column shows the capture's detail and a focused note field (reuse `NotesEditor` and the Library's save path); a data-file link also opens the viewer preview. Wall gets the All / Mine / Found filter. Test the pure parts (what a pasted text becomes: capture, data preview or table).
 8. **Screenshots and docs.** `scripts/shoot-app.sh`, `docs/mockups/shots/app-*.png`, README, DESIGN.md, changelog.
 
 Style constants (`deck_view/style.rs`): `INK 0x141414`, `MID 0x5c5c58`, `DIM 0x9a9a94`, `RULE 0xe7e6e1`, `WASH 0xf6f5f1`, `ACC 0xea580c`, `ACC_FILL 0xfb923c`, `ACC_WASH 0xfff7ed`, sans "IBM Plex Sans", mono "IBM Plex Mono".

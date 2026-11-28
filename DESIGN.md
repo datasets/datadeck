@@ -16,6 +16,8 @@ The deck is the shell around everything else: one window that shows what you own
 
 **A Found item.** Thumbnail, title, source host, discovered data files, the note and when it was captured. In the Wall it is the thumbnail with one mono line.
 
+**Capture.** Capturing is as central as status. Paste anywhere on the Deck with nothing selected, or drop a link on the window: a web link becomes a card at the top of Found at once, and its title, thumbnail and data files fill in while you type or dictate a note beside it. Paste again for the next one. A link to a data file is saved and also opens in the viewer as a preview; copied cells open in the viewer directly. The Wall filtered to Found is the pinboard of everything you have collected.
+
 **Search.** One field, focused with `⌘K`. Results come from Mine and Found together and keep their two columns. Pasting a URL captures it. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`.
 
 **Post.** Post is an action on any item (`P`), not a separate place. It opens in the right column so the list stays visible: chart image, caption, character count (a link counts as 23 on X), alt text, a checklist of channels with their state, then Post or Queue. For a Factory story it loads the copy already written in `PROMOTION.md` and writes `approve:` and `posted:` back. For a Found item it drafts from the note.
