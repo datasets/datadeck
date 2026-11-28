@@ -290,17 +290,46 @@ pub fn file_name(file: &str) -> &str {
 }
 
 /// Whether the search text is a link to capture rather than a search: one web
-/// address (optionally with a note after a full `https://` URL).
+/// address (optionally with a note after a full `https://` URL). A bare host such as
+/// `datahub.io` is a search for that host; it needs a scheme, `www.` or a path
+/// (`datahub.io/core/x`) to count as a link. (⌘V anywhere keeps the looser rule of
+/// `capture::capture_text`.)
 pub fn search_capture(text: &str) -> Option<crate::capture::Capture> {
     let text = text.trim();
     let single = !text.chars().any(char::is_whitespace) || text.contains("://");
     let has_filter = text
         .split_whitespace()
         .any(|t| t.starts_with("mine:") || t.starts_with("found:") || t.starts_with("is:"));
-    if !single || has_filter {
+    if !single || has_filter || !looks_like_link(text.split_whitespace().next()?) {
         return None;
     }
     crate::capture::capture_text(text)
+}
+
+fn looks_like_link(token: &str) -> bool {
+    let lower = token.to_ascii_lowercase();
+    lower.starts_with("http://")
+        || lower.starts_with("https://")
+        || lower.starts_with("www.")
+        || token
+            .split_once('/')
+            .is_some_and(|(host, path)| !host.is_empty() && !path.is_empty())
+}
+
+/// Only web pages are handed to the browser; anything else from a CSV stays put.
+pub fn is_web_url(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    lower.starts_with("https://") || lower.starts_with("http://")
+}
+
+/// The notice for Factory files that could not be read: the first problem and how
+/// many there were in all.
+pub fn warning_line(warnings: &[String]) -> Option<String> {
+    let first = warnings.first()?;
+    Some(match warnings.len() {
+        1 => format!("Factory: {first}"),
+        n => format!("Factory: {first} (1 of {n} problems)"),
+    })
 }
 
 /// `host/path` of a URL without the scheme or a trailing slash, for labels.
@@ -714,6 +743,51 @@ impl DeckState {
             self.selected = next;
         }
     }
+
+    /// Keeps the side panels in step after the selection or the items change: the
+    /// Post panel follows the selected item (or closes when nothing is selected or
+    /// its item is gone), and the capture panel closes when its capture is gone.
+    pub fn settle_panels(&mut self, exists: impl Fn(&ItemId) -> bool) {
+        if let Some(post) = self.post.take() {
+            self.post = match &self.selected {
+                Some(selected) if exists(selected) => Some(if post.item == *selected {
+                    post
+                } else {
+                    PostState::new(selected.clone())
+                }),
+                _ => None,
+            };
+        }
+        if let Some(id) = self.capture
+            && !exists(&ItemId::Found(id))
+        {
+            self.capture = None;
+        }
+    }
+
+    /// Drops skips for stories that are no longer waiting (posted, or gone after a
+    /// reload), so ← never steps back to something Triage cannot show.
+    pub fn prune_triage_skips(&mut self, items: &[MineItem]) {
+        let waiting = triage_queue(items, &[]);
+        self.triage_skipped
+            .retain(|id| waiting.iter().any(|&i| ItemId::of(&items[i]) == *id));
+    }
+}
+
+/// The channel Triage offers for a story: the first not yet posted that has a
+/// compose page (X, Bluesky), else the first not yet posted, else the first.
+pub fn triage_channel(draft: &Draft) -> Option<Channel> {
+    let unposted = || {
+        draft
+            .channels
+            .iter()
+            .filter(|c| !matches!(c.state, ChannelState::Posted(_)))
+    };
+    unposted()
+        .find(|c| matches!(primary_action(c.id, ""), Primary::Open { .. }))
+        .or_else(|| unposted().next())
+        .or_else(|| draft.channels.first())
+        .map(|c| c.id)
 }
 
 /// Triage's queue: the live stories with copy ready and not all posted, in List
@@ -1023,7 +1097,97 @@ mod tests {
         assert!(search_capture("co2 datahub.io").is_none());
         assert!(search_capture("co2").is_none());
         assert!(search_capture("mine: https://example.org").is_none());
+        // A bare host filters by host; a scheme, `www.` or a path makes it a link.
+        assert!(search_capture("datahub.io").is_none());
+        assert!(search_capture("datahub.io/").is_none());
+        assert!(search_capture("www.datahub.io").is_some());
+        assert!(search_capture("http://datahub.io").is_some());
         assert_eq!(bare_url("https://datahub.io/core/x/"), "datahub.io/core/x");
+    }
+
+    #[test]
+    fn only_web_addresses_open_in_the_browser() {
+        assert!(is_web_url("https://datahub.io/core/x"));
+        assert!(is_web_url(" HTTP://a.org"));
+        assert!(!is_web_url("file:///etc/passwd"));
+        assert!(!is_web_url("javascript:alert(1)"));
+        assert!(!is_web_url("datahub.io"));
+    }
+
+    #[test]
+    fn factory_warnings_show_the_first_and_a_count() {
+        assert_eq!(warning_line(&[]), None);
+        assert_eq!(
+            warning_line(&["Skipped a row".into()]).unwrap(),
+            "Factory: Skipped a row"
+        );
+        assert_eq!(
+            warning_line(&["a".into(), "b".into(), "c".into()]).unwrap(),
+            "Factory: a (1 of 3 problems)"
+        );
+    }
+
+    #[test]
+    fn panels_follow_the_selection_and_close_when_their_item_goes() {
+        let ice = ItemId::Mine(MineKind::Story, "ice".into());
+        let ev = ItemId::Mine(MineKind::Story, "ev".into());
+        let mut state = DeckState {
+            selected: Some(ev.clone()),
+            post: Some(PostState::new(ice.clone())),
+            ..Default::default()
+        };
+        // A search moved the selection: the panel shows the highlighted row.
+        state.settle_panels(|_| true);
+        assert_eq!(state.post.as_ref().map(|p| &p.item), Some(&ev));
+        // The same item keeps its channel tab.
+        state.post.as_mut().unwrap().channel = Channel::Bluesky;
+        state.settle_panels(|_| true);
+        assert_eq!(state.post.as_ref().unwrap().channel, Channel::Bluesky);
+        // A reload removed the item: the panel closes rather than going blank.
+        state.settle_panels(|id| *id != ev);
+        assert!(state.post.is_none());
+        state.post = Some(PostState::new(ice));
+        state.selected = None;
+        state.settle_panels(|_| true);
+        assert!(state.post.is_none());
+
+        state.capture = Some(4);
+        state.settle_panels(|id| *id == ItemId::Found(4));
+        assert_eq!(state.capture, Some(4));
+        state.settle_panels(|_| false);
+        assert_eq!(state.capture, None);
+    }
+
+    #[test]
+    fn triage_offers_the_first_channel_not_yet_posted() {
+        let mut draft = mine_draft(&promoted());
+        // X, Bluesky (approved), Discord (posted).
+        assert_eq!(triage_channel(&draft), Some(Channel::X));
+        draft.channels[0].state = ChannelState::Posted("https://x.com/1".into());
+        assert_eq!(triage_channel(&draft), Some(Channel::Bluesky));
+        draft.channels[1].state = ChannelState::Posted("https://bsky.app/1".into());
+        draft.channels[2].state = ChannelState::DraftReady;
+        assert_eq!(triage_channel(&draft), Some(Channel::Discord));
+        draft.channels[2].state = ChannelState::Posted("https://discord.com/1".into());
+        assert_eq!(triage_channel(&draft), Some(Channel::X));
+    }
+
+    #[test]
+    fn skips_for_stories_no_longer_waiting_are_dropped_on_reload() {
+        let mut items = sample();
+        items.push(item("e", MineKind::Story, MineGroup::CopyReadyUnposted));
+        let mut state = DeckState::default();
+        state.triage_skip(&items);
+        state.triage_skip(&items);
+        assert_eq!(state.triage_skipped.len(), 2);
+        // "a" was posted elsewhere and left the queue.
+        items[0].group = MineGroup::Fine;
+        state.prune_triage_skips(&items);
+        assert_eq!(
+            state.triage_skipped,
+            [ItemId::Mine(MineKind::Story, "e".into())]
+        );
+        assert_eq!(triage_position(&items, &state.triage_skipped), (2, 1));
     }
 
     fn charted(slug: &str, day: u32) -> MineItem {

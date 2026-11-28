@@ -2,7 +2,6 @@ mod capture;
 mod cli;
 mod data;
 mod deck_view;
-#[allow(dead_code, unused_imports)] // Used by the Deck shell (deck-build work packages 2 onwards).
 mod factory;
 mod grid;
 mod launch;
@@ -184,6 +183,9 @@ struct Deck {
     library: Entity<library_view::LibraryView>,
     deck: Entity<DeckView>,
     deck_open: bool,
+    /// Captures started on the Deck whose result has not arrived yet (a data link
+    /// also opens the viewer, so the Deck may be hidden when it does).
+    deck_captures: usize,
     link_probe: Option<Task<()>>,
     last_inspector_open: bool,
     url: Entity<UrlInput>,
@@ -288,11 +290,18 @@ impl Deck {
         let library = cx.new(library_view::LibraryView::new);
         cx.subscribe(&library, |s, _, event, cx| match event {
             library_view::LibraryEvent::OpenData(source) => s.load(source.clone(), None, cx),
+            // Only captures started on the Deck move the Deck to the new card and its
+            // note; captures made in the Library stay with the Library (the observer
+            // below still refreshes Found).
             library_view::LibraryEvent::Captured(id) => {
-                s.deck.update(cx, |deck, cx| deck.captured(*id, cx));
+                let ours = s.take_deck_capture();
+                if (ours || s.deck_open) && !s.library_open {
+                    s.deck.update(cx, |deck, cx| deck.captured(*id, cx));
+                }
             }
             library_view::LibraryEvent::CaptureFailed(error) => {
-                if s.deck_open {
+                let ours = s.take_deck_capture();
+                if ours || s.deck_open {
                     s.deck.update(cx, |deck, cx| {
                         deck.set_notice(format!("Could not save the link: {error}"), cx)
                     });
@@ -303,6 +312,13 @@ impl Deck {
         let deck_library = library.clone();
         let deck = cx.new(|cx| DeckView::new(state, startup, deck_library, cx));
         cx.subscribe_in(&deck, window, Self::deck_event).detach();
+        // Coming back to the window refreshes the Deck's dates and, when stale, Factory.
+        cx.observe_window_activation(window, |s, window, cx| {
+            if s.deck_open && window.is_window_active() {
+                s.deck.update(cx, |deck, cx| deck.window_activated(cx));
+            }
+        })
+        .detach();
         cx.observe(&library, |s, library, cx| {
             let found = library.read(cx).found_items();
             s.deck.update(cx, |deck, cx| deck.set_found(found, cx));
@@ -323,6 +339,7 @@ impl Deck {
             library,
             deck,
             deck_open: false,
+            deck_captures: 0,
             library_open: false,
             focus_library: false,
             link_probe: None,
@@ -417,6 +434,16 @@ impl Deck {
         };
 
         match capture::classify_paste(&text) {
+            // With a capture's note open on the Deck, anything but a single link (a
+            // table included) is typed into the note.
+            _ if self.deck_open
+                && web_links::web_url(&text).is_none()
+                && self.deck.read(cx).capture_note_open(cx) =>
+            {
+                self.deck
+                    .update(cx, |deck, cx| deck.paste_text(&text, window, cx));
+                return;
+            }
             capture::Pasted::Capture(item) | capture::Pasted::DataLink(item) => {
                 self.capture_link(item, cx);
                 return;
@@ -913,7 +940,7 @@ impl Render for Deck {
         if std::mem::take(&mut self.focus_library) && self.library_open {
             self.library.read(cx).focus(window);
         }
-        if !self.library_open && self.focus_grid && !self.columns.is_empty() {
+        if !self.deck_open && !self.library_open && self.focus_grid && !self.columns.is_empty() {
             self.focus_grid = false;
             if !self.url_open && !self.query_open {
                 self.grid.focus_handle(cx).focus(window);

@@ -58,6 +58,11 @@ pub const NEXT_THUMB: ThumbSize = ThumbSize {
     fit: Fit::CropTopLeft,
 };
 
+/// The file's modification time, so a cached thumbnail can tell it is stale.
+pub fn modified(path: &Path) -> Option<std::time::SystemTime> {
+    std::fs::metadata(path).and_then(|m| m.modified()).ok()
+}
+
 /// Reads an image file and returns a PNG made to `size`.
 pub fn load(path: &Path, size: ThumbSize) -> Option<Vec<u8>> {
     let bytes = std::fs::read(path).ok()?;

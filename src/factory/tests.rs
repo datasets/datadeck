@@ -415,6 +415,38 @@ fn approve_and_posted_are_none_when_empty() {
 }
 
 #[test]
+fn posted_without_approve_does_not_leak_into_the_caption() {
+    let text = "---\ntitle: T\nurl: https://a.test/t\n---\n\n## x\n\nShort copy. {link}\n\nposted: https://x.com/datahub/status/9\n\n## bluesky\n\nOther copy.\nposted:\napprove: abc\n";
+    let promo = parse_promotion(text, Path::new("/r")).expect("parse");
+    let x = promo.channel(Channel::X).expect("x");
+    assert_eq!(x.body, "Short copy. https://a.test/t");
+    assert_eq!(x.posted.as_deref(), Some("https://x.com/datahub/status/9"));
+    assert_eq!(x.approve, None);
+    let bluesky = promo.channel(Channel::Bluesky).expect("bluesky");
+    assert_eq!(bluesky.body, "Other copy.");
+    assert_eq!(bluesky.approve.as_deref(), Some("abc"));
+}
+
+#[test]
+fn missing_csv_columns_become_warnings() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    // `status` renamed to `state`: every row fails to read.
+    let csv = "kind,slug,title,source_path,venue,url,state,updated\n\
+        story,a,A,p,site,https://a.test,live,2026-11-01\n\
+        story,b,B,p,site,https://b.test,live,2026-11-01\n";
+    fs::write(dir.path().join(PUBLICATIONS), csv).expect("write csv");
+    let factory = load(dir.path(), today());
+    assert!(factory.items.is_empty());
+    let pubs: Vec<_> = factory
+        .warnings
+        .iter()
+        .filter(|w| w.contains("publications.csv"))
+        .collect();
+    assert_eq!(pubs.len(), 2, "{pubs:?}");
+    assert!(pubs[0].contains("status"), "{}", pubs[0]);
+}
+
+#[test]
 fn parses_real_promotion_files() {
     let factory = fixture();
     let temp = story(&factory, "2026-temperature-record-hurdle");
@@ -452,6 +484,19 @@ fn x_length_counts_each_url_as_23() {
         4 + 23 + 23 + 1 + 1
     );
     assert_eq!(x_length("km² £"), 5);
+}
+
+#[test]
+fn x_length_weighs_emoji_and_cjk_and_counts_bare_links() {
+    assert_eq!(x_length("Ice 🧊"), 4 + 2);
+    assert_eq!(x_length("👨‍👩‍👧"), 2);
+    assert_eq!(x_length("❄️"), 2);
+    assert_eq!(x_length("日本"), 4);
+    // Curly quotes and dashes weigh 1; the ellipsis (U+2026) is outside X's ranges.
+    assert_eq!(x_length("“quoted” — ok…"), 15);
+    assert_eq!(x_length("See datahub.io/core/co2-ppm."), 4 + 23 + 1);
+    assert_eq!(x_length("Mail me@example.com"), 19);
+    assert_eq!(x_length("survey.csv"), 10);
 }
 
 #[test]

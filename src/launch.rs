@@ -53,8 +53,9 @@ pub fn parse(args: &[String]) -> Result<Launch, String> {
             "--window-size" => launch.window_size = Some(window_size(&value("--window-size")?)?),
             "--print-window-id" => launch.print_window_id = true,
             flag if flag.starts_with("--") => return Err(format!("Unknown option {flag}")),
+            // As before the Deck: the first path opens, later ones are ignored.
             path if launch.path.is_none() => launch.path = Some(path.to_owned()),
-            extra => return Err(format!("Unexpected argument {extra}")),
+            _ => {}
         }
     }
     Ok(launch)
@@ -114,6 +115,11 @@ mod tests {
         assert!(parse(&args("--window-size 1280")).is_err());
         assert!(parse(&args("--window-size 10x10")).is_err());
         assert!(parse(&args("--frobnicate")).is_err());
-        assert!(parse(&args("a.csv b.csv")).is_err());
+    }
+
+    #[test]
+    fn several_paths_open_the_first_as_before() {
+        let launch = parse(&args("a.csv b.csv")).unwrap();
+        assert_eq!(launch.path.as_deref(), Some("a.csv"));
     }
 }

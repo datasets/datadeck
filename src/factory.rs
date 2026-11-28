@@ -139,6 +139,7 @@ impl Promotion {
         self.channels.iter().filter(|c| c.posted.is_some()).count()
     }
 
+    #[cfg(test)]
     pub fn channel(&self, id: Channel) -> Option<&ChannelCopy> {
         self.channels.iter().find(|c| c.id == id)
     }

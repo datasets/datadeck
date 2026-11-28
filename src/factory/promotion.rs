@@ -100,9 +100,13 @@ fn channel_copy(id: Channel, lines: &[&str], url: &str) -> ChannelCopy {
             .filter(|v| !v.is_empty())
             .map(str::to_owned)
     };
+    // The caption ends at the first status line, whichever comes first.
     let end = lines
         .iter()
-        .position(|l| l.trim_start().starts_with("approve:"))
+        .position(|l| {
+            let l = l.trim_start();
+            l.starts_with("approve:") || l.starts_with("posted:")
+        })
         .unwrap_or(lines.len());
     let kept = lines[..end]
         .iter()
@@ -149,13 +153,62 @@ pub fn link_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
         .collect()
 }
 
-/// Length of a post as X counts it: characters, with each link counted as 23.
+/// Length of a post as X counts it: each link, with or without a scheme, counts as
+/// 23; Latin and common punctuation count 1 per character; anything else (CJK,
+/// emoji) counts 2, with an emoji sequence (ZWJ, flags, variation selectors) counted
+/// once.
 pub fn x_length(text: &str) -> usize {
-    let mut length = text.chars().count();
-    for range in link_ranges(text) {
-        length = length - text[range].chars().count() + X_URL_LENGTH;
+    let mut length = 0;
+    let mut at = 0;
+    for range in x_link_ranges(text) {
+        length += weighted(&text[at..range.start]) + X_URL_LENGTH;
+        at = range.end;
     }
-    length
+    length + weighted(&text[at..])
+}
+
+/// Links as X finds them: `https://…`, or a bare domain on a common top-level domain
+/// (`datahub.io/core/x`), without trailing sentence punctuation.
+fn x_link_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
+    X_URL
+        .find_iter(text)
+        .filter(|link| !text[..link.start()].ends_with('@'))
+        .map(|link| {
+            let url = link
+                .as_str()
+                .trim_end_matches(['.', ',', ';', ':', '!', '?', ')', '"', '\'']);
+            link.start()..link.start() + url.len()
+        })
+        .collect()
+}
+
+static X_URL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?ix)
+        https?://\S+
+        | \b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+
+          (?:com|org|net|edu|gov|io|ai|co|uk|de|fr|dev|app|info|eu|me|ly|us|ca|au|blog|news|xyz)
+          \b(?:/\S*)?",
+    )
+    .expect("valid X link pattern")
+});
+
+fn weighted(text: &str) -> usize {
+    use unicode_segmentation::UnicodeSegmentation;
+    text.graphemes(true)
+        .map(|g| {
+            if g.chars().all(light) {
+                g.chars().count()
+            } else {
+                2
+            }
+        })
+        .sum()
+}
+
+/// The code points X counts as one.
+fn light(c: char) -> bool {
+    matches!(u32::from(c), 0..=4351 | 8192..=8205 | 8208..=8223 | 8242..=8247)
 }
 
 /// An X compose link with `text` prefilled, percent-encoded (spaces as `%20`).

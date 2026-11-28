@@ -95,6 +95,23 @@ fn mine_column(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
     if view.factory.missing {
         return col.child(view.missing_hint());
     }
+    // A renamed column or a broken file would otherwise just empty the list.
+    let col = col.children(
+        super::state::warning_line(&view.factory.warnings).map(|text| {
+            div()
+                .flex_none()
+                .px(px(20.))
+                .py(px(6.))
+                .border_b_1()
+                .border_color(rgb(RULE))
+                .map(one_line)
+                .font_family(MONO)
+                .text_size(px(11.5))
+                .line_height(px(16.))
+                .text_color(rgb(ACC))
+                .child(text)
+        }),
+    );
     let rows = view.mine_rows();
     if rows.is_empty() {
         let text = if view.loading {

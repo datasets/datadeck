@@ -24,8 +24,18 @@ impl Deck {
         self.deck_open = true;
         // The Library reads the inbox for the Found count.
         self.library.update(cx, |v, cx| v.refresh(cx));
+        // Factory is read the first time the Deck shows; leaving for the Library
+        // cleared its selection, so an open capture panel asks for its note again.
+        self.deck.update(cx, |deck, cx| deck.shown(cx));
         self.deck.read(cx).focus(window);
         cx.notify();
+    }
+
+    /// Whether a capture result belongs to the Deck (see `deck_captures`).
+    pub(super) fn take_deck_capture(&mut self) -> bool {
+        let pending = self.deck_captures > 0;
+        self.deck_captures = self.deck_captures.saturating_sub(1);
+        pending
     }
 
     pub(super) fn deck_event(
@@ -100,6 +110,7 @@ impl Deck {
         self.error = None;
         let data = web_links::web_url(&item.url).filter(web_links::looks_like_table);
         if self.deck_open {
+            self.deck_captures += 1;
             self.library
                 .update(cx, |v, cx| v.capture(item.url, item.note, cx));
             if let Some(url) = data {

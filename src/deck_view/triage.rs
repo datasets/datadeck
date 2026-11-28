@@ -1,6 +1,7 @@
 //! Triage view (⌘3): one live story with copy ready at a time. The chart on the
-//! left; on the right its X caption, count, channels and the actions. Enter opens
-//! X's compose page with the caption filled in, C copies it, → skips, ← goes back.
+//! left; on the right the caption for the first channel not yet posted (X unless it
+//! is done), count, channels and the actions. Enter opens that channel's compose
+//! page with the caption filled in (or copies it), C copies it, → skips, ← goes back.
 //! Nothing is recorded: skips last for this session only.
 
 use super::DeckView;
@@ -73,11 +74,23 @@ fn top_strip(view: &DeckView) -> Div {
         .child(format!("In review {}", tally.review))
         .child(format!("404 pages {}", tally.broken))
         .child(div().flex_1())
-        .child(hint("↵", "open in X"))
+        .child(hint("↵", primary_hint(view)))
         .child(hint("c", "copy"))
         .child(hint("→", "skip"))
         .child(hint("←", "back"))
         .child(hint("esc", "list"))
+}
+
+/// What Enter does for the story on screen.
+fn primary_hint(view: &DeckView) -> &'static str {
+    let channel = view
+        .triage_current()
+        .and_then(|id| view.triage_channel(&id));
+    match channel {
+        Some(Channel::X) | None => "open in X",
+        Some(Channel::Bluesky) => "open in Bluesky",
+        Some(_) => "copy",
+    }
 }
 
 fn quiet(text: String) -> Div {
@@ -158,7 +171,12 @@ fn chart(view: &DeckView, item: &MineItem, height: f32) -> Div {
 fn side(view: &DeckView, item: &MineItem, cx: &mut Context<DeckView>) -> Div {
     let id = ItemId::of(item);
     let draft = view.draft(&id);
-    let copy = draft.as_ref().and_then(|d| d.channel(Channel::X)).cloned();
+    // The first channel not yet posted (X unless it is done).
+    let copy = draft
+        .as_ref()
+        .zip(view.triage_channel(&id))
+        .and_then(|(d, channel)| d.channel(channel))
+        .cloned();
     let url = view.page_url(&id);
     let age = item
         .updated

@@ -26,6 +26,7 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::{Duration, Instant, SystemTime};
 use style::*;
 use thumbs::ThumbSize;
 
@@ -64,6 +65,8 @@ const LIST_KEYS: &str = "DeckShell && !DeckSearch && !DatasetInput";
 const SEARCH_HINT: &str = "Search everything, or paste a link to capture it";
 const VIEW_PREFERENCE: &str = "deck-view";
 const TODAY_ENV: &str = "DATADECK_TODAY";
+/// Coming back to the window reads Factory again when the last read is this old.
+const STALE_AFTER: Duration = Duration::from_secs(60);
 
 /// Every Deck shortcut. They apply only while focus is inside the Deck, where they
 /// take precedence over the window-wide bindings in `main.rs`.
@@ -142,8 +145,10 @@ pub struct DeckView {
     startup: Option<Startup>,
     notice: Option<String>,
     load_task: Option<Task<()>>,
-    thumbs: HashMap<(PathBuf, ThumbSize), Arc<Image>>,
-    thumb_tasks: Vec<Task<()>>,
+    /// When Factory was last read; `None` until the Deck is first shown.
+    loaded_at: Option<Instant>,
+    /// Decoded charts, with the file's modification time when it was read.
+    thumbs: HashMap<(PathBuf, ThumbSize), (Option<SystemTime>, Arc<Image>)>,
     /// A brief confirmation ("Copied") for the item it was about.
     pub flash: Option<(ItemId, String)>,
     flash_task: Option<Task<()>>,
@@ -172,7 +177,7 @@ impl DeckView {
         });
         cx.subscribe(&search, |this, _, event, cx| this.search_event(event, cx))
             .detach();
-        let mut view = Self {
+        Self {
             state,
             factory: Factory::default(),
             factory_dir: factory::factory_dir(),
@@ -191,13 +196,41 @@ impl DeckView {
             startup: Some(startup),
             notice: None,
             load_task: None,
+            loaded_at: None,
             thumbs: HashMap::new(),
-            thumb_tasks: Vec::new(),
             flash: None,
             flash_task: None,
-        };
-        view.load_factory(cx);
-        view
+        }
+    }
+
+    /// The Deck came into view: read Factory the first time, and give an open
+    /// capture panel its note editor back (leaving for the Library clears it).
+    pub fn shown(&mut self, cx: &mut Context<Self>) {
+        if self.loaded_at.is_none() && !self.loading {
+            self.load_factory(cx);
+        }
+        if let Some(id) = self.state.capture {
+            self.open_capture(id, cx);
+        }
+    }
+
+    /// The window became active again: move "today" on and re-read a stale Factory.
+    pub fn window_activated(&mut self, cx: &mut Context<Self>) {
+        let today = today();
+        if today != self.today {
+            self.today = today;
+            cx.notify();
+        }
+        if !self.loading && self.loaded_at.is_some_and(|at| at.elapsed() >= STALE_AFTER) {
+            self.load_factory(cx);
+        }
+    }
+
+    /// Whether the capture panel's note editor is open, so pasted text belongs in it.
+    pub fn capture_note_open(&self, cx: &App) -> bool {
+        self.state
+            .capture
+            .is_some_and(|id| self.library.read(cx).note_editor(id).is_some())
     }
 
     /// The view mode remembered from the last session, if any.
@@ -294,14 +327,33 @@ impl DeckView {
         cx.notify();
     }
 
+    /// Closes the capture or Post panel, if one is open.
+    fn close_panel(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.state.capture.is_some() {
+            self.library
+                .update(cx, |library, cx| library.flush_notes(cx));
+            self.state.capture = None;
+            self.focus_note = false;
+        } else if self.state.post.is_some() {
+            self.state.post = None;
+        } else {
+            return false;
+        }
+        self.scroll_to_selection();
+        cx.notify();
+        true
+    }
+
     /// Esc: close the capture panel, else the Post panel, else clear the search.
     fn back(&mut self, _: &Back, window: &mut Window, cx: &mut Context<Self>) {
         if self.state.capture.is_some() {
             self.close_capture(window, cx);
-        } else if self.state.post.is_some() {
-            self.state.post = None;
-            cx.notify();
-        } else if self.state.mode == ViewMode::Triage {
+            return;
+        }
+        if self.close_panel(cx) {
+            return;
+        }
+        if self.state.mode == ViewMode::Triage {
             self.set_mode(ViewMode::List, cx);
         } else if !self.state.query.is_empty() {
             self.search
@@ -353,10 +405,13 @@ impl DeckView {
                 }
                 None => self.first_result(),
             },
+            // Esc in the field closes an open panel first, then clears the search.
             UrlEvent::Cancel => {
-                self.search
-                    .update(cx, |field, cx| field.set_text(String::new(), cx));
-                self.focus_list = true;
+                if !self.close_panel(cx) {
+                    self.search
+                        .update(cx, |field, cx| field.set_text(String::new(), cx));
+                    self.focus_list = true;
+                }
             }
         }
         cx.notify();
@@ -538,10 +593,17 @@ impl DeckView {
     /// Triage the item on screen (X).
     fn action_target(&self) -> Option<(ItemId, Channel)> {
         if self.state.mode == ViewMode::Triage {
-            return self.triage_current().map(|id| (id, Channel::X));
+            let id = self.triage_current()?;
+            let channel = self.triage_channel(&id)?;
+            return Some((id, channel));
         }
         let post = self.state.post.as_ref()?;
         Some((post.item.clone(), post.channel))
+    }
+
+    /// The channel Triage offers for a story: the first one not yet posted.
+    pub fn triage_channel(&self, id: &ItemId) -> Option<Channel> {
+        state::triage_channel(&self.draft(id)?)
     }
 
     /// The caption the panel shows for `channel` (the first channel if it has none).
@@ -559,20 +621,35 @@ impl DeckView {
         }
     }
 
-    /// Puts the chart (or a capture's preview) on the clipboard as an image.
+    /// Puts the chart (or a capture's preview) on the clipboard as an image. A chart
+    /// file is read off the main thread.
     pub fn copy_image(&mut self, id: &ItemId, cx: &mut Context<Self>) {
-        let image = match id {
-            ItemId::Mine(..) => self
-                .mine_item(id)
-                .and_then(|item| item.chart.as_deref())
-                .and_then(|path| {
-                    let format = image_format(path)?;
-                    Some(Image::from_bytes(format, std::fs::read(path).ok()?))
-                }),
-            ItemId::Found(found) => self
-                .found_item(*found)
-                .and_then(|f| f.thumbnail.as_deref().cloned()),
+        let chart = match id {
+            ItemId::Mine(..) => self.mine_item(id).and_then(|item| item.chart.clone()),
+            ItemId::Found(found) => {
+                let image = self
+                    .found_item(*found)
+                    .and_then(|f| f.thumbnail.as_deref().cloned());
+                return self.put_image(id, image, cx);
+            }
         };
+        let Some(path) = chart else {
+            return self.put_image(id, None, cx);
+        };
+        let read = cx.background_executor().spawn(async move {
+            let format = image_format(&path)?;
+            Some(Image::from_bytes(format, std::fs::read(&path).ok()?))
+        });
+        let id = id.clone();
+        cx.spawn(async move |this, cx| {
+            let image = read.await;
+            this.update(cx, |this, cx| this.put_image(&id, image, cx))
+                .ok();
+        })
+        .detach();
+    }
+
+    fn put_image(&mut self, id: &ItemId, image: Option<Image>, cx: &mut Context<Self>) {
         match image {
             Some(image) => {
                 cx.write_to_clipboard(ClipboardItem::new_image(&image));
@@ -582,17 +659,19 @@ impl DeckView {
         }
     }
 
-    /// The story's live page, a dataset's page or a capture's source page.
+    /// The story's live page, a dataset's page or a capture's source page: web
+    /// addresses only, since the values come from CSV and Markdown files.
     pub fn page_url(&self, id: &ItemId) -> Option<String> {
         match id {
             ItemId::Mine(..) => self.mine_item(id).and_then(|item| {
                 item.url
                     .clone()
+                    .filter(|u| state::is_web_url(u))
                     .or_else(|| item.promotion.as_ref().map(|p| p.url.clone()))
-                    .filter(|u| !u.is_empty())
             }),
             ItemId::Found(found) => self.found_item(*found).map(|f| f.url.clone()),
         }
+        .filter(|u| state::is_web_url(u))
     }
 
     pub fn open_story(&mut self, id: &ItemId, cx: &mut Context<Self>) {
@@ -687,7 +766,9 @@ impl DeckView {
 
     /// A cached thumbnail, if `request_thumbnails` has produced it.
     pub fn thumbnail(&self, path: &Path, size: ThumbSize) -> Option<Arc<Image>> {
-        self.thumbs.get(&(path.to_owned(), size)).cloned()
+        self.thumbs
+            .get(&(path.to_owned(), size))
+            .map(|(_, image)| image.clone())
     }
 
     /// Decodes and crops the images on a background thread, once per path and size.
@@ -708,26 +789,29 @@ impl DeckView {
         cx.background_executor()
             .spawn(async move {
                 for path in paths {
+                    let modified = thumbs::modified(&path);
                     if let Some(png) = thumbs::load(&path, size)
-                        && tx.send((path, png)).await.is_err()
+                        && tx.send((path, modified, png)).await.is_err()
                     {
                         break;
                     }
                 }
             })
             .detach();
-        self.thumb_tasks.push(cx.spawn(async move |this, cx| {
-            while let Ok((path, png)) = rx.recv().await {
+        // Ends when the decoder is done (the channel closes) or the view is gone.
+        cx.spawn(async move |this, cx| {
+            while let Ok((path, modified, png)) = rx.recv().await {
                 let image = Arc::new(Image::from_bytes(ImageFormat::Png, png));
                 let stored = this.update(cx, |this, cx| {
-                    this.thumbs.insert((path, size), image);
+                    this.thumbs.insert((path, size), (modified, image));
                     cx.notify();
                 });
                 if stored.is_err() {
                     break;
                 }
             }
-        }));
+        })
+        .detach();
     }
 
     pub fn select(&mut self, id: ItemId, cx: &mut Context<Self>) {
@@ -741,7 +825,11 @@ impl DeckView {
     pub fn open(&mut self, id: &ItemId, cx: &mut Context<Self>) {
         match id {
             ItemId::Found(found) => self.open_capture(*found, cx),
-            ItemId::Mine(..) => match self.mine_item(id).and_then(|i| i.url.clone()) {
+            ItemId::Mine(..) => match self
+                .mine_item(id)
+                .and_then(|i| i.url.clone())
+                .filter(|u| state::is_web_url(u))
+            {
                 Some(url) => cx.open_url(&url),
                 None => {
                     self.notice = Some("This item has no page to open yet.".into());
@@ -751,26 +839,32 @@ impl DeckView {
         }
     }
 
+    /// Keeps a visible selection after the search, filter or items change, and the
+    /// panels in step with it.
     fn keep_selection(&mut self) {
         if self.state.mode == ViewMode::Wall {
             let ids = self.wall_ids();
-            if ids.is_empty() {
-                return;
-            }
-            if !self
-                .state
-                .selected
-                .as_ref()
-                .is_some_and(|s| ids.contains(s))
+            if !ids.is_empty()
+                && !self
+                    .state
+                    .selected
+                    .as_ref()
+                    .is_some_and(|s| ids.contains(s))
             {
                 self.state.selected = ids.first().cloned();
             }
-            return;
+        } else {
+            let rows = self.mine_rows();
+            let found = self.found_ids();
+            self.state
+                .ensure_selection(&rows, &self.factory.items, &found);
         }
-        let rows = self.mine_rows();
-        let found = self.found_ids();
-        self.state
-            .ensure_selection(&rows, &self.factory.items, &found);
+        let mut state = std::mem::take(&mut self.state);
+        state.settle_panels(|id| match id {
+            ItemId::Mine(..) => self.mine_item(id).is_some(),
+            ItemId::Found(found) => self.found_item(*found).is_some(),
+        });
+        self.state = state;
     }
 
     fn scroll_to_selection(&self) {
@@ -846,23 +940,44 @@ impl DeckView {
     /// Reads Factory off the main thread; the Deck shows zeros until it arrives.
     pub fn load_factory(&mut self, cx: &mut Context<Self>) {
         self.loading = true;
+        self.loaded_at = Some(Instant::now());
+        self.today = today();
         self.factory_dir = factory::factory_dir();
         let dir = self.factory_dir.clone();
         let today = self.today;
-        let job = cx
-            .background_executor()
-            .spawn(async move { factory::load(&dir, today) });
+        let job = cx.background_executor().spawn(async move {
+            let factory = factory::load(&dir, today);
+            let modified: HashMap<PathBuf, Option<SystemTime>> = factory
+                .items
+                .iter()
+                .filter_map(|i| i.chart.clone())
+                .map(|path| {
+                    let time = thumbs::modified(&path);
+                    (path, time)
+                })
+                .collect();
+            (factory, modified)
+        });
         self.load_task = Some(cx.spawn(async move |this, cx| {
-            let loaded = job.await;
-            this.update(cx, |this, cx| this.finish_load(loaded, cx))
+            let (loaded, modified) = job.await;
+            this.update(cx, |this, cx| this.finish_load(loaded, modified, cx))
                 .ok();
         }));
         cx.notify();
     }
 
-    fn finish_load(&mut self, loaded: Factory, cx: &mut Context<Self>) {
+    fn finish_load(
+        &mut self,
+        loaded: Factory,
+        modified: HashMap<PathBuf, Option<SystemTime>>,
+        cx: &mut Context<Self>,
+    ) {
         self.loading = false;
         self.factory = loaded;
+        // Charts that changed on disk (or left Factory) are decoded again.
+        self.thumbs
+            .retain(|(path, _), (time, _)| modified.get(path) == Some(time));
+        self.state.prune_triage_skips(&self.factory.items);
         if let Some(startup) = self.startup.take() {
             self.apply_startup(startup);
         }

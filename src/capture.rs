@@ -227,6 +227,22 @@ mod tests {
     }
 
     #[test]
+    fn pasting_a_bare_host_or_prose_with_a_domain_still_captures() {
+        // ⌘V keeps the loose rule (the search field is stricter, see
+        // `deck_view::state::search_capture`).
+        assert!(matches!(
+            classify_paste("datahub.io"),
+            Pasted::Capture(c) if c.url == "https://datahub.io/" && c.note.is_empty()
+        ));
+        assert!(matches!(
+            classify_paste("Look at datahub.io/core/co2-ppm for the report"),
+            Pasted::Capture(c) if c.url == "https://datahub.io/core/co2-ppm"
+                && c.note == "Look at for the report"
+        ));
+        assert_eq!(classify_paste("keep survey.csv for later"), Pasted::Note);
+    }
+
+    #[test]
     fn extracts_one_link_and_retains_the_note_and_query_string() {
         for (text, expected) in [
             (
