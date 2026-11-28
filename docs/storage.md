@@ -2,7 +2,7 @@
 
 ## The capture inbox
 
-DataDeck keeps one Markdown file per captured web link in `~/.config/datadeck/inbox/`. If `XDG_CONFIG_HOME` points to an absolute directory, the inbox is `$XDG_CONFIG_HOME/datadeck/inbox/`. Run `datadeck --inbox-path` to print the path, or choose **View → Open Inbox Folder** in the menu bar. For a single capture, choose **Details → Open Markdown file ↗**. You can copy the inbox, including its `assets/` directory, to back it up or work with it on another computer.
+DataDeck keeps one Markdown file per captured web link in `~/.config/datadeck/inbox/`. If `XDG_CONFIG_HOME` points to an absolute directory, the inbox is `$XDG_CONFIG_HOME/datadeck/inbox/`. Run `datadeck --inbox-path` to print the path, or choose **View → Open Inbox Folder** in the menu bar. For a single capture, choose **Open Markdown file** in the Deck's capture panel, or **Details → Open Markdown file ↗** in the Library. You can copy the inbox, including its `assets/` directory, to back it up or work with it on another computer.
 
 To add a capture from another tool, create a UTF-8 file such as `climate-notes.md` in that directory:
 
@@ -17,7 +17,7 @@ Compare the change in per-capita emissions with the change in total emissions.
 Check which countries have a continuous historical series.
 ```
 
-The only required frontmatter field is `url`. DataDeck adds metadata as it becomes available. The note starts below the closing `---` and can contain regular Markdown, including headings, links, paragraphs, and code blocks. Edit the body in your favorite text editor and return to the Library to read it. A new capture or a repeat capture determines the position in the log. Editing an existing note keeps its place. For files created by another tool, supply `captured_at` if you want to control their position. Entries without a date follow the dated captures.
+The only required frontmatter field is `url`. DataDeck adds metadata as it becomes available. The note starts below the closing `---` and can contain regular Markdown, including headings, links, paragraphs, and code blocks. Edit the body in your favorite text editor and return to DataDeck to read it. A new capture or a repeat capture determines the position in the log. Editing an existing note keeps its place. For files created by another tool, supply `captured_at` if you want to control their position. Entries without a date follow the dated captures.
 
 ## Frontmatter fields
 

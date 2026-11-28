@@ -1,10 +1,34 @@
 # DataDeck
 
-DataDeck is a native GPUI desktop app for saving data stories and exploring CSV, TSV, Parquet and Excel. It opens to **Saved**, with your most recent links first. Paste a link to save it, click a saved title to revisit its notes, or choose **Open data → File…, Folder…, or URL…** to explore a dataset. For a small sample, choose **File → Open Field Notes Example**.
+DataDeck is a native GPUI desktop app for keeping track of your data stories and datasets, saving links you find, and exploring CSV, TSV, Parquet and Excel files. It opens on the **Deck**: what you own (Mine), what you have captured (Found), and a Post panel to draft a post about either. The table viewer is one click or one file away.
 
 [Start the pictured cleaning tutorial](docs/quickstart.md) · [Watch the overview](docs/videos/overview.mp4) · [Watch inspection](docs/videos/inspect.mp4) · [Watch cleaning and replay](docs/videos/clean.mp4)
 
-![The Saved landing page with recent data stories, the capture field and File, Folder and URL controls](docs/images/saved.png)
+![The Deck's List view: stories and datasets grouped by what needs you on the left, captured links on the right](docs/images/deck-list.png)
+
+## The Deck
+
+**Mine** lists the stories and datasets in your Factory directory, grouped by what needs you: live stories with copy ready but not posted, stories that are stuck, dataset pages that return 404 on DataHub, and datasets by last push. **Found** lists the links you have captured, newest first, with their thumbnails, data files and notes. One line of counts above both says where things stand.
+
+The same items have three views. **List** (⌘1) is the ledger above. **Wall** (⌘2) shows every item with a chart, Mine and Found together, as a contact sheet; press A, M or F to show all, Mine or Found. **Triage** (⌘3) shows one live story with copy ready at a time, with its chart and caption; Enter opens the compose page, C copies the caption, → skips and ← goes back. DataDeck reopens the last view you used.
+
+**Search** (⌘K) filters Mine and Found together. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`, `is:404`, `is:live`. Move with the arrow keys or J and K, switch columns with Tab, and press Enter to open an item.
+
+**Post** (P) opens a panel beside the list for the selected item: its chart, one tab per channel with the caption from the story's `PROMOTION.md` (or a draft from a title or note), the X character count and where each channel stands. **Copy text**, **Copy image**, **Open story** and **Open in X** or **Open in Bluesky** put the caption in your hands; DataDeck sends nothing and writes nothing to Factory.
+
+**Factory directory.** Mine is read from `~/src/datasets/factory` (`publications.csv`, `inventory/datasets-repos.csv` and `releases/<slug>/PROMOTION.md`). Set `DATADECK_FACTORY_DIR`, or write a path to the `factory-dir` preference file in `~/Library/Application Support/DataDeck/`, to use another directory. Without one, Mine says where it looked. Press ⌘R to read it again.
+
+## Capture a link and jot down a note
+
+Press ⌘V anywhere on the Deck, or drop a link from your browser onto the window. The link appears at the top of Found at once and its note opens beside the list, ready for typing or Dictation, while DataDeck reads the page title, preview images and linked CSV, TSV, Excel and Parquet files. Paste a sentence and a link together and the sentence becomes the note. Paste again to capture the next link. A link to a data file is also opened in the viewer as a preview, and copied spreadsheet cells open in the viewer directly. [Using macOS Dictation](https://support.apple.com/guide/mac-help/mh40584/mac)
+
+Notes save automatically. Each capture is a Markdown file under `~/.config/datadeck/inbox/`, or `$XDG_CONFIG_HOME/datadeck/inbox/` when you set an absolute XDG configuration directory. The YAML frontmatter holds the link and page metadata, and the body contains your note. Cached thumbnails live in `assets/`. [Read the file format, migration details, and parsing example](docs/storage.md). Finder internet shortcuts (`.webloc`) work too.
+
+The earlier bookmark library is still there as the detail and notes view: choose **View → Bookmark Library** (⇧⌘B) or run `datadeck --library`. It lists every capture with its notes, page preview and discovered links. Capturing a URL again moves that entry to the top and keeps its notes. Choose **Deck** in its title bar to go back.
+
+![A saved data story with notes, a page preview and discovered links](docs/images/bookmark-library.png)
+
+The walkthrough uses a local example page with a temperature chart from Our World in Data. [Watch the narrated capture walkthrough](docs/videos/library.mp4) · [Original chart and credits](https://ourworldindata.org/grapher/temperature-anomaly).
 
 ## Install locally on macOS
 
@@ -17,7 +41,7 @@ ditto target/release/DataDeck.app "$HOME/Applications/DataDeck.app"
 open "$HOME/Applications/DataDeck.app"
 ```
 
-Open **DataDeck** from Spotlight or Finder on subsequent launches. To update a local build, quit DataDeck and repeat the commands. Your saved links live separately in your Markdown inbox.
+Open **DataDeck** from Spotlight or Finder on subsequent launches. To update a local build, quit DataDeck and repeat the commands. Your captured links live separately in your Markdown inbox.
 
 For the optional terminal command, link the installed executable into a directory on your PATH. If you use `~/.local/bin`, run the following once.
 
@@ -41,8 +65,8 @@ The first public macOS 15+ disk images require Apple signing and notarization. O
 The release build places `datadeck` in `target/release/`. Run the commands below from the repository root after building with `scripts/package-macos.sh`. For the Finder bundle, the same executable is `DataDeck.app/Contents/MacOS/datadeck`.
 
 ```sh
-./target/release/datadeck                                        # Show your saved links
-./target/release/datadeck --library                              # Browse saved web links
+./target/release/datadeck                                        # Open the Deck
+./target/release/datadeck --library                              # Open the bookmark library
 ./target/release/datadeck --inbox-path                           # Print the Markdown inbox directory
 ./target/release/datadeck examples/field-survey.csv              # Open one file
 ./target/release/datadeck examples                               # Browse a folder or checkout
@@ -54,25 +78,13 @@ The release build places `datadeck` in `target/release/`. Run the commands below
 
 For a `datadeck` command on your Rust toolchain’s PATH, run `cargo install --path . --locked`. You can then omit `./target/release/` from these examples.
 
+The Deck also takes `--view list|wall|triage`, `--query TEXT`, `--select SLUG` (or `found:ID` for a capture), `--post`, `--open`, `--window-size 1280x800` and `--print-window-id`; these leave your preferences unchanged and are used by `scripts/shoot-app.sh` for screenshots. `DATADECK_TODAY=YYYY-MM-DD` fixes the date used for ages.
+
 Use a single file or direct download URL as the input to `run`. It writes the full query result as CSV on standard output. The replay options are `--sheet NAME`, `--delimiter comma|tab|semicolon|pipe`, and `--header yes|no`. A folder path opens the resource browser in the desktop app. Filenames containing spaces work inside shell quotes.
-
-## Capture a link and jot down a note
-
-Open DataDeck and paste a link, or drag one from your browser onto the window. It goes straight into your local capture log. Paste a sentence and a link together and DataDeck extracts the address and keeps your words as the note. A spreadsheet block pasted into the viewer still opens as a table.
-
-The large notes area is ready while the spinner is running. Type, paste several paragraphs, or use your Mac’s Dictation shortcut. Notes save automatically. **⌘L** moves focus to the capture field for the next link. [Using macOS Dictation](https://support.apple.com/guide/mac-help/mh40584/mac)
-
-In the background DataDeck reads the page title, looks for preview images, chart links and embeds, and finds linked CSV, TSV, Excel and Parquet files. Choose a discovered data file to open it in the viewer. Images, visualizations and **Open page** take you to the original in your browser. The preview uses the HTML the site returns. A site that generates links only after running JavaScript may supply fewer results.
-
-Choose **← All saved** to return to the list. Reopen DataDeck to see the newest captures first. Capturing a URL again moves that entry to the top and keeps its notes. Reading or editing an older note leaves its place in the log intact. Each capture is a Markdown file under `~/.config/datadeck/inbox/`, or `$XDG_CONFIG_HOME/datadeck/inbox/` when you set an absolute XDG configuration directory. The YAML frontmatter holds the link and page metadata, and the body contains your note. Cached thumbnails live in `assets/`. [Read the file format, migration details, and parsing example](docs/storage.md). Finder internet shortcuts (`.webloc`) work too.
-
-![A saved data story with notes, a page preview and discovered links](docs/images/bookmark-library.png)
-
-The walkthrough uses a local example page with a temperature chart from Our World in Data. [Watch the narrated capture walkthrough](docs/videos/library.mp4) · [Original chart and credits](https://ourworldindata.org/grapher/temperature-anomaly).
 
 ## Open and inspect
 
-Drop a file or directory on the window, choose **Open file** (⌘O) or **Open folder** (⇧⌘O), or paste a direct HTTP(S) download link into **Open data → URL…** (⌘L in the viewer). DataHub resource links work directly. The planned dataset-page browser and publishing flow are described in [DataHub integration](docs/datahub.md).
+Drop a file or directory on the window, choose **Open file** (⌘O) on the Deck or **Open folder** (⇧⌘O), or paste a direct HTTP(S) download link into **Open data → URL…** (⌘L in the viewer). DataHub resource links work directly. The planned dataset-page browser and publishing flow are described in [DataHub integration](docs/datahub.md).
 
 **CSV and TSV.** DataDeck samples the opening records to guess comma, semicolon, tab or pipe delimiters and whether the first record contains headers. Quoted multiline fields, UTF-8 BOMs and Excel-style `sep=` directives are supported. Short rows have empty trailing cells. Long rows add named columns even when they appear late in a file. The status bar indicates extra fields. Click **CSV settings** to correct the delimiter or header guess, or choose **Detect again**. For ambiguous all-text data, check the header setting.
 
@@ -141,4 +153,4 @@ cargo test --locked
 cargo fmt --check
 ```
 
-See the [design rationale](DESIGN.md) for the viewer, inspector, query and recipe decisions. Project work is tracked in the **Ship a fast native tabular data viewer** Beads issue (`datadeck-pxw`).
+See the [design rationale](DESIGN.md) for the Deck, viewer, inspector, query and recipe decisions. Project work is tracked in the **Ship a fast native tabular data viewer** Beads issue (`datadeck-pxw`).

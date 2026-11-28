@@ -64,6 +64,33 @@ th { font: 500 12px "Plex Mono", monospace; color: #5c5c58; }
 <figure><a href="shots/chosen-3.png"><img src="shots/chosen-3.png" alt="Chosen direction, Triage view"></a><figcaption><b>Triage.</b> One item at a time: Post, Queue or Skip.</figcaption></figure>
 </div>
 
+<h2>Built (29 November 2026)</h2>
+<p>The Deck is built in the app; each screenshot of the real app (1280×800, Factory as on 28 November, captures from the test fixtures) sits beside the mockup it was built from.</p>
+<div class="cols two" style="margin-top:20px">
+<figure><a href="shots/chosen-1.png"><img src="shots/chosen-1.png" alt="Mockup, List"></a><figcaption><b>Mockup.</b> List.</figcaption></figure>
+<figure><a href="shots/app-1.png"><img src="shots/app-1.png" alt="App, List"></a><figcaption><b>App.</b> List: Mine grouped by what needs you, Found beside it.</figcaption></figure>
+<figure><a href="shots/chosen-2.png"><img src="shots/chosen-2.png" alt="Mockup, Wall"></a><figcaption><b>Mockup.</b> Wall.</figcaption></figure>
+<figure><a href="shots/app-2.png"><img src="shots/app-2.png" alt="App, Wall"></a><figcaption><b>App.</b> Wall: Charts and captures together, newest first.</figcaption></figure>
+<figure><a href="shots/chosen-3.png"><img src="shots/chosen-3.png" alt="Mockup, Triage"></a><figcaption><b>Mockup.</b> Triage.</figcaption></figure>
+<figure><a href="shots/app-3.png"><img src="shots/app-3.png" alt="App, Triage"></a><figcaption><b>App.</b> Triage: One story at a time: open the compose page, copy or skip.</figcaption></figure>
+<figure><a href="shots/chosen-4.png"><img src="shots/chosen-4.png" alt="Mockup, Search “co2”"></a><figcaption><b>Mockup.</b> Search “co2”.</figcaption></figure>
+<figure><a href="shots/app-4.png"><img src="shots/app-4.png" alt="App, Search “co2”"></a><figcaption><b>App.</b> Search “co2”: Both columns filtered, matches marked.</figcaption></figure>
+<figure><a href="shots/chosen-5.png"><img src="shots/chosen-5.png" alt="Mockup, Post"></a><figcaption><b>Mockup.</b> Post.</figcaption></figure>
+<figure><a href="shots/app-5.png"><img src="shots/app-5.png" alt="App, Post"></a><figcaption><b>App.</b> Post: Channel tabs, the caption from PROMOTION.md, Copy and Open actions.</figcaption></figure>
+<figure><div class="note">No mockup: the capture panel was drawn during the build, in the same style as the Post panel.</div><figcaption><b>Mockup.</b> Capture panel.</figcaption></figure>
+<figure><a href="shots/app-6.png"><img src="shots/app-6.png" alt="App, capture panel"></a><figcaption><b>App.</b> Capture panel: a Found item with its preview, data files and note, ready for typing.</figcaption></figure>
+</div>
+<h3 style="margin-top:24px">Known differences</h3>
+<ul>
+<li>No tasks column in List: Factory has no task data yet.</li>
+<li>Post sends nothing. The checklist, Queue and “Post to X and Bluesky” became channel tabs (✓ posted, • approved), a status line, Copy text, Copy image, Open story and “Open in X ↗”, which opens X’s compose page.</li>
+<li>Triage has no Queue button: Enter opens the compose page for the first channel not yet posted, C copies, → skips.</li>
+<li>Short titles are humanised slugs (“Heat deaths”, “Junior dev hiring”), not the hand-written ones in the mockup; counts are read from the files (17 stories, 16 live).</li>
+<li>Stories without a raster chart show an empty ruled box in List and stay off the Wall.</li>
+<li>Captured pages show their preview image as fetched, so the capture panel’s thumbnail is low-resolution.</li>
+<li>These shots were taken from the debug build, which had not finished decoding every chart thumbnail (some List, Wall and Next up cells are empty, and the Post shot’s list is scrolled a row). <span class="mono">scripts/shoot-app.sh</span> now uses the release build and the scroll is fixed; run it again to refresh them.</li>
+</ul>
+
 <h2>1. The feel</h2>
 <p class="feel">Quiet command.</p>
 <p>See where everything you own stands in one glance, and be one key away from sharing it.</p>

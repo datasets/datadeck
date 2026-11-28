@@ -16,6 +16,16 @@ Search and Post stay as drawn in A, redrawn with the orange accent: [search](sho
 
 Keep this folder. [index.html](index.html) is the reference for how the direction was reached: feel, references, the four options, critique and the decision.
 
+## Built (2026-11-29)
+
+The Deck is built. Screenshots of the real app at 1280×800, taken with `scripts/shoot-app.sh` (Factory from `~/src/datasets/factory`, captures from `tests/fixtures/config`), sit beside the mockups in [index.html](index.html), section "Built", with the known differences.
+
+| List | Wall | Triage |
+| --- | --- | --- |
+| ![List](shots/app-1.png) | ![Wall](shots/app-2.png) | ![Triage](shots/app-3.png) |
+
+Also: [search “co2”](shots/app-4.png), [Post](shots/app-5.png), [capture panel](shots/app-6.png).
+
 ## Recommendation (before the decision)
 
 Build a blend on B's structure in a light palette. Mine is B's status board (Review, Live and Posted columns, groups by what needs you, inspector on the right) with A's chart thumbnails in the rows. Found is a uniform grid of C's chart-first cards. Search is B's ⌘K palette, which also captures a pasted link. Post lives in the inspector, and D's triage deck is the home screen whenever something is waiting to be posted, under C's status sentence. Light paper with one accent rather than dark: the charts are drawn on white and sit naturally on paper, it continues the viewer's look, and it avoids the dark dev-tool look both reviewers called generic. Everything in the blend is a fixed-height list, a uniform grid or a side panel, so it is straightforward in GPUI. Colours and type stay provisional until `docs/brand.md` lands on branch `site`.
