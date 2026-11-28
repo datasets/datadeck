@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck brand directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: #151515; background: #eeeeec; padding: 40px 32px 80px; }
+  h1 { font: 600 22px/1.2 "IBM Plex Mono", monospace; }
+  .lede { max-width: 70ch; margin: 10px 0 6px; color: #444; }
+  .feel { font: 500 28px/1.25 "IBM Plex Serif", serif; margin: 26px 0 8px; }
+  ul.notes { padding-left: 18px; color: #444; max-width: 80ch; margin-bottom: 34px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .dir > h2 { font: 600 13px/1 "IBM Plex Mono", monospace; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .dir > h2 em { font-style: normal; color: #aa4169; }
+  .spec { border-radius: 10px; padding: 26px 26px 22px; min-height: 640px; display: flex; flex-direction: column; gap: 18px; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); }
+  .nav { display: flex; justify-content: space-between; align-items: baseline; font: 400 12px/1 var(--mono); color: var(--mute); }
+  .wm { color: var(--ink); }
+  .head { margin-top: 26px; }
+  .stand { color: var(--mute); max-width: 36ch; }
+  .cta { align-self: flex-start; padding: 10px 16px; font: 500 13px/1 var(--mono); }
+  .status { font: 400 11.5px/1 var(--mono); color: var(--mute); }
+  .sw { display: flex; gap: 6px; margin-top: auto; }
+  .sw i { flex: 1; height: 34px; border-radius: 3px; border: 1px solid rgba(128,128,128,.25); font: 400 9px/34px "IBM Plex Mono", monospace; text-align: center; font-style: normal; }
+  .type { font: 400 11px/1.5 "IBM Plex Mono", monospace; color: var(--mute); }
+  dl { margin-top: 12px; font-size: 13.5px; color: #333; }
+  dt { font: 600 11px/1 "IBM Plex Mono", monospace; margin-top: 10px; color: #777; }
+  dd { margin: 3px 0 0; }
+
+  /* A Ledger */
+  .a { --bg: #fbfbfa; --ink: #111; --mute: #6b6b6b; --rule: #dcdcdc; --mono: "IBM Plex Mono", monospace; font-family: var(--mono); }
+  .a .wm { font-weight: 600; }
+  .a .head { font: 600 15px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .02em; }
+  .a .head::before { content: "# "; color: #aaa; }
+  .a .stand { font-size: 13px; line-height: 1.75; max-width: 44ch; color: #222; }
+  .a .cta { border: 1px solid #111; background: #111; color: #fff; border-radius: 2px; }
+  .a .rows { border-top: 1px solid #111; font-size: 12px; }
+  .a .rows div { display: grid; grid-template-columns: 1fr 70px 60px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .a .rows b { font-weight: 500; }
+  .a .live { color: #aa4169; } .a .rows span:last-child { text-align: right; color: var(--mute); }
+
+  /* B Night deck */
+  .b { --bg: #0d0e10; --ink: #ecebe6; --mute: #8a8b8e; --rule: #26272b; --mono: "IBM Plex Mono", monospace; }
+  .b .wm { font: 600 13px/1 "IBM Plex Sans Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .b .head { font: 600 40px/1.02 "IBM Plex Sans Condensed", sans-serif; letter-spacing: -.01em; }
+  .b .cta { background: #f2b84b; color: #111; border-radius: 3px; }
+  .b .lamps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+  .b .lamps i { height: 22px; border-radius: 2px; background: #1b1c20; border: 1px solid #2c2d32; }
+  .b .lamps .g { background: #5fd38d; box-shadow: 0 0 10px #5fd38d88; border-color: transparent; }
+  .b .lamps .y { background: #f2b84b; box-shadow: 0 0 10px #f2b84b88; border-color: transparent; }
+  .b .lamps .r { background: #e4577f; box-shadow: 0 0 10px #e4577f88; border-color: transparent; }
+
+  /* C Flight strips */
+  .c { --bg: #f5f2ea; --ink: #17150f; --mute: #6e6a5e; --rule: #d9d3c3; --mono: "IBM Plex Mono", monospace; }
+  .c .wm { font: 500 15px/1 var(--mono); }
+  .c .head { font: 400 40px/1.05 "IBM Plex Serif", serif; letter-spacing: -.02em; }
+  .c .stand { font: 400 15px/1.5 "IBM Plex Sans", sans-serif; }
+  .c .cta { background: #17150f; color: #f5f2ea; border-radius: 999px; padding: 11px 18px; }
+  .c .strips { display: grid; gap: 5px; }
+  .c .strip { display: grid; grid-template-columns: 8px 1fr auto auto; gap: 12px; align-items: center; background: #fffdf8; border: 1px solid var(--rule); border-radius: 3px; padding: 0 12px 0 0; height: 40px; font: 400 11.5px/1 var(--mono); box-shadow: 0 1px 0 #0000000a; }
+  .c .strip::before { content: ""; height: 100%; background: var(--t); border-radius: 3px 0 0 3px; }
+  .c .strip b { font: 500 13.5px/1 "IBM Plex Sans", sans-serif; }
+  .c .strip span { color: var(--mute); }
+  .c .strip u { text-decoration: none; color: var(--t); font-weight: 500; }
+  .c .strip:nth-child(2) { transform: translateX(10px) rotate(-.4deg); }
+</style>
+</head>
+<body>
+<h1>DataDeck — brand directions</h1>
+<p class="lede">Stage 2 specimens for the site and brand (brief: docs/plans/2026-11-28-website.md). Same copy in each so only the look differs. Copy is draft.</p>
+<p class="feel">Feel: “Everything in view, nothing shouting.”</p>
+<ul class="notes">
+  <li>A desk, not a dashboard: paper, ink and one small colour signal per item.</li>
+  <li>Instant: nothing eases in slowly; things snap into place, the way a native app feels.</li>
+  <li>Made by someone who loves tables: type and rules carry the beauty, not decoration.</li>
+  <li>Not: neon ops dashboard, purple SaaS gradient, twee scrapbook, tracked-caps eyebrows over every section.</li>
+</ul>
+
+<div class="grid">
+  <section class="dir">
+    <h2>A · Ledger</h2>
+    <div class="spec a">
+      <div class="nav"><span class="wm">DataDeck ▍</span><span>[ docs ] [ download ]</span></div>
+      <p class="head">Mission control for your data</p>
+      <p class="stand">Every dataset you own and every one you've found, in one fast native deck. See where each stands. Turn any of them into a post.</p>
+      <span class="cta">Download for macOS</span>
+      <div class="rows">
+        <div><b>co2-ppm</b><span class="live">● live</span><span>2d</span></div>
+        <div><b>world-population</b><span>○ review</span><span>5d</span></div>
+        <div><b>gold-prices</b><span>○ draft</span><span>3w</span></div>
+      </div>
+      <p class="status">129 datasets · 6 found this week · 0.4 ms frame</p>
+      <div class="sw"><i style="background:#fbfbfa">fbfbfa</i><i style="background:#111;color:#fff">111111</i><i style="background:#dcdcdc">dcdcdc</i><i style="background:#aa4169;color:#fff">aa4169</i></div>
+      <p class="type">IBM Plex Mono only · signature: the ruled status row</p>
+    </div>
+    <dl><dt>SAYS</dt><dd>A document written by engineers. Honest, fast, the app's own look carried straight onto the web.</dd><dt>RISK</dt><dd>Reads as a README; closest to code.storage itself; little warmth, weak on “beautiful”.</dd><dt>DRAWS ON</dt><dd>code.storage, the current app, plain-text manuals.</dd></dl>
+  </section>
+
+  <section class="dir">
+    <h2>B · Night deck</h2>
+    <div class="spec b">
+      <div class="nav"><span class="wm">DataDeck</span><span>Docs &nbsp; Download</span></div>
+      <p class="head">Mission control for your data</p>
+      <p class="stand">Every dataset you own and every one you've found, in one fast native deck. See where each stands. Turn any of them into a post.</p>
+      <span class="cta">Download for macOS</span>
+      <div class="lamps"><i class="g"></i><i class="g"></i><i class="y"></i><i class="g"></i><i></i><i class="g"></i><i class="r"></i><i class="g"></i><i class="g"></i><i class="y"></i><i></i><i class="g"></i><i class="g"></i><i></i><i class="g"></i><i class="g"></i><i class="y"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i><i class="g"></i><i class="y"></i><i class="g"></i></div>
+      <p class="status">129 datasets · 6 found this week · 0.4 ms frame</p>
+      <div class="sw"><i style="background:#0d0e10;color:#fff">0d0e10</i><i style="background:#ecebe6">ecebe6</i><i style="background:#5fd38d">5fd38d</i><i style="background:#f2b84b">f2b84b</i><i style="background:#e4577f">e4577f</i></div>
+      <p class="type">Plex Sans Condensed + Plex Mono · signature: the lamp board</p>
+    </div>
+    <dl><dt>SAYS</dt><dd>Mission control, literally. Speed, GPU, power tool.</dd><dt>RISK</dt><dd>Every dev tool looks like this; fights the app's white surfaces; “shouting”; lamps hide the datasets' names.</dd><dt>DRAWS ON</dt><dd>NASA consoles, Linear, terminal dashboards.</dd></dl>
+  </section>
+
+  <section class="dir">
+    <h2>C · Flight strips <em>recommended</em></h2>
+    <div class="spec c">
+      <div class="nav"><span class="wm">DataDeck</span><span>Docs &nbsp; Download</span></div>
+      <p class="head">Mission control for your data.</p>
+      <p class="stand">Every dataset you own and every one you've found, in one fast native deck. See where each stands. Turn any of them into a post.</p>
+      <span class="cta">Download for macOS</span>
+      <div class="strips">
+        <div class="strip" style="--t:#aa4169"><b>CO₂ at Mauna Loa</b><span>datasets/co2-ppm</span><u>live</u></div>
+        <div class="strip" style="--t:#3f7fb0"><b>World population</b><span>factory</span><u>review</u></div>
+        <div class="strip" style="--t:#b98a2c"><b>Gold prices</b><span>~/data/gold</span><u>draft</u></div>
+        <div class="strip" style="--t:#8a6bb0"><b>Palmer penguins</b><span>found · github.io</span><u>found</u></div>
+      </div>
+      <p class="status">129 datasets · 6 found this week · 0.4 ms frame</p>
+      <div class="sw"><i style="background:#f5f2ea">f5f2ea</i><i style="background:#17150f;color:#fff">17150f</i><i style="background:#aa4169;color:#fff">aa4169</i><i style="background:#3f7fb0;color:#fff">3f7fb0</i><i style="background:#b98a2c;color:#fff">b98a2c</i><i style="background:#8a6bb0;color:#fff">8a6bb0</i></div>
+      <p class="type">Plex Serif display + Plex Sans + Plex Mono · signature: the strip (one item, one colour tab, one status)</p>
+    </div>
+    <dl><dt>SAYS</dt><dd>Air-traffic control done on paper: each dataset is a strip you can see, move and act on. Calm, warm, premium; the four editorial colours from the app become the four states.</dd><dt>RISK</dt><dd>Serif + cream is a familiar “tasteful” look; the app is white and sans, so the app session must adopt paper tone and strips or the two drift.</dd><dt>DRAWS ON</dt><dd>Paper flight progress strips, Information Is Beautiful colour, the app's Editorial palette, code.storage's annotated diagram for the hero.</dd></dl>
+  </section>
+</div>
+</body>
+</html>
