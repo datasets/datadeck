@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck mockup C: Wall</title>
+<style>
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Medium.ttf); font-weight: 500; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-400.woff2); font-weight: 400; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-500.woff2); font-weight: 500; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-400-italic.woff2); font-weight: 400; font-style: italic; }
+:root { --paper:#f3f0e8; --card:#fffdf9; --ink:#1b1915; --mid:#6d675c; --dim:#a39d90; --rule:#ddd7ca; --acc:#d4421c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #cfcabd; font-family: "IBM Plex Sans", -apple-system, sans-serif; color: var(--ink); padding: 32px; }
+.shot body { padding: 0; background: var(--paper); }
+.cap { font: 500 13px "Plex Mono", monospace; color: #444; margin: 28px 0 10px; }
+.cap:first-child { margin-top: 0; }
+.win { width: 1280px; height: 800px; background: var(--paper); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+.shot .win { border-radius: 0; box-shadow: none; }
+.mono { font-family: "Plex Mono", monospace; }
+.sp { flex: 1; }
+.key { font: 400 11px "Plex Mono", monospace; color: var(--mid); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; background: var(--card); }
+/* head */
+.head { height: 68px; display: flex; align-items: center; padding: 0 24px; gap: 20px; flex: none; }
+.lights { display: flex; gap: 8px; } .lights i { width: 12px; height: 12px; border-radius: 6px; background: #d3cdbf; }
+.brand { font: 500 19px Newsreader, serif; letter-spacing: -.01em; width: 150px; }
+.search { width: 560px; height: 42px; background: var(--card); border: 1px solid var(--rule); border-radius: 21px; display: flex; align-items: center; gap: 10px; padding: 0 18px; font-size: 14.5px; color: var(--dim); box-shadow: 0 1px 2px rgba(60,50,30,.06); }
+.search.on { border-color: var(--ink); color: var(--ink); }
+.search .caret { width: 1.5px; height: 20px; background: var(--acc); margin-left: -8px; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; font-size: 13px; background: var(--card); }
+.seg span { padding: 6px 12px; color: var(--mid); display: flex; gap: 6px; }
+.seg span + span { border-left: 1px solid var(--rule); }
+.seg .on { background: var(--ink); color: var(--paper); }
+.seg small { font: 400 11px "Plex Mono", monospace; opacity: .7; }
+/* lede */
+.lede { padding: 6px 24px 16px; display: flex; align-items: baseline; gap: 18px; flex: none; }
+.lede p { font: 400 22px/1.2 Newsreader, serif; letter-spacing: -.012em; }
+.lede p em { font-style: italic; color: var(--acc); }
+.lede a { font: 400 12px "Plex Mono", monospace; color: var(--mid); border-bottom: 1px solid var(--dim); white-space: nowrap; }
+/* wall */
+.wall { display: flex; gap: 14px; padding: 0 24px; flex: 1; min-height: 0; overflow: hidden; }
+.wcol { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { flex: none; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
+.card.sel { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.card .im { position: relative; border-bottom: 1px solid var(--rule); background: #fff; }
+.card img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; }
+.card .im.fit { padding: 8px; }
+.card .im.fit img { object-fit: contain; object-position: center; }
+.card .m .hot { color: var(--acc); }
+.tag { position: absolute; left: 8px; top: 8px; font: 500 10.5px "Plex Mono", monospace; padding: 2px 6px; border-radius: 3px; background: var(--ink); color: var(--paper); }
+.tag.hot { background: var(--acc); color: #fff; }
+.tag.found { background: var(--card); color: var(--ink); border: 1px solid var(--ink); }
+.tag.in { position: static; display: inline-block; margin-bottom: 8px; }
+.card .b { padding: 10px 12px 11px; }
+.card h4 { font: 500 16px/1.22 Newsreader, serif; letter-spacing: -.005em; }
+.card.txt h4 { font-size: 18px; }
+.card .m { font: 400 10.5px "Plex Mono", monospace; color: var(--mid); margin-top: 7px; display: flex; gap: 8px; white-space: nowrap; overflow: hidden; }
+.card .n { font: 400 italic 13.5px/1.3 Newsreader, serif; color: var(--mid); margin-top: 6px; }
+.card mark { background: #ffe08a; color: inherit; }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: var(--paper); opacity: .0; }
+/* sheet */
+.scrim { position: absolute; inset: 0; background: #2a261e; opacity: .5; }
+.sheet { position: absolute; left: 150px; top: 60px; width: 980px; height: 680px; background: var(--paper); border-radius: 10px; box-shadow: 0 30px 70px rgba(30,24,10,.4); display: flex; overflow: hidden; }
+.prev { width: 470px; background: #e9e5da; padding: 28px; display: flex; flex-direction: column; flex: none; }
+.prev .lab { font: 500 11px "Plex Mono", monospace; color: var(--mid); margin-bottom: 12px; display: flex; }
+.tweet { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 16px; }
+.tweet .who { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; }
+.tweet .who i { width: 34px; height: 34px; border-radius: 17px; background: var(--ink); }
+.tweet .who small { font-weight: 400; color: var(--mid); display: block; }
+.tweet p { font-size: 14px; line-height: 1.42; margin: 10px 0 12px; }
+.tweet p span { color: #1d6fd6; }
+.tweet img { width: 100%; border-radius: 10px; border: 1px solid var(--rule); display: block; }
+.edit { flex: 1; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.edit h3 { font: 500 24px/1.15 Newsreader, serif; letter-spacing: -.01em; }
+.edit .src { font: 400 11.5px "Plex Mono", monospace; color: var(--mid); }
+.chs { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.ch { display: flex; align-items: center; height: 34px; gap: 10px; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+.ch .bx { width: 13px; height: 13px; border: 1.5px solid var(--ink); border-radius: 3px; }
+.ch.on .bx { background: var(--ink); }
+.ch .st { margin-left: auto; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); }
+.ch.on .st { color: var(--ink); }
+.ta { background: var(--card); border: 1px solid var(--ink); border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.45; flex: 1; }
+.tweet p.ed { box-shadow: 0 0 0 1px var(--rule); border-radius: 4px; padding: 6px 8px; margin: 8px -8px 12px; }
+.tweet .caret { display: inline-block; width: 1.5px; height: 16px; background: var(--acc); vertical-align: -3px; margin-left: 1px; }
+.facts { font-size: 13px; display: flex; flex-direction: column; gap: 7px; color: var(--ink); }
+.facts span { display: inline-block; width: 104px; color: var(--mid); }
+.lnk { font-size: 13px; color: var(--mid); border-bottom: 1px solid var(--dim); }
+.btns { display: flex; gap: 8px; align-items: center; }
+.btn { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--rule); background: var(--card); font: 500 13.5px "IBM Plex Sans", sans-serif; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+</style>
+</head>
+<body>
+<p class="cap">C · Wall — 1 of 3 · One wall: Mine and Found as chart-first cards</p>
+<div class="win" data-screen="1" id="s1"></div>
+<p class="cap">C · Wall — 2 of 3 · Search “co2” filters the wall</p>
+<div class="win" data-screen="2" id="s2"></div>
+<p class="cap">C · Wall — 3 of 3 · Post sheet with a live preview (copy read from PROMOTION.md)</p>
+<div class="win" data-screen="3" id="s3"></div>
+<script src="data.js"></script>
+<script>
+var c = DD.counts;
+function hl(s, q) { return q ? s.replace(new RegExp('(' + q + ')', 'ig'), '<mark>$1</mark>') : s; }
+function head(q, on) {
+  var seg = [['All', c.stories + c.repos + c.found], ['Mine', c.stories + c.repos], ['Found', c.found]];
+  return '<div class="head"><span class="lights"><i></i><i></i><i></i></span><span class="brand">DataDeck</span><span class="sp"></span>' +
+    (q ? '<div class="search on"><span>' + q + '</span><span class="caret"></span><span class="sp"></span><span class="key">esc</span></div>'
+       : '<div class="search"><span>Search your data, or paste a link to keep it</span><span class="sp"></span><span class="key">⌘K</span></div>') +
+    '<span class="sp"></span><div class="seg">' + seg.map(function (s) { return '<span class="' + (s[0] === (on || 'All') ? 'on' : '') + '">' + s[0] + ' <small>' + s[1] + '</small></span>'; }).join('') + '</div></div>';
+}
+function mcard(m, o) {
+  o = o || {};
+  var tag = m.broken ? ['hot', '404 on DataHub'] : m.stage === 1 ? ['', 'in review'] : m.channels ? null : m.attn ? ['', 'draft on DataHub'] : null;
+  var tg = tag ? '<span class="tag in ' + tag[0] + '">' + tag[1] + '</span>' : '';
+  var meta = '<div class="m">' + (m.channels ? '<span class="hot">0/' + m.channels + ' posted</span>' : '') + '<span>' + m.venue + '</span><span>' + m.age + '</span>' + (m.tasks ? '<span>' + m.tasks + ' task' + (m.tasks > 1 ? 's' : '') + '</span>' : '') + '</div>';
+  if (m.img) return { h: 174 + 100, html: '<div class="card' + (o.sel ? ' sel' : '') + '"><div class="im fit"><img src="' + m.img + '" alt=""></div><div class="b">' + tg + '<h4>' + hl(m.short, o.q) + '</h4>' + meta + '</div></div>' };
+  return { h: 104, html: '<div class="card txt"><div class="b">' + tg + '<h4>' + hl(m.short, o.q) + '</h4>' + meta + '</div></div>' };
+}
+function fcard(f, o) {
+  o = o || {};
+  return { h: 174 + 150, html: '<div class="card"><div class="im"><img src="' + f.img + '" alt=""></div><div class="b"><span class="tag in found">found</span><h4>' + hl(f.title, o.q) + '</h4><div class="m"><span>' + f.host + '</span><span>' + f.age + '</span><span>' + (f.files.length ? f.files.length + ' file' + (f.files.length > 1 ? 's' : '') : 'page') + '</span></div><div class="n">' + f.note + '</div></div></div>' };
+}
+function wall(cards, n) {
+  var cols = [], hs = [];
+  for (var i = 0; i < n; i++) { cols.push(''); hs.push(0); }
+  cards.forEach(function (cd) { var k = hs.indexOf(Math.min.apply(null, hs)); cols[k] += cd.html; hs[k] += cd.h + 14; });
+  return '<div class="wall">' + cols.map(function (x) { return '<div class="wcol">' + x + '</div>'; }).join('') + '</div>';
+}
+// Interleave: needs-you stories first, found cards woven in by date, text cards after.
+var M = DD.mine, F = DD.found;
+var order = [mcard(M[0], { sel: true }), mcard(M[1]), fcard(F[0]), mcard(M[2]), mcard(M[3]), fcard(F[1]), mcard(M[4]), mcard(M[9]), mcard(M[5]), mcard(M[12]), fcard(F[2]), mcard(M[6]), mcard(M[10]), mcard(M[7]), fcard(F[3]), mcard(M[8]), mcard(M[11]), fcard(F[4]), mcard(M[13]), mcard(M[14])];
+var lede = '<div class="lede"><p>Twelve stories are live. Ten have posts written and <em>none has been posted.</em></p><span class="sp"></span><a>2 in review</a><a>16 pages return 404</a></div>';
+document.getElementById('s1').innerHTML = head() + lede + wall(order, 5);
+
+var h = DD.hits();
+document.getElementById('s2').innerHTML = head(DD.q) +
+  '<div class="lede"><p>Five things match <em>co2</em>: three of yours, two you found.</p><span class="sp"></span><a>mine:</a><a>found:</a><a>is:unposted</a></div>' +
+  wall(h.mine.map(function (m) { return mcard(m, { q: DD.q }); }).concat(h.found.map(function (f) { return fcard(f, { q: DD.q }); })), 4);
+
+var p = DD.post;
+document.getElementById('s3').innerHTML = head() + lede + wall(order, 5) + '<div class="scrim"></div>' +
+  '<div class="sheet"><div class="prev"><div class="lab">As it will appear on X · click the text to edit<span class="sp"></span>' + (p.x.length + 23) + ' / 280</div>' +
+  '<div class="tweet"><div class="who"><i></i><span>DataHub<small>your X account · now</small></span></div><p class="ed">' + p.x + '<span>' + p.link + '</span><b class="caret"></b></p><img src="' + p.img + '" alt=""></div></div>' +
+  '<div class="edit"><div style="display:flex;align-items:flex-start;gap:12px"><div><h3>Post “Arctic sea ice minimums”</h3><div class="src" style="margin-top:6px">copy from releases/arctic-sea-ice/PROMOTION.md</div></div><span class="sp"></span><span class="key">esc</span></div>' +
+  '<div class="chs">' + p.channels.map(function (ch, k) { return '<div class="ch' + (ch.on ? ' on' : '') + '"><span class="bx"></span>' + ch.name + (k === 0 ? ' <span class="src">· showing</span>' : '') + '<span class="st">' + (ch.on ? 'will post' : ch.state === 'new' ? 'add as a story' : 'draft ready') + '</span></div>'; }).join('') + '</div>' +
+  '<div class="facts"><div><span>Image</span>promo/minimum.png · 1200×912</div><div><span>Alt text</span>written, 79 words</div><div><span>After posting</span>writes approve: and posted: back to PROMOTION.md</div></div>' +
+  '<span class="sp"></span><div class="btns"><span class="lnk">Copy text</span><span class="lnk">Copy image</span><span class="sp"></span><span class="btn">Queue</span><span class="btn pri">Post to X and Bluesky</span></div></div></div>';
+DD.screen();
+</script>
+</body>
+</html>

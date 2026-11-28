@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck mockup D: Triage deck</title>
+<style>
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Medium.ttf); font-weight: 500; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-400.woff2); font-weight: 400; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-500.woff2); font-weight: 500; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-400-italic.woff2); font-weight: 400; font-style: italic; }
+:root { --paper:#f6f4ee; --card:#fff; --ink:#171613; --mid:#66625a; --dim:#a29d92; --rule:#dedacf; --acc:#9b2247; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #cfcabd; font-family: "IBM Plex Sans", -apple-system, sans-serif; color: var(--ink); padding: 32px; }
+.shot body { padding: 0; background: var(--paper); }
+.cap { font: 500 13px "Plex Mono", monospace; color: #444; margin: 0 0 10px; }
+.win { width: 1280px; height: 800px; background: var(--paper); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+.shot .win { border-radius: 0; box-shadow: none; }
+.sp { flex: 1; }
+.mono { font-family: "Plex Mono", monospace; }
+.key { font: 400 11px "Plex Mono", monospace; color: var(--mid); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; background: var(--card); }
+.head { height: 60px; display: flex; align-items: center; padding: 0 24px; gap: 20px; flex: none; }
+.lights { display: flex; gap: 8px; } .lights i { width: 12px; height: 12px; border-radius: 6px; background: #d6d1c4; }
+.brand { font: 500 14px "Plex Mono", monospace; width: 140px; }
+.search { width: 520px; height: 38px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: var(--dim); }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; font-size: 13px; background: var(--card); }
+.seg span { padding: 6px 12px; color: var(--mid); }
+.seg span + span { border-left: 1px solid var(--rule); }
+.seg .on { background: var(--ink); color: var(--paper); }
+.lede { padding: 4px 24px 18px; display: flex; align-items: baseline; gap: 16px; flex: none; }
+.lede p { font: 400 26px/1.15 Newsreader, serif; letter-spacing: -.012em; }
+.lede em { color: var(--acc); font-style: italic; }
+.lede .n { font: 400 12px "Plex Mono", monospace; color: var(--mid); white-space: nowrap; }
+.stage { flex: 1; display: flex; padding: 0 24px; gap: 0; min-height: 0; position: relative; }
+.under { position: absolute; left: 36px; right: 36px; top: 8px; bottom: -8px; background: #ece8dd; border: 1px solid var(--rule); border-radius: 8px; }
+.under.two { left: 48px; right: 48px; top: 16px; bottom: -16px; background: #e6e2d6; }
+.big { position: relative; flex: 1; background: var(--card); border: 1px solid var(--ink); border-radius: 8px; display: flex; overflow: hidden; box-shadow: 0 6px 18px rgba(40,34,20,.10); }
+.big .chart { width: 640px; padding: 22px; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--rule); flex: none; }
+.big .chart img { width: 100%; display: block; }
+.big .side { flex: 1; padding: 26px 28px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.kind { font: 400 11.5px "Plex Mono", monospace; color: var(--mid); display: flex; gap: 10px; }
+.big h2 { font: 500 25px/1.15 Newsreader, serif; letter-spacing: -.012em; }
+.ta { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45; background: var(--paper); }
+.ta span { color: var(--acc); }
+.meta { display: flex; gap: 14px; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); white-space: nowrap; }
+.chs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch { height: 26px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 13px; font-size: 12.5px; color: var(--mid); display: flex; align-items: center; gap: 6px; }
+.ch.on { border-color: var(--ink); color: var(--ink); }
+.ch i { width: 6px; height: 6px; border-radius: 3px; background: var(--dim); } .ch.on i { background: var(--ink); }
+.btns { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+.btn { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); font: 500 14px "IBM Plex Sans", sans-serif; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; flex: 1; justify-content: center; }
+.btn.pri .key { background: #b54468; border-color: #b54468; color: #fff; }
+.next { height: 96px; display: flex; align-items: center; gap: 12px; padding: 22px 24px 0; flex: none; }
+.next .lab { font: 500 11px "Plex Mono", monospace; color: var(--mid); width: 62px; }
+.nx { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.nx img { width: 54px; height: 40px; object-fit: cover; object-position: top left; border: 1px solid var(--rule); border-radius: 3px; background: #fff; flex: none; }
+.nx span { font-size: 12px; line-height: 1.25; color: var(--mid); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+</style>
+</head>
+<body>
+<p class="cap">D · Triage deck — one screen · Post is the home: one card at a time, Post, Queue or Skip (added after critique)</p>
+<div class="win" data-screen="1" id="s1"></div>
+<script src="data.js"></script>
+<script>
+var p = DD.post, m = DD.mine[0], rest = DD.mine.filter(function (x) { return x.channels; }).slice(1, 7);
+document.getElementById('s1').innerHTML =
+  '<div class="head"><span class="lights"><i></i><i></i><i></i></span><span class="brand">DataDeck</span><span class="sp"></span>' +
+  '<div class="search"><span>Search everything, or paste a link to capture it</span><span class="sp"></span><span class="key">⌘K</span></div><span class="sp"></span>' +
+  '<div class="seg"><span class="on">Deck</span><span>Mine</span><span>Found</span></div></div>' +
+  '<div class="lede"><p>Twelve stories are live. Ten have posts written and <em>none has been posted.</em></p><span class="sp"></span><span class="n">1 of 9 to post</span></div>' +
+  '<div class="stage"><div class="under two"></div><div class="under"></div><div class="big">' +
+  '<div class="chart"><img src="' + m.img + '" alt=""></div>' +
+  '<div class="side"><div class="kind"><span>story</span><span>live ' + m.age + ' ago</span><span>datahub.io/blog/' + m.slug + ' ↗</span></div>' +
+  '<h2>' + m.title + '</h2>' +
+  '<div class="ta">' + p.x + '<span>' + p.link + '</span></div>' +
+  '<div class="meta"><span>X · ' + (p.x.length + 23) + ' / 280</span><span>alt text ✓</span><span class="sp"></span><span>from PROMOTION.md</span></div>' +
+  '<div class="chs">' + p.channels.map(function (ch) { return '<span class="ch' + (ch.on ? ' on' : '') + '"><i></i>' + ch.name + '</span>'; }).join('') + '</div>' +
+  '<div class="btns"><span class="btn pri">Post to X and Bluesky <span class="key">↵</span></span><span class="btn">Queue <span class="key">Q</span></span><span class="btn">Skip <span class="key">→</span></span></div>' +
+  '</div></div></div>' +
+  '<div class="next"><span class="lab">Next up</span>' + rest.map(function (x) { return '<div class="nx"><img src="' + x.img + '" alt=""><span>' + x.short + '</span></div>'; }).join('') + '</div>';
+DD.screen();
+</script>
+</body>
+</html>

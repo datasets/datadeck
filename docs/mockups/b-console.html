@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck mockup B: Console</title>
+<style>
+@font-face { font-family: Geist; src: url(fonts/geist-sans-400.woff2); font-weight: 400; }
+@font-face { font-family: Geist; src: url(fonts/geist-sans-500.woff2); font-weight: 500; }
+@font-face { font-family: Geist; src: url(fonts/geist-sans-600.woff2); font-weight: 600; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist-mono-400.woff2); font-weight: 400; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist-mono-500.woff2); font-weight: 500; }
+:root { --bg:#0b0c0e; --panel:#111317; --raise:#181b20; --line:#20242a; --text:#ededea; --mid:#9ba1a9; --dim:#5d636c; --amber:#f5a524; --green:#46c98b; --red:#f2555a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #2a2c30; font-family: Geist, -apple-system, sans-serif; color: var(--text); padding: 32px; }
+.shot body { padding: 0; background: var(--bg); }
+.cap { font: 500 13px "Geist Mono", monospace; color: #c9c9c9; margin: 28px 0 10px; }
+.cap:first-child { margin-top: 0; }
+.win { width: 1280px; height: 800px; background: var(--bg); border-radius: 10px; overflow: hidden; display: flex; position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.shot .win { border-radius: 0; box-shadow: none; }
+.mono { font-family: "Geist Mono", monospace; }
+.sp { flex: 1; }
+/* rail */
+.rail { width: 164px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 14px 10px; flex: none; }
+.lights { display: flex; gap: 8px; padding: 2px 6px 18px; } .lights i { width: 12px; height: 12px; border-radius: 6px; background: #2c3037; }
+.brand { font: 500 14px "Geist Mono", monospace; padding: 0 8px 16px; display: flex; align-items: center; gap: 8px; }
+.brand i { width: 8px; height: 8px; background: var(--amber); border-radius: 2px; }
+.nav { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13.5px; color: var(--mid); }
+.nav.on { background: var(--raise); color: var(--text); }
+.nav .n { margin-left: auto; font: 400 11.5px "Geist Mono", monospace; color: var(--dim); }
+.nav .n.hot { color: var(--amber); }
+.nav .g { display: none; width: 14px; font: 400 12px "Geist Mono", monospace; color: var(--dim); text-align: center; }
+.rl { font: 500 11px "Geist Mono", monospace; color: var(--dim); padding: 20px 8px 6px; }
+.key { font: 400 11px "Geist Mono", monospace; color: var(--mid); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; background: var(--raise); }
+/* main */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.top { height: 52px; display: flex; align-items: center; padding: 0 16px; gap: 12px; border-bottom: 1px solid var(--line); flex: none; }
+.cmd { flex: 1; height: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 13.5px; color: var(--dim); }
+.readout { display: flex; align-items: baseline; gap: 22px; padding: 16px 20px 14px; border-bottom: 1px solid var(--line); flex: none; }
+.ro { display: flex; align-items: baseline; gap: 8px; }
+.ro .num { font: 500 24px/1 "Geist Mono", monospace; letter-spacing: -.03em; }
+.ro .lab { white-space: nowrap; font-size: 12.5px; color: var(--mid); }
+.ro.hot .num { color: var(--amber); }
+.ro.bad .num { color: var(--red); }
+.ro.sm .num { font-size: 24px; color: var(--mid); }
+.gap { width: 1px; align-self: stretch; background: var(--line); }
+/* board */
+.hd, .r { display: flex; align-items: center; padding: 0 20px; gap: 0; }
+.hd { height: 30px; font: 500 11px "Geist Mono", monospace; color: var(--dim); border-bottom: 1px solid var(--line); flex: none; }
+.r { height: 34px; border-bottom: 1px solid #15181c; font-size: 13.5px; }
+.r.sel { background: var(--raise); box-shadow: inset 2px 0 0 var(--amber); }
+.c-k { width: 26px; font: 400 11px "Geist Mono", monospace; color: var(--dim); flex: none; }
+.c-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+.c-t small { color: var(--dim); font-size: 12.5px; margin-left: 10px; }
+.c-s { width: 58px; display: flex; justify-content: center; flex: none; }
+.c-n { width: 62px; text-align: center; font: 400 12px "Geist Mono", monospace; color: var(--amber); flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-n.bad { color: var(--red); }
+.c-a { width: 62px; text-align: right; font: 400 11.5px "Geist Mono", monospace; color: var(--mid); flex: none; }
+.dot { width: 9px; height: 9px; border-radius: 5px; }
+.dot.on { background: #cdd1d6; }
+.dot.wait { border: 1.5px solid var(--amber); }
+.dot.off { background: #262a31; }
+.dot.bad { background: var(--red); }
+.dot.na { width: 8px; height: 1.5px; border-radius: 0; background: #262a31; }
+.grp { height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 20px; font: 500 11px "Geist Mono", monospace; color: var(--mid); background: #0e1013; border-bottom: 1px solid var(--line); }
+.grp span { color: var(--dim); font-weight: 400; }
+/* inspector */
+.insp { width: 348px; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; flex: none; }
+.insp .pad { padding: 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+.insp img.chart { width: 100%; border-radius: 6px; display: block; background: #f3f1ea; padding: 8px; }
+.insp h3 { font: 600 16px/1.3 Geist, sans-serif; letter-spacing: -.01em; }
+.url { font: 400 12px "Geist Mono", monospace; color: var(--mid); }
+.facts { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.fact { display: flex; height: 30px; align-items: center; white-space: nowrap; overflow: hidden; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.fact span:first-child { width: 76px; color: var(--dim); flex: none; }
+.fact .mono { font-size: 12px; }
+.fact .hot { color: var(--amber); }
+.btns { display: flex; gap: 8px; margin-top: auto; }
+.btn { height: 34px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--raise); font: 500 13px Geist, sans-serif; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn.pri { background: var(--amber); border-color: var(--amber); color: #1a1200; flex: 1; justify-content: center; }
+.btn.pri .key { background: #d9901c; border-color: #d9901c; color: #1a1200; }
+/* found grid */
+.grid { display: flex; flex-wrap: wrap; gap: 14px; padding: 18px 20px; align-content: flex-start; }
+.card { width: 218px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.card.sel { border-color: var(--amber); }
+.card img { width: 100%; height: 136px; object-fit: cover; object-position: top left; display: block; background: var(--raise); }
+.card .b { padding: 10px 12px 12px; }
+.card .ct { font: 500 13.5px/1.3 Geist, sans-serif; }
+.card .cm { font: 400 11px "Geist Mono", monospace; color: var(--dim); margin-top: 5px; display: flex; gap: 8px; }
+.card .cf { font: 400 11px "Geist Mono", monospace; color: var(--mid); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .cn { font-size: 12.5px; color: var(--mid); margin-top: 6px; line-height: 1.35; }
+.vh { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--mid); flex: none; }
+.vh b { color: var(--text); font-weight: 600; font-size: 15px; }
+/* composer */
+.chs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch { height: 26px; padding: 0 9px; border: 1px solid var(--line); border-radius: 13px; font-size: 12.5px; color: var(--mid); display: flex; align-items: center; gap: 6px; }
+.ch.on { border-color: var(--amber); color: var(--text); }
+.ch i { width: 6px; height: 6px; border-radius: 3px; background: var(--dim); } .ch.on i { background: var(--amber); }
+.ta { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.45; flex: 1; }
+.ta .lk { color: var(--amber); }
+.meta { display: flex; font: 400 11.5px "Geist Mono", monospace; color: var(--dim); gap: 12px; }
+/* palette */
+.scrim { position: absolute; inset: 0; background: #050607; opacity: .72; }
+.pal { position: absolute; left: 320px; top: 96px; width: 640px; background: var(--raise); border: 1px solid #2e333b; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.6); overflow: hidden; }
+.pal .in { height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 17px; border-bottom: 1px solid var(--line); }
+.pal .caret { width: 1.5px; height: 22px; background: var(--amber); margin-left: -10px; }
+.pal .pg { font: 500 11px "Geist Mono", monospace; color: var(--dim); padding: 12px 18px 6px; }
+.pr { height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 14px; }
+.pr.sel { background: #22262d; box-shadow: inset 2px 0 0 var(--amber); }
+.pr img { width: 40px; height: 28px; object-fit: cover; object-position: top left; border-radius: 3px; background: var(--panel); flex: none; }
+.pr .ic { width: 40px; display: flex; justify-content: center; flex: none; }
+.pr .pt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr .pm { font: 400 11.5px "Geist Mono", monospace; color: var(--dim); flex: none; }
+.pr mark { background: none; color: var(--amber); }
+.pal .ft { height: 36px; display: flex; align-items: center; gap: 16px; padding: 0 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+</style>
+</head>
+<body>
+<p class="cap">B · Console — 1 of 3 · Mine as a status board, inspector on the right</p>
+<div class="win" data-screen="1" id="s1"></div>
+<p class="cap">B · Console — 2 of 3 · ⌘K palette: search “co2” across Mine and Found, plus actions</p>
+<div class="win" data-screen="2" id="s2"></div>
+<p class="cap">B · Console — 3 of 3 · Found as cards; Post from a Found card (caption is illustrative)</p>
+<div class="win" data-screen="3" id="s3"></div>
+<script src="data.js"></script>
+<script>
+var c = DD.counts;
+function hl(s, q) { return q ? s.replace(new RegExp('(' + q + ')', 'ig'), '<mark>$1</mark>') : s; }
+function rail(on) {
+  var items = [['Mine', c.need + ' need you', 'hot'], ['Found', c.found, ''], ['Outbox', '0', ''], ['Viewer', '', '']];
+  return '<div class="rail"><div class="lights"><i></i><i></i><i></i></div><div class="brand"><i></i>DataDeck</div>' +
+    items.map(function (x) { return '<div class="nav' + (x[0] === on ? ' on' : '') + '">' + x[0] + '<span class="n ' + x[2] + '">' + x[1] + '</span></div>'; }).join('') +
+    '<div class="rl">Sources</div>' +
+    '<div class="nav">Factory<span class="n">129</span></div>' +
+    '<div class="nav">datasets/*<span class="n">168</span></div>' +
+    '<div class="nav">~/src/datasets<span class="n">19</span></div>' +
+    '<span class="sp"></span><div class="nav">Paste a link<span class="n">⌘V</span></div></div>';
+}
+function topbar() { return '<div class="top"><div class="cmd"><span>Search, capture a link, or run a command</span><span class="sp"></span><span class="key">⌘K</span></div></div>'; }
+function dot(s) { return '<span class="dot ' + s + '"></span>'; }
+function brow(m, o) {
+  o = o || {};
+  var st = m.kind === 'story';
+  var review = st ? (m.stage > 1 ? 'on' : m.stage === 1 ? 'wait' : 'off') : 'na';
+  var live = m.broken ? 'bad' : (m.stage >= 2 ? 'on' : 'off');
+  var small = o.why ? m.attn : (m.desc || (m.title !== m.short ? m.title : ''));
+  return '<div class="r' + (o.sel ? ' sel' : '') + '"><span class="c-k">' + (st ? 'S' : 'D') + '</span>' +
+    '<span class="c-t">' + m.short + (small ? '<small>' + small + '</small>' : '') + '</span>' +
+    '<span class="c-s">' + dot(review) + '</span><span class="c-s">' + dot(live) + '</span>' +
+    '<span class="c-n"' + (m.channels ? '' : ' style="color:var(--dim)"') + '>' + (m.channels ? '0/' + m.channels : '—') + '</span>' +
+    '<span class="c-a">' + (m.tasks || '') + '</span><span class="c-a">' + m.age + '</span></div>';
+}
+function board() {
+  var ready = DD.mine.filter(function (m) { return m.channels; }), stuck = DD.mine.filter(function (m) { return m.attn && !m.channels && !m.broken; }), bad = DD.mine.filter(function (m) { return m.broken; }), rest = DD.mine.filter(function (m) { return !m.attn; });
+  return '<div class="readout"><div class="ro"><div class="num">' + c.storiesLive + '</div><div class="lab">stories live</div></div>' +
+    '<div class="ro hot"><div class="num">' + c.posted + '<span style="color:var(--dim)">/' + c.copyReady + '</span></div><div class="lab">posted</div></div>' +
+    '<div class="ro"><div class="num">' + c.review + '</div><div class="lab">in review</div></div><div class="gap"></div>' +
+    '<div class="ro"><div class="num">' + c.repos + '</div><div class="lab">repos</div></div>' +
+    '<div class="ro bad"><div class="num">' + c.broken + '</div><div class="lab">404 on DataHub</div></div><div class="gap"></div>' +
+    '<div class="ro"><div class="num">' + c.found + '</div><div class="lab">found</div></div></div>' +
+    '<div class="hd"><span class="c-k"></span><span class="c-t">Item</span><span class="c-s">Review</span><span class="c-s">Live</span><span class="c-n" style="color:inherit">Posted</span><span class="c-a">Tasks</span><span class="c-a">Changed</span></div>' +
+    '<div class="grp">Live, copy ready, not posted <span>' + ready.length + '</span></div>' + ready.map(function (m, i) { return brow(m, { sel: i === 0 }); }).join('') +
+    '<div class="grp">Stuck or out of step <span>' + stuck.length + '</span></div>' + stuck.map(function (m) { return brow(m, { why: true }); }).join('') +
+    '<div class="grp">Page returns 404 on DataHub <span>' + c.broken + '</span><span class="sp"></span><span>show all 16</span></div>' + bad.map(function (m) { return brow(m); }).join('') +
+    '<div class="grp">Datasets, last pushed <span>' + rest.length + ' of ' + c.repos + '</span><span class="sp"></span><span>show all</span></div>' + rest.slice(0, 3).map(function (m) { return brow(m); }).join('');
+}
+function inspector() {
+  var m = DD.mine[0];
+  return '<div class="insp"><div class="pad"><img class="chart" src="' + m.img + '" alt="">' +
+    '<h3>' + m.title + '</h3><div class="url">' + m.venue + '/' + m.slug + ' ↗</div>' +
+    '<div class="facts"><div class="fact"><span>Published</span><span class="mono">' + m.date + '</span></div>' +
+    '<div class="fact"><span>Source</span><span class="mono">releases/' + m.slug + '</span></div>' +
+    '<div class="fact"><span>Posts</span><span class="hot">6 drafts, none approved</span></div>' +
+    '<div class="fact"><span>Tasks</span><span>read-after review · factory-but.3.13</span></div>' +
+    '<div class="fact"><span>Data</span><span class="mono">3 charts · CSVs in package/</span></div></div>' +
+    '<div class="btns"><span class="btn pri">Post <span class="key">P</span></span><span class="btn">Open <span class="key">↵</span></span><span class="btn">Data <span class="key">V</span></span></div></div></div>';
+}
+document.getElementById('s1').innerHTML = rail('Mine') + '<div class="main">' + topbar() + board() + '</div>' + inspector();
+
+var h = DD.hits();
+document.getElementById('s2').innerHTML = rail('Mine') + '<div class="main">' + topbar() + board() + '</div>' + inspector() +
+  '<div class="scrim"></div><div class="pal"><div class="in"><span>' + DD.q + '</span><span class="caret"></span><span class="sp"></span><span class="key">esc</span></div>' +
+  '<div class="pg">Mine · ' + h.mine.length + '</div>' +
+  h.mine.map(function (m, i) { return '<div class="pr' + (i === 0 ? ' sel' : '') + '">' + (m.img ? '<img src="' + m.img + '" alt="">' : '<span class="ic">' + dot(m.stage >= 2 ? 'on' : 'off') + '</span>') + '<span class="pt">' + hl(m.short, DD.q) + '</span><span class="pm">' + m.kind + ' · ' + (m.attn || 'live') + '</span></div>'; }).join('') +
+  '<div class="pg">Found · ' + h.found.length + '</div>' +
+  h.found.map(function (f) { return '<div class="pr"><img src="' + f.img + '" alt=""><span class="pt">' + hl(f.title, DD.q) + '</span><span class="pm">' + f.host + ' · ' + hl(f.files[0], DD.q) + '</span></div>'; }).join('') +
+  
+  '<div class="ft"><span><span class="key">↵</span> open</span><span><span class="key">P</span> post</span><span><span class="key">V</span> view data</span><span class="sp"></span><span>paste a URL to capture it</span></div></div>';
+
+var f = DD.found[1], cap = 'Global temperature anomaly since 1850, from Our World in Data. Handy reference for the pre-industrial baseline. Chart and CSV: ';
+document.getElementById('s3').innerHTML = rail('Found') + '<div class="main">' + topbar() +
+  '<div class="vh"><b>Found</b><span>' + c.found + ' captures · sample data</span><span class="sp"></span><span>All</span><span>Datasets</span><span>Charts</span><span>Pages</span></div>' +
+  '<div class="grid">' + DD.found.map(function (x, i) { return '<div class="card' + (i === 1 ? ' sel' : '') + '"><img src="' + x.img + '" alt=""><div class="b"><div class="ct">' + x.title + '</div><div class="cm"><span>' + x.host + '</span><span>' + x.age + '</span></div><div class="cf">' + (x.files.join('  ') || 'page') + '</div><div class="cn">' + x.note + '</div></div></div>'; }).join('') + '</div></div>' +
+  '<div class="insp"><div class="pad"><div style="display:flex;align-items:center"><h3>Post</h3><span class="sp"></span><span class="key">esc</span></div>' +
+  '<img class="chart" src="' + f.img + '" alt="">' +
+  '<div class="chs">' + DD.post.channels.map(function (ch) { return '<span class="ch' + (ch.on ? ' on' : '') + '"><i></i>' + ch.name + '</span>'; }).join('') + '</div>' +
+  '<div class="ta">' + cap + '<span class="lk">ourworldindata.org/grapher/temperature-anomaly</span></div>' +
+  '<div class="meta"><span>' + (cap.length + 23) + ' / 280 · link counts as 23</span><span class="sp"></span><span>drafted from your note</span></div>' +
+  '<div class="btns"><span class="btn pri">Post to X and Bluesky <span class="key">⌘↵</span></span><span class="btn">Queue</span></div></div></div>';
+DD.screen();
+</script>
+</body>
+</html>

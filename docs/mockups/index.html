@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck deck design: three directions</title>
+<style>
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Medium.ttf); font-weight: 500; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fafaf8; color: #161616; font: 16px/1.5 "IBM Plex Sans", -apple-system, "Helvetica Neue", sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 48px 32px 96px; }
+h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 22px; letter-spacing: -.01em; margin: 64px 0 12px; padding-top: 20px; border-top: 1px solid #161616; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+p, li { max-width: 72ch; }
+.sub { color: #5c5c58; margin: 0; }
+.mono, code { font-family: "Plex Mono", monospace; font-size: .86em; }
+a { color: #9b2247; }
+.feel { font-size: 44px; line-height: 1.1; letter-spacing: -.025em; font-weight: 600; margin: 8px 0 16px; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; }
+@media (max-width: 1000px) { .cols, .cols.two { grid-template-columns: 1fr; } }
+figure { margin: 0; }
+figure img { width: 100%; display: block; border: 1px solid #dcdbd5; border-radius: 6px; }
+figcaption { font-size: 14px; color: #44443f; margin-top: 8px; }
+figcaption b { color: #161616; }
+.dir > img, .dir a.shot img { width: 100%; display: block; border: 1px solid #cfcec8; border-radius: 6px; }
+.dir .more { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.dir h3 { margin-top: 16px; font-size: 20px; }
+.dir dl { margin: 10px 0 0; font-size: 14.5px; }
+.dir dt { font: 500 12px "Plex Mono", monospace; color: #5c5c58; margin-top: 10px; }
+.dir dd { margin: 2px 0 0; }
+.rec { display: inline-block; font: 500 12px "Plex Mono", monospace; background: #161616; color: #fff; padding: 2px 8px; border-radius: 3px; margin-left: 8px; vertical-align: 3px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14.5px; width: 100%; max-width: 1100px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid #e3e2dc; }
+th { font: 500 12px "Plex Mono", monospace; color: #5c5c58; }
+.note { background: #f1f0ea; padding: 14px 18px; border-radius: 6px; max-width: 80ch; font-size: 15px; }
+.box { border: 1px solid #161616; border-radius: 6px; padding: 18px 22px; max-width: 86ch; }
+</style>
+</head>
+<body>
+<main>
+<h1>DataDeck: the deck, in three directions and one wildcard</h1>
+<p class="sub">Design brief page for bead <span class="mono">datadeck-a7j</span>, 28 November 2026. Mine, Found and Post, mocked with real Factory data. Pick one, or a blend.</p>
+
+<h2>1. The feel</h2>
+<p class="feel">Quiet command.</p>
+<p>See where everything you own stands in one glance, and be one key away from sharing it.</p>
+<ul>
+<li><b>Instant.</b> Keyboard first, no spinners, nothing between you and the list. Speed is the luxury.</li>
+<li><b>Exact.</b> Real states read from the repos, numbers in mono, nothing decorative that isn't data.</li>
+<li><b>The charts are the colour.</b> Your own charts and the pages you found bring the beauty; the chrome stays quiet around them.</li>
+</ul>
+<p><b>What it is not:</b> an admin dashboard of KPI cards, a social media scheduler with calendars and analytics, or a file manager.</p>
+<p class="note"><b>Brand assumption.</b> <span class="mono">docs/brand.md</span> has not landed on branch <span class="mono">site</span> yet, so each direction proposes its own palette and type. The structure of each direction is independent of its colours: any of them can take the site's identity when it exists.</p>
+
+<h2>2. Before</h2>
+<div class="cols two">
+<figure><img src="../images/saved.png" alt="Current DataDeck Saved list"><figcaption><b>Today.</b> A plain list of saved links. Nothing about what you own, no status, no images, no way to post. Search is missing and the paste box is the only action. Calm, but not something you open to feel in control.</figcaption></figure>
+<div>
+<h3>What the new shell has to add</h3>
+<ul>
+<li>Mine: every story and dataset with its state, and what needs you first.</li>
+<li>One box that searches both sides and captures a pasted link.</li>
+<li>Pictures: chart thumbnails on stories and on captures.</li>
+<li>Post from any item, with the copy that already exists.</li>
+</ul>
+<p>The real data makes the case on its own. Factory has <b>12 stories live</b>, <b>10 of them with promotion copy written for six channels</b>, and <b>none approved or posted</b>. 16 of 168 dataset repos return 404 on DataHub. None of that is visible anywhere today.</p>
+</div>
+</div>
+
+<h2>3. Information architecture (shared by all three)</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Part</th><th>What it shows</th><th>Where it reads from</th></tr>
+<tr><td><b>Mine item</b></td><td>Kind (story or dataset), short title, stage (draft, review, live, posted), the one thing that needs you, venue or live URL, open tasks, age of last change. One item per slug: venues roll up into the stage, with detail on open.</td><td><span class="mono">publications.csv</span>, <span class="mono">inventory/*.csv</span>, <span class="mono">releases/*/PROMOTION.md</span>, git push dates, Beads</td></tr>
+<tr><td><b>Mine order</b></td><td>“Needs you” first (copy ready but not posted, stuck in review, venue mismatch, broken page), then by last change. The other 150 or so healthy datasets stay behind search.</td><td>derived</td></tr>
+<tr><td><b>Found card</b></td><td>Thumbnail, title, source host, discovered data files, your note, when captured.</td><td>the Markdown inbox</td></tr>
+<tr><td><b>Search</b></td><td>One box, always <span class="mono">⌘K</span>. Results from Mine and Found together, grouped. Pasting a URL captures it. Filters as words: <span class="mono">mine:</span> <span class="mono">found:</span> <span class="mono">is:review</span> <span class="mono">is:unposted</span>.</td><td>in memory</td></tr>
+<tr><td><b>Post</b></td><td>An action on any item (<span class="mono">P</span>), not a place. Chart image, caption per channel, link, character count, then Post or Queue. For a Factory story it loads the copy already in <span class="mono">PROMOTION.md</span>; for a Found card it drafts from your note.</td><td><span class="mono">PROMOTION.md</span>; writes <span class="mono">approve:</span> and <span class="mono">posted:</span> back</td></tr>
+<tr><td><b>Viewer</b></td><td>Secondary. Opens from a data file on any item (<span class="mono">V</span>) or <span class="mono">⌘O</span>.</td><td>existing viewer</td></tr>
+</table>
+</div>
+
+<h2>4. References</h2>
+<p class="sub">Real products, each with what to take and what to leave. Captured 28 November 2026.</p>
+<div class="cols" id="refs" style="margin-top:16px"></div>
+
+<h2>5. The directions</h2>
+<p class="sub">Each is a different reading of “quiet command”, not one layout in three colours. Click a screenshot for full size; the live HTML is linked under each.</p>
+<div class="cols four" style="margin-top:16px" id="dirs"></div>
+
+<h2>6. Can GPUI build it?</h2>
+<p>All of them use only flex layout, solid fills, 1px borders, corner radii, images, bundled fonts and plain drop shadows. No blur, blend modes, gradients or CSS grid. Points to check when building:</p>
+<div class="tablewrap" id="gpui"></div>
+
+<h2>7. Critique</h2>
+<div id="crit"></div>
+
+<h2>8. Recommendation</h2>
+<div class="box" id="reco"></div>
+
+<h2>9. Decisions needed</h2>
+<div id="decisions"></div>
+</main>
+<script src="notes.js"></script>
+<script>
+var N = window.NOTES;
+document.getElementById('refs').innerHTML = N.refs.map(function (r) {
+  return '<figure><img src="references/' + r.file + '" alt="' + r.name + '" loading="lazy"><figcaption><b>' + (r.anti ? 'Anti-reference: ' : '') + r.name + '.</b> ' + (r.anti ? r.why : '<b>Take →</b> ' + r.take + ' <b>Leave →</b> ' + r.leave) + '</figcaption></figure>';
+}).join('');
+document.getElementById('dirs').innerHTML = N.dirs.map(function (d) {
+  function shot(n) { return '<a class="shot" href="shots/' + d.id + '-' + n + '.png"><img src="shots/' + d.id + '-' + n + '.png" alt="' + d.name + ' screen ' + n + '" loading="lazy"></a>'; }
+  return '<div class="dir">' + shot(1) + (d.id === 'd-triage' ? '' : '<div class="more">' + shot(2) + shot(3) + '</div>') + '<h3>' + d.name + (d.rec ? '<span class="rec">' + d.rec + '</span>' : '') + '</h3><p style="margin:4px 0 0">' + d.line + '</p><dl>' +
+    '<dt>signature</dt><dd>' + d.signature + '</dd><dt>says</dt><dd>' + d.says + '</dd><dt>risk</dt><dd>' + d.risk + '</dd><dt>draws on</dt><dd>' + d.draws + '</dd><dt>type and colour</dt><dd>' + d.type + '</dd></dl>' +
+    '<p style="font-size:14.5px"><a href="' + d.id + '.html">Open the live mockup</a></p></div>';
+}).join('');
+document.getElementById('gpui').innerHTML = '<table><tr><th>Element</th><th>Used in</th><th>Note</th></tr>' + N.gpui.map(function (g) { return '<tr><td>' + g[0] + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr>'; }).join('') + '</table>';
+document.getElementById('crit').innerHTML = N.crit;
+document.getElementById('reco').innerHTML = N.reco;
+document.getElementById('decisions').innerHTML = N.decisions;
+</script>
+</body>
+</html>
