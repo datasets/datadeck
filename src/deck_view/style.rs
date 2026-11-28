@@ -74,30 +74,6 @@ fn button_frame(id: &'static str, label: &'static str) -> Stateful<Div> {
         .child(label)
 }
 
-/// A view heading with one line of detail, for views still to be built.
-pub fn placeholder(title: &'static str, detail: String) -> Div {
-    div()
-        .px(px(20.))
-        .py(px(16.))
-        .flex()
-        .flex_col()
-        .gap(px(6.))
-        .child(
-            div()
-                .font_family(SANS)
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_size(px(16.))
-                .child(title),
-        )
-        .child(
-            div()
-                .font_family(MONO)
-                .text_size(px(12.))
-                .text_color(rgb(MID))
-                .child(detail),
-        )
-}
-
 /// One line of text cut with an ellipsis. GPUI 0.2.2's `truncate()` keeps the first
 /// (unconstrained) measurement in flex rows; a one-line clamp re-measures at the
 /// final width, so the ellipsis lands where the text is cut.
@@ -125,7 +101,12 @@ pub fn strip() -> Div {
 
 /// One strip tab: "All charts 15". The active tab is ink with a 2 px accent
 /// underline drawn as a child.
-pub fn strip_tab(id: &'static str, label: &'static str, count: usize, on: bool) -> Stateful<Div> {
+pub fn strip_tab(
+    id: &'static str,
+    label: &'static str,
+    count: impl Into<SharedString>,
+    on: bool,
+) -> Stateful<Div> {
     div()
         .id(id)
         .relative()
@@ -139,7 +120,7 @@ pub fn strip_tab(id: &'static str, label: &'static str, count: usize, on: bool) 
                 .when(on, |s| s.font_weight(FontWeight::MEDIUM))
                 .child(label),
         )
-        .child(count.to_string())
+        .child(count.into())
         .when(on, |s| {
             s.child(
                 div()
@@ -151,4 +132,14 @@ pub fn strip_tab(id: &'static str, label: &'static str, count: usize, on: bool) 
                     .bg(rgb(ACC_FILL)),
             )
         })
+}
+
+/// A key hint and what it does: "[↵] open in X".
+pub fn hint(key: &'static str, label: &'static str) -> Div {
+    div()
+        .flex()
+        .items_center()
+        .gap(px(6.))
+        .child(key_hint(key))
+        .child(label)
 }

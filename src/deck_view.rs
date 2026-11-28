@@ -48,6 +48,7 @@ actions!(
         CopyImage,
         OpenStory,
         PrimaryAction,
+        TriageSkip,
         WallAll,
         WallMine,
         WallFound,
@@ -88,6 +89,7 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("i", CopyImage, Some(LIST_KEYS)),
         KeyBinding::new("o", OpenStory, Some(LIST_KEYS)),
         KeyBinding::new("x", PrimaryAction, Some(LIST_KEYS)),
+        KeyBinding::new("s", TriageSkip, Some(LIST_KEYS)),
         KeyBinding::new("secondary-enter", PrimaryAction, Some(LIST_KEYS)),
         KeyBinding::new("a", WallAll, Some(LIST_KEYS)),
         KeyBinding::new("m", WallMine, Some(LIST_KEYS)),
@@ -299,6 +301,8 @@ impl DeckView {
         } else if self.state.post.is_some() {
             self.state.post = None;
             cx.notify();
+        } else if self.state.mode == ViewMode::Triage {
+            self.set_mode(ViewMode::List, cx);
         } else if !self.state.query.is_empty() {
             self.search
                 .update(cx, |field, cx| field.set_text(String::new(), cx));
@@ -484,6 +488,13 @@ impl DeckView {
     }
 
     fn select_sideways(&mut self, step: GridMove, cx: &mut Context<Self>) {
+        if self.state.mode == ViewMode::Triage {
+            return if step == GridMove::Left {
+                self.triage_back(cx)
+            } else {
+                self.triage_skip(cx)
+            };
+        }
         if self.state.post.is_some() && self.state.mode != ViewMode::Triage {
             let delta = if step == GridMove::Left { -1 } else { 1 };
             return self.cycle_channel(delta, cx);
@@ -638,9 +649,30 @@ impl DeckView {
         }
     }
 
-    /// Nothing waits in Triage yet (filled in by the Triage package).
-    fn triage_current(&self) -> Option<ItemId> {
-        None
+    /// Triage's queue (positions in `factory.items`); the first is on screen.
+    pub fn triage_queue(&self) -> Vec<usize> {
+        state::triage_queue(&self.factory.items, &self.state.triage_skipped)
+    }
+
+    /// The story Triage shows.
+    pub fn triage_current(&self) -> Option<ItemId> {
+        self.triage_queue()
+            .first()
+            .map(|&i| ItemId::of(&self.factory.items[i]))
+    }
+
+    /// → or S: on to the next story; nothing is recorded.
+    pub fn triage_skip(&mut self, cx: &mut Context<Self>) {
+        if self.state.mode == ViewMode::Triage {
+            self.state.triage_skip(&self.factory.items);
+            cx.notify();
+        }
+    }
+
+    /// ←: back to the story skipped last.
+    pub fn triage_back(&mut self, cx: &mut Context<Self>) {
+        self.state.triage_back();
+        cx.notify();
     }
 
     pub fn mine_item(&self, id: &ItemId) -> Option<&MineItem> {
@@ -794,6 +826,9 @@ impl DeckView {
     }
 
     fn open_selected(&mut self, cx: &mut Context<Self>) {
+        if self.state.mode == ViewMode::Triage {
+            return self.act(KeyAction::Primary, cx);
+        }
         if let Some(id) = self.state.selected.clone() {
             self.open(&id, cx);
         }
@@ -843,6 +878,14 @@ impl DeckView {
         for size in [thumbs::ROW_THUMB, thumbs::WALL_THUMB, thumbs::POST_THUMB] {
             self.request_thumbnails(charts.clone(), size, cx);
         }
+        // Triage's larger images, only for the stories it shows.
+        let waiting: Vec<PathBuf> = state::triage_queue(&self.factory.items, &[])
+            .into_iter()
+            .filter_map(|i| self.factory.items[i].chart.clone())
+            .collect();
+        for size in [thumbs::NEXT_THUMB, thumbs::TRIAGE_THUMB] {
+            self.request_thumbnails(waiting.clone(), size, cx);
+        }
         cx.notify();
     }
 
@@ -861,6 +904,10 @@ impl DeckView {
             return;
         }
         self.state.mode = mode;
+        if mode == ViewMode::Triage {
+            // Triage shows its own copy; a Post panel would hide behind it.
+            self.state.post = None;
+        }
         self.keep_selection();
         self.scroll_to_selection();
         if let Err(error) = crate::save_preference(VIEW_PREFERENCE, mode.as_str()) {
@@ -952,7 +999,7 @@ impl Render for DeckView {
         // add the panel at the side.
         let side = (self.state.mode != ViewMode::List)
             .then(|| {
-                if self.state.post.is_some() {
+                if self.state.post.is_some() && self.state.mode != ViewMode::Triage {
                     Some(post::render(self, window, cx))
                 } else {
                     self.state
@@ -994,6 +1041,7 @@ impl Render for DeckView {
             .on_action(cx.listener(|s, _: &CopyImage, _, cx| s.act(KeyAction::CopyImage, cx)))
             .on_action(cx.listener(|s, _: &OpenStory, _, cx| s.act(KeyAction::OpenStory, cx)))
             .on_action(cx.listener(|s, _: &PrimaryAction, _, cx| s.act(KeyAction::Primary, cx)))
+            .on_action(cx.listener(|s, _: &TriageSkip, _, cx| s.triage_skip(cx)))
             .on_action(cx.listener(|s, _: &WallAll, _, cx| s.set_wall_filter(WallFilter::All, cx)))
             .on_action(
                 cx.listener(|s, _: &WallMine, _, cx| s.set_wall_filter(WallFilter::Mine, cx)),

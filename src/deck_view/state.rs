@@ -648,6 +648,8 @@ pub struct DeckState {
     /// Capped groups the user expanded with "show all".
     pub show_all: HashSet<MineGroup>,
     pub wall_filter: WallFilter,
+    /// Stories skipped in Triage this session, in the order skipped. Memory only.
+    pub triage_skipped: Vec<ItemId>,
 }
 
 impl DeckState {
@@ -711,6 +713,40 @@ impl DeckState {
         if next.is_some() {
             self.selected = next;
         }
+    }
+}
+
+/// Triage's queue: the live stories with copy ready and not all posted, in List
+/// order, less those skipped this session. The first is the one on screen.
+pub fn triage_queue(items: &[MineItem], skipped: &[ItemId]) -> Vec<usize> {
+    (0..items.len())
+        .filter(|&i| {
+            items[i].group == MineGroup::CopyReadyUnposted
+                && !skipped.contains(&ItemId::of(&items[i]))
+        })
+        .collect()
+}
+
+/// Where Triage stands: the position of the item on screen (1-based) and how many
+/// wait in all. Past the end the position is `total + 1`.
+pub fn triage_position(items: &[MineItem], skipped: &[ItemId]) -> (usize, usize) {
+    let total = triage_queue(items, &[]).len();
+    let left = triage_queue(items, skipped).len();
+    (total - left + 1, total)
+}
+
+impl DeckState {
+    /// Skips the story on screen. Past the end, starts again from the first.
+    pub fn triage_skip(&mut self, items: &[MineItem]) {
+        match triage_queue(items, &self.triage_skipped).first() {
+            Some(&current) => self.triage_skipped.push(ItemId::of(&items[current])),
+            None => self.triage_skipped.clear(),
+        }
+    }
+
+    /// Back to the story skipped last.
+    pub fn triage_back(&mut self) {
+        self.triage_skipped.pop();
     }
 }
 
@@ -1168,5 +1204,36 @@ mod tests {
             }
         );
         assert_eq!(primary_action(Channel::Reddit, "x"), Primary::CopyText);
+    }
+
+    #[test]
+    fn triage_walks_the_copy_ready_stories_with_skip_back_and_wrap() {
+        let mut items = sample();
+        items.insert(1, item("c", MineKind::Story, MineGroup::CopyReadyUnposted));
+        items.push(item("e", MineKind::Story, MineGroup::CopyReadyUnposted));
+        let last = items.len() - 1;
+        let mut state = DeckState::default();
+        assert_eq!(triage_queue(&items, &state.triage_skipped), [0, 1, last]);
+        assert_eq!(triage_position(&items, &state.triage_skipped), (1, 3));
+        state.triage_skip(&items);
+        assert_eq!(triage_queue(&items, &state.triage_skipped), [1, last]);
+        assert_eq!(triage_position(&items, &state.triage_skipped), (2, 3));
+        state.triage_back();
+        assert_eq!(triage_queue(&items, &state.triage_skipped)[0], 0);
+        state.triage_back();
+        assert!(state.triage_skipped.is_empty());
+        for _ in 0..3 {
+            state.triage_skip(&items);
+        }
+        assert!(triage_queue(&items, &state.triage_skipped).is_empty());
+        assert_eq!(triage_position(&items, &state.triage_skipped), (4, 3));
+        state.triage_back();
+        assert_eq!(triage_queue(&items, &state.triage_skipped), [last]);
+        state.triage_skip(&items);
+        // Past the end, skipping starts again from the first.
+        state.triage_skip(&items);
+        assert!(state.triage_skipped.is_empty());
+        assert_eq!(triage_queue(&items, &state.triage_skipped)[0], 0);
+        assert!(triage_queue(&[], &[]).is_empty());
     }
 }

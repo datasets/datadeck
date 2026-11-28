@@ -72,8 +72,8 @@ pub(super) fn render(
 fn filter_strip(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
     let counts = view.wall_counts();
     let current = view.state.wall_filter;
-    let tab = |id, label, count, filter: WallFilter, cx: &mut Context<DeckView>| {
-        strip_tab(id, label, count, current == filter)
+    let tab = |id, label, count: usize, filter: WallFilter, cx: &mut Context<DeckView>| {
+        strip_tab(id, label, count.to_string(), current == filter)
             .cursor_pointer()
             .on_click(cx.listener(move |this, _, _, cx| this.set_wall_filter(filter, cx)))
     };

@@ -44,6 +44,20 @@ pub const POST_THUMB: ThumbSize = ThumbSize {
     fit: Fit::Contain,
 };
 
+/// Triage's chart column: 652 × about 560 px.
+pub const TRIAGE_THUMB: ThumbSize = ThumbSize {
+    width: 1304,
+    height: 1200,
+    fit: Fit::Contain,
+};
+
+/// Next-up thumbnails, 44 × 32.
+pub const NEXT_THUMB: ThumbSize = ThumbSize {
+    width: 88,
+    height: 64,
+    fit: Fit::CropTopLeft,
+};
+
 /// Reads an image file and returns a PNG made to `size`.
 pub fn load(path: &Path, size: ThumbSize) -> Option<Vec<u8>> {
     let bytes = std::fs::read(path).ok()?;
