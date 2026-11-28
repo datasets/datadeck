@@ -37,6 +37,13 @@ pub const WALL_THUMB: ThumbSize = ThumbSize {
     fit: Fit::Contain,
 };
 
+/// The Post panel draws its chart about 224 px high in a 420 px column.
+pub const POST_THUMB: ThumbSize = ThumbSize {
+    width: 740,
+    height: 460,
+    fit: Fit::Contain,
+};
+
 /// Reads an image file and returns a PNG made to `size`.
 pub fn load(path: &Path, size: ThumbSize) -> Option<Vec<u8>> {
     let bytes = std::fs::read(path).ok()?;

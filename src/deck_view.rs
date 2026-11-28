@@ -12,15 +12,15 @@ mod topbar;
 mod triage;
 mod wall;
 
-use crate::factory::{self, Factory, MineItem};
+use crate::factory::{self, Channel, Factory, MineItem};
 use crate::library_view::{FoundItem, LibraryView};
 use crate::source::{UrlEvent, UrlInput};
 use crate::web_links;
 use chrono::NaiveDate;
 use gpui::{prelude::*, *};
 use state::{
-    DeckState, FoundText, GridMove, ItemId, MineRow, PostState, Query, ViewMode, WallFilter,
-    WallFound as WallCapture, WallItem,
+    DeckState, Draft, FoundText, GridMove, ItemId, MineRow, PostState, Primary, Query, ViewMode,
+    WallFilter, WallFound as WallCapture, WallItem,
 };
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -44,6 +44,10 @@ actions!(
         SelectRight,
         OpenSelected,
         OpenPost,
+        CopyText,
+        CopyImage,
+        OpenStory,
+        PrimaryAction,
         WallAll,
         WallMine,
         WallFound,
@@ -80,6 +84,11 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("tab", SwitchColumn, Some(LIST_KEYS)),
         KeyBinding::new("enter", OpenSelected, Some(LIST_KEYS)),
         KeyBinding::new("p", OpenPost, Some(LIST_KEYS)),
+        KeyBinding::new("c", CopyText, Some(LIST_KEYS)),
+        KeyBinding::new("i", CopyImage, Some(LIST_KEYS)),
+        KeyBinding::new("o", OpenStory, Some(LIST_KEYS)),
+        KeyBinding::new("x", PrimaryAction, Some(LIST_KEYS)),
+        KeyBinding::new("secondary-enter", PrimaryAction, Some(LIST_KEYS)),
         KeyBinding::new("a", WallAll, Some(LIST_KEYS)),
         KeyBinding::new("m", WallMine, Some(LIST_KEYS)),
         KeyBinding::new("f", WallFound, Some(LIST_KEYS)),
@@ -133,6 +142,9 @@ pub struct DeckView {
     load_task: Option<Task<()>>,
     thumbs: HashMap<(PathBuf, ThumbSize), Arc<Image>>,
     thumb_tasks: Vec<Task<()>>,
+    /// A brief confirmation ("Copied") for the item it was about.
+    pub flash: Option<(ItemId, String)>,
+    flash_task: Option<Task<()>>,
 }
 
 impl EventEmitter<DeckEvent> for DeckView {}
@@ -179,6 +191,8 @@ impl DeckView {
             load_task: None,
             thumbs: HashMap::new(),
             thumb_tasks: Vec::new(),
+            flash: None,
+            flash_task: None,
         };
         view.load_factory(cx);
         view
@@ -470,10 +484,163 @@ impl DeckView {
     }
 
     fn select_sideways(&mut self, step: GridMove, cx: &mut Context<Self>) {
+        if self.state.post.is_some() && self.state.mode != ViewMode::Triage {
+            let delta = if step == GridMove::Left { -1 } else { 1 };
+            return self.cycle_channel(delta, cx);
+        }
         match self.state.mode {
             ViewMode::Wall => self.wall_step(step, cx),
             _ => self.switch_column(cx),
         }
+    }
+
+    /// The copy for an item: from `PROMOTION.md`, or drafted from its title or note.
+    pub fn draft(&self, id: &ItemId) -> Option<Draft> {
+        match id {
+            ItemId::Mine(..) => self.mine_item(id).map(state::mine_draft),
+            ItemId::Found(found) => self
+                .found_item(*found)
+                .map(|f| state::found_draft(&f.title, &f.url, &f.note)),
+        }
+    }
+
+    fn cycle_channel(&mut self, delta: isize, cx: &mut Context<Self>) {
+        let Some(post) = self.state.post.clone() else {
+            return;
+        };
+        if let Some(draft) = self.draft(&post.item)
+            && let Some(post) = self.state.post.as_mut()
+        {
+            post.cycle_channel(&draft, delta);
+            cx.notify();
+        }
+    }
+
+    pub fn set_post_channel(&mut self, channel: Channel, cx: &mut Context<Self>) {
+        if let Some(post) = self.state.post.as_mut() {
+            post.channel = channel;
+            cx.notify();
+        }
+    }
+
+    /// The item and channel the copy and open keys act on: the Post panel's, or in
+    /// Triage the item on screen (X).
+    fn action_target(&self) -> Option<(ItemId, Channel)> {
+        if self.state.mode == ViewMode::Triage {
+            return self.triage_current().map(|id| (id, Channel::X));
+        }
+        let post = self.state.post.as_ref()?;
+        Some((post.item.clone(), post.channel))
+    }
+
+    /// The caption the panel shows for `channel` (the first channel if it has none).
+    fn caption(&self, id: &ItemId, channel: Channel) -> Option<(Channel, String)> {
+        let draft = self.draft(id)?;
+        let copy = draft.channel(channel)?;
+        Some((copy.id, copy.text.clone()))
+    }
+
+    /// Puts the caption, link included, on the clipboard.
+    pub fn copy_text(&mut self, id: &ItemId, channel: Channel, cx: &mut Context<Self>) {
+        if let Some((_, text)) = self.caption(id, channel) {
+            cx.write_to_clipboard(ClipboardItem::new_string(text));
+            self.flash(id, "Copied text ✓", cx);
+        }
+    }
+
+    /// Puts the chart (or a capture's preview) on the clipboard as an image.
+    pub fn copy_image(&mut self, id: &ItemId, cx: &mut Context<Self>) {
+        let image = match id {
+            ItemId::Mine(..) => self
+                .mine_item(id)
+                .and_then(|item| item.chart.as_deref())
+                .and_then(|path| {
+                    let format = image_format(path)?;
+                    Some(Image::from_bytes(format, std::fs::read(path).ok()?))
+                }),
+            ItemId::Found(found) => self
+                .found_item(*found)
+                .and_then(|f| f.thumbnail.as_deref().cloned()),
+        };
+        match image {
+            Some(image) => {
+                cx.write_to_clipboard(ClipboardItem::new_image(&image));
+                self.flash(id, "Copied image ✓", cx);
+            }
+            None => self.flash(id, "No image to copy", cx),
+        }
+    }
+
+    /// The story's live page, a dataset's page or a capture's source page.
+    pub fn page_url(&self, id: &ItemId) -> Option<String> {
+        match id {
+            ItemId::Mine(..) => self.mine_item(id).and_then(|item| {
+                item.url
+                    .clone()
+                    .or_else(|| item.promotion.as_ref().map(|p| p.url.clone()))
+                    .filter(|u| !u.is_empty())
+            }),
+            ItemId::Found(found) => self.found_item(*found).map(|f| f.url.clone()),
+        }
+    }
+
+    pub fn open_story(&mut self, id: &ItemId, cx: &mut Context<Self>) {
+        match self.page_url(id) {
+            Some(url) => cx.open_url(&url),
+            None => self.flash(id, "No page to open yet", cx),
+        }
+    }
+
+    /// Opens the compose page for X or Bluesky with the caption filled in (the user
+    /// posts it there), or copies the text for other channels.
+    pub fn primary(&mut self, id: &ItemId, channel: Channel, cx: &mut Context<Self>) {
+        let Some((channel, text)) = self.caption(id, channel) else {
+            return;
+        };
+        match state::primary_action(channel, &text) {
+            Primary::Open { url, .. } => cx.open_url(&url),
+            Primary::CopyText => self.copy_text(id, channel, cx),
+        }
+    }
+
+    fn flash(&mut self, id: &ItemId, text: &str, cx: &mut Context<Self>) {
+        self.flash = Some((id.clone(), text.to_owned()));
+        self.flash_task = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(1800))
+                .await;
+            this.update(cx, |this, cx| {
+                this.flash = None;
+                cx.notify();
+            })
+            .ok();
+        }));
+        cx.notify();
+    }
+
+    /// The confirmation to show for `id`, if one is showing.
+    pub fn flash_for(&self, id: &ItemId) -> Option<&str> {
+        self.flash
+            .as_ref()
+            .filter(|(about, _)| about == id)
+            .map(|(_, text)| text.as_str())
+    }
+
+    fn act(&mut self, action: KeyAction, cx: &mut Context<Self>) {
+        let Some((id, channel)) = self.action_target() else {
+            return;
+        };
+        match action {
+            KeyAction::CopyText => self.copy_text(&id, channel, cx),
+            KeyAction::CopyImage => self.copy_image(&id, cx),
+            KeyAction::OpenStory => self.open_story(&id, cx),
+            KeyAction::Primary => self.primary(&id, channel, cx),
+        }
+    }
+
+    /// Nothing waits in Triage yet (filled in by the Triage package).
+    fn triage_current(&self) -> Option<ItemId> {
+        None
     }
 
     pub fn mine_item(&self, id: &ItemId) -> Option<&MineItem> {
@@ -616,6 +783,9 @@ impl DeckView {
     }
 
     fn switch_column(&mut self, cx: &mut Context<Self>) {
+        if self.state.post.is_some() {
+            return self.cycle_channel(1, cx);
+        }
         let (rows, found) = (self.mine_rows(), self.found_ids());
         self.state.toggle_column(&rows, &self.factory.items, &found);
         self.follow_selection();
@@ -670,7 +840,7 @@ impl DeckView {
             .filter_map(|i| i.chart.clone())
             .collect();
         // Small sizes first: rows and cells show before the larger panel images.
-        for size in [thumbs::ROW_THUMB, thumbs::WALL_THUMB] {
+        for size in [thumbs::ROW_THUMB, thumbs::WALL_THUMB, thumbs::POST_THUMB] {
             self.request_thumbnails(charts.clone(), size, cx);
         }
         cx.notify();
@@ -820,6 +990,10 @@ impl Render for DeckView {
                 cx.listener(|s, _: &SelectRight, _, cx| s.select_sideways(GridMove::Right, cx)),
             )
             .on_action(cx.listener(Self::open_post))
+            .on_action(cx.listener(|s, _: &CopyText, _, cx| s.act(KeyAction::CopyText, cx)))
+            .on_action(cx.listener(|s, _: &CopyImage, _, cx| s.act(KeyAction::CopyImage, cx)))
+            .on_action(cx.listener(|s, _: &OpenStory, _, cx| s.act(KeyAction::OpenStory, cx)))
+            .on_action(cx.listener(|s, _: &PrimaryAction, _, cx| s.act(KeyAction::Primary, cx)))
             .on_action(cx.listener(|s, _: &WallAll, _, cx| s.set_wall_filter(WallFilter::All, cx)))
             .on_action(
                 cx.listener(|s, _: &WallMine, _, cx| s.set_wall_filter(WallFilter::Mine, cx)),
@@ -852,6 +1026,26 @@ impl Render for DeckView {
                             .child(panel)
                     })),
             )
+    }
+}
+
+#[derive(Clone, Copy)]
+enum KeyAction {
+    CopyText,
+    CopyImage,
+    OpenStory,
+    Primary,
+}
+
+/// The clipboard format for a chart file, from its extension.
+fn image_format(path: &Path) -> Option<ImageFormat> {
+    let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+    match ext.as_str() {
+        "png" => Some(ImageFormat::Png),
+        "jpg" | "jpeg" => Some(ImageFormat::Jpeg),
+        "gif" => Some(ImageFormat::Gif),
+        "webp" => Some(ImageFormat::Webp),
+        _ => None,
     }
 }
 

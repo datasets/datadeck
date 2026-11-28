@@ -1,37 +1,353 @@
-//! Post panel (`P`). Placeholder until the Post package. The caller places it: the
-//! List puts it in the Found column's place, other views beside their body.
+//! Post panel (`P`): the chart, each channel's caption from `PROMOTION.md` (or one
+//! drafted from the title or note), its length, where each channel stands, and the
+//! actions Copy text, Copy image, Open story and Open in X. Nothing is posted from
+//! the app and nothing is written to Factory. The List puts the panel in the Found
+//! column's place; the Wall puts it in a 420 px column at the side.
+//!
+//! The caption box, meta line and channel list are shared with Triage.
 
 use super::DeckView;
-use super::state::ItemId;
+use super::state::{ChannelState, Draft, DraftChannel, ItemId, Primary};
 use super::style::*;
+use super::thumbs::{POST_THUMB, fit_inside, png_size};
+use crate::factory::{Channel, MineKind, link_ranges};
 use gpui::{prelude::*, *};
+use std::sync::Arc;
+
+const IMAGE_H: f32 = 224.;
 
 pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>) -> AnyElement {
-    let Some(post) = &view.state.post else {
+    let Some(post) = view.state.post.clone() else {
         return div().into_any_element();
     };
-    let name = match &post.item {
-        ItemId::Mine(_, slug) => slug.clone(),
-        ItemId::Found(id) => format!("found:{id}"),
+    let id = post.item.clone();
+    let Some(draft) = view.draft(&id) else {
+        return div().into_any_element();
+    };
+    let Some(copy) = draft.channel(post.channel).cloned() else {
+        return div().into_any_element();
     };
     div()
         .size_full()
-        .child(placeholder(
-            "Post",
-            format!("{name} · {}", post.channel.label()),
-        ))
+        .min_w_0()
+        .flex()
+        .flex_col()
+        .child(header(view, &id, cx))
         .child(
             div()
+                .id("deck-post-body")
+                .flex_1()
+                .min_h_0()
+                .overflow_y_scroll()
                 .px(px(20.))
+                .pt(px(14.))
+                .pb(px(8.))
                 .flex()
-                .child(
-                    accent_button("deck-post-close", "Close").on_click(cx.listener(
-                        |this, _, _, cx| {
-                            this.state.post = None;
-                            cx.notify();
-                        },
-                    )),
-                ),
+                .flex_col()
+                .gap(px(12.))
+                .children(chart(view, &id))
+                .child(tabs(&draft, copy.id, cx))
+                .child(caption_box(&copy.text))
+                .child(meta_line(view, &id, &draft, &copy))
+                .child(channel_list(&draft, Some(copy.id), cx)),
         )
+        .child(footer(view, &id, &copy, cx))
         .into_any_element()
+}
+
+/// "Post  arctic-sea-ice" with the Esc hint, which also closes the panel.
+fn header(view: &DeckView, id: &ItemId, cx: &mut Context<DeckView>) -> Div {
+    let name = match id {
+        ItemId::Mine(_, slug) => slug.clone(),
+        ItemId::Found(found) => view
+            .found_item(*found)
+            .map(|f| f.host.clone())
+            .unwrap_or_default(),
+    };
+    div()
+        .flex_none()
+        .h(px(40.))
+        .flex()
+        .items_end()
+        .gap(px(10.))
+        .px(px(20.))
+        .pb(px(4.))
+        .child(
+            div()
+                .flex_none()
+                .font_family(SANS)
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_size(px(15.))
+                .line_height(px(20.))
+                .child("Post"),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .font_family(MONO)
+                .text_size(px(12.))
+                .line_height(px(18.))
+                .text_color(rgb(DIM))
+                .child(name),
+        )
+        .child(
+            div()
+                .id("deck-post-close")
+                .flex_none()
+                .cursor_pointer()
+                .child(key_hint("esc"))
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.state.post = None;
+                    cx.notify();
+                })),
+        )
+}
+
+/// The chart (or a capture's preview) whole, on white inside a 1 px rule.
+fn chart(view: &DeckView, id: &ItemId) -> Option<Div> {
+    let image = post_image(view, id)?;
+    // 380 px column, less the frame's padding and rule.
+    let bounds = (366., IMAGE_H);
+    let (w, h) = png_size(image.bytes())
+        .map(|size| fit_inside(size, bounds))
+        .unwrap_or(bounds);
+    Some(
+        div()
+            .flex_none()
+            .border_1()
+            .border_color(rgb(RULE))
+            .bg(rgb(PAPER))
+            .p(px(6.))
+            .flex()
+            .justify_center()
+            .child(
+                div()
+                    .w(px(w))
+                    .h(px(h))
+                    .child(img(image).size_full().object_fit(ObjectFit::Contain)),
+            ),
+    )
+}
+
+fn post_image(view: &DeckView, id: &ItemId) -> Option<Arc<Image>> {
+    match id {
+        ItemId::Mine(..) => {
+            let path = view.mine_item(id)?.chart.as_ref()?;
+            view.thumbnail(path, POST_THUMB)
+        }
+        ItemId::Found(found) => view.found_item(*found)?.thumbnail.clone(),
+    }
+}
+
+/// One tab per channel in the copy, X first. The tab only picks which text shows.
+fn tabs(draft: &Draft, active: Channel, cx: &mut Context<DeckView>) -> Div {
+    div()
+        .flex_none()
+        .flex()
+        .border_b_1()
+        .border_color(rgb(RULE))
+        .font_family(SANS)
+        .text_size(px(13.))
+        .children(draft.channels.iter().map(|c| {
+            let on = c.id == active;
+            let channel = c.id;
+            div()
+                .id(("deck-post-tab", channel as usize))
+                .relative()
+                .px(px(9.))
+                .pt(px(6.))
+                .pb(px(7.))
+                .line_height(px(17.))
+                .cursor_pointer()
+                .whitespace_nowrap()
+                .text_color(rgb(if on { INK } else { MID }))
+                .when(on, |s| {
+                    s.font_weight(FontWeight::MEDIUM).child(
+                        div()
+                            .absolute()
+                            .left_0()
+                            .right_0()
+                            .bottom_0()
+                            .h(px(2.))
+                            .bg(rgb(ACC)),
+                    )
+                })
+                .hover(|s| s.text_color(rgb(INK)))
+                .child(channel.label())
+                .on_click(cx.listener(move |this, _, _, cx| this.set_post_channel(channel, cx)))
+        }))
+}
+
+/// The caption as it will be posted (read-only), links in the accent, in a 1 px
+/// ink box.
+pub(super) fn caption_box(text: &str) -> Div {
+    let style = HighlightStyle {
+        color: Some(rgb(ACC).into()),
+        ..Default::default()
+    };
+    let links = link_ranges(text).into_iter().map(|r| (r, style));
+    div()
+        .flex_none()
+        .border_1()
+        .border_color(rgb(INK))
+        .rounded(px(RADIUS))
+        .px(px(12.))
+        .py(px(10.))
+        .font_family(SANS)
+        .text_size(px(14.))
+        .line_height(px(20.))
+        .text_color(rgb(INK))
+        .child(StyledText::new(text.to_owned()).with_highlights(links))
+}
+
+/// "X · 267 / 280   alt text ✓   from PROMOTION.md", with a brief "Copied" in place
+/// of the source after a copy.
+pub(super) fn meta_line(view: &DeckView, id: &ItemId, draft: &Draft, copy: &DraftChannel) -> Div {
+    let (count, over) = super::state::count_label(copy.id, &copy.text);
+    let right = match view.flash_for(id) {
+        Some(flash) => div().text_color(rgb(ACC)).child(flash.to_owned()),
+        None => div().child(draft.source.label()),
+    };
+    div()
+        .flex_none()
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .whitespace_nowrap()
+        .font_family(MONO)
+        .text_size(px(11.5))
+        .line_height(px(16.))
+        .text_color(rgb(MID))
+        .child(div().when(over, |s| s.text_color(rgb(ACC))).child(count))
+        .when(draft.has_alt, |s| s.child("alt text ✓"))
+        .child(div().flex_1())
+        .child(right)
+}
+
+/// Each channel and where it stands in `PROMOTION.md`: posted, approved or draft
+/// ready. Display only, so there are no checkboxes. With `active`, a row picks the
+/// channel tab.
+pub(super) fn channel_list(
+    draft: &Draft,
+    active: Option<Channel>,
+    cx: &mut Context<DeckView>,
+) -> Div {
+    div()
+        .flex_none()
+        .flex()
+        .flex_col()
+        .border_t_1()
+        .border_color(rgb(RULE))
+        .children(draft.channels.iter().map(|c| {
+            let channel = c.id;
+            let on = active == Some(channel);
+            let posted = matches!(c.state, ChannelState::Posted(_));
+            div()
+                .id(("deck-post-channel", channel as usize))
+                .h(px(30.))
+                .flex()
+                .items_center()
+                .gap(px(10.))
+                .border_b_1()
+                .border_color(rgb(RULE))
+                .font_family(SANS)
+                .text_size(px(13.))
+                .when(on, |s| s.font_weight(FontWeight::MEDIUM))
+                .when(active.is_some(), |s| {
+                    s.cursor_pointer().on_click(
+                        cx.listener(move |this, _, _, cx| this.set_post_channel(channel, cx)),
+                    )
+                })
+                .child(div().flex_none().child(channel.label()))
+                .child(div().flex_1())
+                .child(
+                    div()
+                        .flex_none()
+                        .whitespace_nowrap()
+                        .font_family(MONO)
+                        .font_weight(FontWeight::NORMAL)
+                        .text_size(px(11.5))
+                        .text_color(rgb(if posted { INK } else { MID }))
+                        .child(c.state.label()),
+                )
+        }))
+}
+
+/// A text action drawn as an underlined link (`.lnk`).
+pub(super) fn link_action(id: &'static str, label: &'static str) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex_none()
+        .cursor_pointer()
+        .font_family(SANS)
+        .text_size(px(13.))
+        .line_height(px(17.))
+        .text_color(rgb(MID))
+        .border_b_1()
+        .border_color(rgb(DIM))
+        .hover(|s| s.text_color(rgb(INK)))
+        .child(label)
+}
+
+/// The label of the Open story action: "Open story", "Open dataset" or "Open page".
+pub(super) fn open_label(id: &ItemId) -> &'static str {
+    match id {
+        ItemId::Mine(MineKind::Story, _) => "Open story",
+        ItemId::Mine(..) => "Open dataset",
+        ItemId::Found(_) => "Open page",
+    }
+}
+
+fn footer(view: &DeckView, id: &ItemId, copy: &DraftChannel, cx: &mut Context<DeckView>) -> Div {
+    let channel = copy.id;
+    let primary = super::state::primary_action(channel, &copy.text);
+    let has_image = post_image(view, id).is_some();
+    let (copy_id, image_id, story_id, primary_id) =
+        (id.clone(), id.clone(), id.clone(), id.clone());
+    div()
+        .flex_none()
+        .px(px(20.))
+        .pt(px(8.))
+        .pb(px(14.))
+        .flex()
+        .items_center()
+        .gap(px(12.))
+        .when(primary != Primary::CopyText, |s| {
+            s.child(
+                link_action("deck-post-copy", "Copy text").on_click(
+                    cx.listener(move |this, _, _, cx| this.copy_text(&copy_id, channel, cx)),
+                ),
+            )
+        })
+        .when(has_image, |s| {
+            s.child(
+                link_action("deck-post-image", "Copy image")
+                    .on_click(cx.listener(move |this, _, _, cx| this.copy_image(&image_id, cx))),
+            )
+        })
+        .child(
+            link_action("deck-post-open", open_label(id))
+                .on_click(cx.listener(move |this, _, _, cx| this.open_story(&story_id, cx))),
+        )
+        .child(div().flex_1())
+        .child(
+            accent_button(
+                "deck-post-primary",
+                match primary {
+                    Primary::Open { label, .. } => label,
+                    Primary::CopyText => "Copy text",
+                },
+            )
+            .child(
+                div()
+                    .font_family(MONO)
+                    .text_size(px(11.))
+                    .opacity(0.8)
+                    .child("⌘↵"),
+            )
+            .on_click(cx.listener(move |this, _, _, cx| this.primary(&primary_id, channel, cx))),
+        )
 }

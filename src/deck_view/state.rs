@@ -440,7 +440,7 @@ fn mine_ids(rows: &[MineRow], items: &[MineItem]) -> Vec<(usize, ItemId)> {
         .collect()
 }
 
-/// The Post panel for one item.
+/// The Post panel for one item: which channel's copy it shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PostState {
     pub item: ItemId,
@@ -453,6 +453,187 @@ impl PostState {
             item,
             channel: Channel::X,
         }
+    }
+
+    /// Steps through the draft's channel tabs, wrapping at either end.
+    pub fn cycle_channel(&mut self, draft: &Draft, delta: isize) {
+        let n = draft.channels.len();
+        if n == 0 {
+            return;
+        }
+        let at = draft.index_of(self.channel) as isize;
+        let next = (at + delta).rem_euclid(n as isize) as usize;
+        self.channel = draft.channels[next].id;
+    }
+}
+
+/// Where a caption came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DraftSource {
+    /// Written in the story's `PROMOTION.md`.
+    Promotion,
+    /// Drafted here from a Mine item's title and link (not saved).
+    Title,
+    /// Drafted here from a capture's note and link (not saved).
+    Note,
+}
+
+impl DraftSource {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Promotion => "from PROMOTION.md",
+            Self::Title => "drafted from the title",
+            Self::Note => "drafted from your note",
+        }
+    }
+}
+
+/// What `PROMOTION.md` says about one channel. Display only: the Deck never writes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ChannelState {
+    Posted(String),
+    Approved,
+    DraftReady,
+    /// Drafted in memory by the Deck.
+    Drafted,
+}
+
+impl ChannelState {
+    pub fn label(&self) -> String {
+        match self {
+            Self::Posted(at) => format!("posted {}", bare_url(at)),
+            Self::Approved => "approved".into(),
+            Self::DraftReady => "draft ready".into(),
+            Self::Drafted => "drafted here, not saved".into(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DraftChannel {
+    pub id: Channel,
+    /// The caption, links included, exactly as it would be posted.
+    pub text: String,
+    pub state: ChannelState,
+}
+
+/// The copy the Post panel and Triage show for one item.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Draft {
+    /// X first, then the order of `PROMOTION.md`.
+    pub channels: Vec<DraftChannel>,
+    pub source: DraftSource,
+    pub has_alt: bool,
+}
+
+impl Draft {
+    fn index_of(&self, id: Channel) -> usize {
+        self.channels.iter().position(|c| c.id == id).unwrap_or(0)
+    }
+
+    /// The channel's copy, or the first channel's when it has none.
+    pub fn channel(&self, id: Channel) -> Option<&DraftChannel> {
+        self.channels.get(self.index_of(id))
+    }
+}
+
+/// A story's copy from `PROMOTION.md`; otherwise "<title> <link>" drafted for X.
+pub fn mine_draft(item: &MineItem) -> Draft {
+    if let Some(promo) = item.promotion.as_ref().filter(|p| !p.channels.is_empty()) {
+        let mut channels: Vec<DraftChannel> = promo
+            .channels
+            .iter()
+            .map(|c| DraftChannel {
+                id: c.id,
+                text: c.body.clone(),
+                state: match (&c.posted, &c.approve) {
+                    (Some(posted), _) => ChannelState::Posted(posted.clone()),
+                    (None, Some(_)) => ChannelState::Approved,
+                    (None, None) => ChannelState::DraftReady,
+                },
+            })
+            .collect();
+        // Stable: X moves to the front, the rest keep the file's order.
+        channels.sort_by_key(|c| c.id != Channel::X);
+        return Draft {
+            channels,
+            source: DraftSource::Promotion,
+            has_alt: !promo.alt.trim().is_empty(),
+        };
+    }
+    let title = if item.title.is_empty() {
+        &item.short
+    } else {
+        &item.title
+    };
+    drafted(title, item.url.as_deref(), DraftSource::Title)
+}
+
+/// A capture's note (or title when there is no note) with its link, for X.
+pub fn found_draft(title: &str, url: &str, note: &str) -> Draft {
+    let note = note.trim();
+    let (text, source) = if note.is_empty() {
+        (title, DraftSource::Title)
+    } else {
+        (note, DraftSource::Note)
+    };
+    drafted(text, Some(url), source)
+}
+
+fn drafted(text: &str, url: Option<&str>, source: DraftSource) -> Draft {
+    let text = text.trim();
+    let text = match url.map(str::trim).filter(|u| !u.is_empty()) {
+        Some(url) if !text.is_empty() => format!("{text} {url}"),
+        Some(url) => url.to_owned(),
+        None => text.to_owned(),
+    };
+    Draft {
+        channels: vec![DraftChannel {
+            id: Channel::X,
+            text,
+            state: ChannelState::Drafted,
+        }],
+        source,
+        has_alt: false,
+    }
+}
+
+/// X's limit, counting each link as 23.
+pub const X_LIMIT: usize = 280;
+
+/// "X · 267 / 280" (and whether it is over the limit), or a plain character count.
+pub fn count_label(channel: Channel, text: &str) -> (String, bool) {
+    match channel {
+        Channel::X => {
+            let n = crate::factory::x_length(text);
+            (format!("X · {n} / {X_LIMIT}"), n > X_LIMIT)
+        }
+        other => {
+            let n = text.chars().count();
+            (format!("{} · {n} characters", other.label()), false)
+        }
+    }
+}
+
+/// The Post panel's primary button: open a compose page with the text filled in, or
+/// copy the text where no compose link exists. Nothing is ever posted from the app.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Primary {
+    Open { label: &'static str, url: String },
+    CopyText,
+}
+
+pub fn primary_action(channel: Channel, text: &str) -> Primary {
+    match channel {
+        Channel::X => Primary::Open {
+            label: "Open in X ↗",
+            url: crate::factory::x_intent_url(text),
+        },
+        Channel::Bluesky => Primary::Open {
+            label: "Open in Bluesky ↗",
+            url: crate::factory::bluesky_intent_url(text),
+        },
+        _ => Primary::CopyText,
     }
 }
 
@@ -880,5 +1061,112 @@ mod tests {
         assert_eq!(grid_step(11, 12, 5, Down), 11);
         assert_eq!(grid_step(3, 4, 5, Down), 3);
         assert_eq!(grid_step(9, 0, 5, Down), 0);
+    }
+
+    fn promoted() -> MineItem {
+        let dir = std::path::Path::new("/factory/releases/ice");
+        let text = "---\ntitle: Ice\nurl: https://datahub.io/blog/ice\nalt: A chart\n---\n\n## bluesky\n\nIce is low. {link}\n\napprove: abc123\nposted:\n\n## x\n\nIce minimum: 4.60. Data: {link}\n\napprove:\nposted:\n\n## discord\n\nLonger words.\n\napprove:\nposted: https://discord.com/x/1\n";
+        let mut item = charted("ice", 15);
+        item.promotion = Some(crate::factory::parse_promotion(text, dir).unwrap());
+        item.url = Some("https://datahub.io/blog/ice".into());
+        item
+    }
+
+    #[test]
+    fn promoted_drafts_put_x_first_and_keep_links_and_states() {
+        let draft = mine_draft(&promoted());
+        let ids: Vec<Channel> = draft.channels.iter().map(|c| c.id).collect();
+        assert_eq!(ids, [Channel::X, Channel::Bluesky, Channel::Discord]);
+        assert_eq!(draft.source, DraftSource::Promotion);
+        assert!(draft.has_alt);
+        let x = draft.channel(Channel::X).unwrap();
+        assert_eq!(
+            x.text,
+            "Ice minimum: 4.60. Data: https://datahub.io/blog/ice"
+        );
+        assert_eq!(x.state, ChannelState::DraftReady);
+        assert_eq!(
+            draft.channel(Channel::Bluesky).unwrap().state,
+            ChannelState::Approved
+        );
+        assert_eq!(
+            draft.channel(Channel::Discord).unwrap().state.label(),
+            "posted discord.com/x/1"
+        );
+        // A channel the file lacks falls back to the first tab.
+        assert_eq!(draft.channel(Channel::Reddit).unwrap().id, Channel::X);
+        let links = crate::factory::link_ranges(&x.text);
+        assert_eq!(&x.text[links[0].clone()], "https://datahub.io/blog/ice");
+    }
+
+    #[test]
+    fn channel_tabs_cycle_both_ways() {
+        let draft = mine_draft(&promoted());
+        let mut post = PostState::new(ItemId::Found(1));
+        post.cycle_channel(&draft, 1);
+        assert_eq!(post.channel, Channel::Bluesky);
+        post.cycle_channel(&draft, 1);
+        post.cycle_channel(&draft, 1);
+        assert_eq!(post.channel, Channel::X);
+        post.cycle_channel(&draft, -1);
+        assert_eq!(post.channel, Channel::Discord);
+    }
+
+    #[test]
+    fn items_without_copy_are_drafted_from_title_or_note() {
+        let mut dataset = item("oil-prices", MineKind::Dataset, MineGroup::Datasets);
+        dataset.title = "Oil prices".into();
+        dataset.url = Some("https://datahub.io/core/oil-prices".into());
+        let draft = mine_draft(&dataset);
+        assert_eq!(draft.source, DraftSource::Title);
+        assert_eq!(draft.channels.len(), 1);
+        assert_eq!(
+            draft.channels[0].text,
+            "Oil prices https://datahub.io/core/oil-prices"
+        );
+        assert_eq!(draft.channels[0].state, ChannelState::Drafted);
+        dataset.url = None;
+        assert_eq!(mine_draft(&dataset).channels[0].text, "Oil prices");
+
+        let note = found_draft("Penguins", "https://a.org/p", "  Bills and flippers. ");
+        assert_eq!(note.source, DraftSource::Note);
+        assert_eq!(note.channels[0].text, "Bills and flippers. https://a.org/p");
+        let title = found_draft("Penguins", "https://a.org/p", "");
+        assert_eq!(title.source, DraftSource::Title);
+        assert_eq!(title.channels[0].text, "Penguins https://a.org/p");
+    }
+
+    #[test]
+    fn counts_and_primary_actions_follow_the_channel() {
+        let text = format!(
+            "{} https://datahub.io/blog/a-long-story-name",
+            "a".repeat(250)
+        );
+        assert_eq!(
+            count_label(Channel::X, &text),
+            ("X · 274 / 280".into(), false)
+        );
+        let long = format!("{} https://x.org", "b".repeat(260));
+        assert!(count_label(Channel::X, &long).1);
+        assert_eq!(
+            count_label(Channel::Discord, "hello"),
+            ("Discord · 5 characters".into(), false)
+        );
+        assert_eq!(
+            primary_action(Channel::X, "Ice & snow https://a.b/c?d=1"),
+            Primary::Open {
+                label: "Open in X ↗",
+                url: "https://x.com/intent/post?text=Ice%20%26%20snow%20https%3A%2F%2Fa.b%2Fc%3Fd%3D1"
+                    .into()
+            }
+        );
+        assert_eq!(
+            primary_action(Channel::Bluesky, "km² #data"),
+            Primary::Open {
+                label: "Open in Bluesky ↗",
+                url: "https://bsky.app/intent/compose?text=km%C2%B2%20%23data".into()
+            }
+        );
+        assert_eq!(primary_action(Channel::Reddit, "x"), Primary::CopyText);
     }
 }
