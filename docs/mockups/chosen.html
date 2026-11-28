@@ -7,7 +7,7 @@
 <style>
 @font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Regular.ttf); font-weight: 400; }
 @font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Medium.ttf); font-weight: 500; }
-:root { --paper:#fff; --ink:#141414; --mid:#5c5c58; --dim:#9a9a94; --rule:#e7e6e1; --wash:#f6f5f1; --acc:#9b2247; --acc-wash:#fbeef2; --ok:#141414; }
+:root { --paper:#fff; --ink:#141414; --mid:#5c5c58; --dim:#9a9a94; --rule:#e7e6e1; --wash:#f6f5f1; --acc:#ea580c; --acc-fill:#fb923c; --acc-wash:#fff7ed; --ok:#141414; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #d9d8d3; font-family: "IBM Plex Sans", -apple-system, "Helvetica Neue", sans-serif; color: var(--ink); padding: 32px; }
 .shot body { padding: 0; background: var(--paper); }
@@ -22,12 +22,12 @@ body { background: #d9d8d3; font-family: "IBM Plex Sans", -apple-system, "Helvet
 .brand { font: 500 14px "Plex Mono", monospace; letter-spacing: -.01em; }
 .search { flex: 1; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--wash); border: 1px solid var(--rule); border-radius: 6px; font: 400 14px "Plex Mono", monospace; color: var(--dim); }
 .search.on { background: #fff; border-color: var(--ink); color: var(--ink); }
-.search .caret { width: 1.5px; height: 18px; background: var(--acc); margin-left: -8px; }
+.search .caret { width: 1.5px; height: 18px; background: var(--acc-fill); margin-left: -8px; }
 .search .sp { flex: 1; }
 .key { font: 400 11px "Plex Mono", monospace; color: var(--mid); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; background: #fff; }
 .btn { font: 500 13px "IBM Plex Sans", sans-serif; height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 6px; display: flex; align-items: center; gap: 8px; background: #fff; }
 .btn.pri { background: var(--ink); color: #fff; border-color: var(--ink); }
-.btn.acc { background: var(--acc); color: #fff; border-color: var(--acc); }
+.btn.acc { background: var(--acc-fill); color: var(--ink); border-color: var(--acc-fill); }
 /* tally */
 .tally { height: 48px; display: flex; align-items: baseline; gap: 26px; padding: 13px 20px 0; border-bottom: 1px solid var(--rule); font: 400 13px "Plex Mono", monospace; color: var(--mid); flex: none; }
 .tally b { font-weight: 500; font-size: 20px; letter-spacing: -.02em; color: var(--ink); } .tally .hot b, .tally .hot { color: var(--acc); }
@@ -45,7 +45,7 @@ body { background: #d9d8d3; font-family: "IBM Plex Sans", -apple-system, "Helvet
 .sec .n { color: var(--dim); font-weight: 400; }
 /* mine row */
 .row { height: 34px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--rule); font-size: 13px; }
-.row.sel { background: var(--acc-wash); box-shadow: inset 2px 0 0 var(--acc); }
+.row.sel { background: var(--acc-wash); box-shadow: inset 3px 0 0 var(--acc-fill); }
 .pipe { display: flex; gap: 2px; flex: none; }
 .pipe i { width: 7px; height: 7px; border: 1px solid var(--ink); }
 .pipe i.f { background: var(--ink); }
@@ -65,7 +65,7 @@ body { background: #d9d8d3; font-family: "IBM Plex Sans", -apple-system, "Helvet
 .tk { white-space: nowrap; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); width: 56px; text-align: right; flex: none; }
 .age { font: 400 11.5px "Plex Mono", monospace; color: var(--mid); width: 30px; text-align: right; flex: none; }
 .act { font: 500 11px "Plex Mono", monospace; color: var(--acc); flex: none; }
-mark { background: #ffe9a8; color: inherit; }
+mark { background: #fed7aa; color: inherit; }
 /* found row */
 .frow { display: flex; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--rule); }
 .frow img, .ph { width: 96px; height: 64px; object-fit: cover; object-position: top left; border: 1px solid var(--rule); flex: none; background: var(--wash); }
@@ -98,22 +98,19 @@ mark { background: #ffe9a8; color: inherit; }
 .foot .sp { flex: 1; }
 
 /* chosen direction: square corners, mono chrome, view switch */
-.search, .btn, .key, .ta { border-radius: 0; }
-.btn, .h h2, .seg { font-family: "Plex Mono", monospace; }
-.btn { font-size: 12.5px; }
-.h h2 { font-size: 14px; font-weight: 500; }
-.seg { display: flex; border: 1px solid var(--ink); font-size: 12.5px; flex: none; }
+.search, .btn, .key, .ta { border-radius: 2px; }
+.seg { display: flex; border: 1px solid var(--ink); font: 500 13px "IBM Plex Sans", sans-serif; flex: none; }
 .seg span { padding: 7px 12px; color: var(--mid); display: flex; gap: 7px; align-items: center; }
 .seg span + span { border-left: 1px solid var(--ink); }
 .seg .on { background: var(--ink); color: #fff; }
 .seg .key { border: 0; background: none; padding: 0; color: inherit; opacity: .6; }
 .strip { height: 34px; display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--rule); font: 400 11.5px "Plex Mono", monospace; color: var(--mid); flex: none; }
-.strip b { font-weight: 500; color: var(--ink); } .strip .on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--acc); height: 34px; display: flex; align-items: center; }
+.strip b { font-weight: 500; color: var(--ink); } .strip .on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--acc-fill); height: 34px; display: flex; align-items: center; }
 .strip .sp { flex: 1; }
 /* wall: a contact sheet, uniform cells divided by rules */
 .sheetg { display: flex; flex-wrap: wrap; flex: 1; min-height: 0; overflow: hidden; align-content: flex-start; }
 .cell { width: 256px; height: 216px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; flex: none; }
-.cell.sel { box-shadow: inset 0 0 0 2px var(--acc); background: var(--acc-wash); }
+.cell.sel { box-shadow: inset 0 0 0 2px var(--acc-fill); background: var(--acc-wash); }
 .cell .ci { height: 166px; padding: 10px 10px 4px; display: flex; align-items: center; justify-content: center; }
 .cell .ci img { max-width: 100%; max-height: 100%; display: block; }
 .cell.fnd .ci img { border: 1px solid var(--rule); }
@@ -137,12 +134,16 @@ mark { background: #ffe9a8; color: inherit; }
 </style>
 </head>
 <body>
-<p class="cap">Chosen · 1 of 3 · List view (home): A's ledger, with a List / Wall / Triage switch</p>
+<p class="cap">Chosen · 1 of 5 · List view (home): A's ledger, with a List / Wall / Triage switch</p>
 <div class="win" data-screen="1" id="s1"></div>
-<p class="cap">Chosen · 2 of 3 · Wall view: charts only, as a contact sheet</p>
+<p class="cap">Chosen · 2 of 5 · Wall view: charts only, as a contact sheet</p>
 <div class="win" data-screen="2" id="s2"></div>
-<p class="cap">Chosen · 3 of 3 · Triage view: one item at a time, Post, Queue or Skip</p>
+<p class="cap">Chosen · 3 of 5 · Triage view: one item at a time, Post, Queue or Skip</p>
 <div class="win" data-screen="3" id="s3"></div>
+<p class="cap">Chosen · 4 of 5 · Search “co2” spans Mine and Found</p>
+<div class="win" data-screen="4" id="s4"></div>
+<p class="cap">Chosen · 5 of 5 · Post from a Mine row (copy read from PROMOTION.md)</p>
+<div class="win" data-screen="5" id="s5"></div>
 <script src="data.js"></script>
 <script>
 var c = DD.counts;
@@ -178,10 +179,11 @@ function frow(f, q) {
     '<div class="fm"><span>' + f.host + '</span><span>' + f.age + '</span></div>' +
     '<div class="fm">' + files + '</div><div class="fn">' + f.note + '</div></div></div>';
 }
-function bar(view) {
+function bar(view, q) {
   var v = [['List', '1'], ['Wall', '2'], ['Triage', '3']];
   return '<div class="bar"><span class="lights"><i></i><i></i><i></i></span><span class="brand">DataDeck</span>' +
-    '<div class="search"><span>Search everything, or paste a link to capture it</span><span class="sp"></span><span class="key">⌘K</span></div>' +
+    (q ? '<div class="search on"><span>' + q + '</span><span class="caret"></span><span class="sp"></span><span class="key">esc</span></div>'
+       : '<div class="search"><span>Search everything, or paste a link to capture it</span><span class="sp"></span><span class="key">⌘K</span></div>') +
     '<div class="seg">' + v.map(function (x) { return '<span class="' + (x[0] === view ? 'on' : '') + '">' + x[0] + '<span class="key">⌘' + x[1] + '</span></span>'; }).join('') + '</div>' +
     '<span class="btn">Open file <span class="key">⌘O</span></span></div>';
 }
@@ -240,6 +242,23 @@ document.getElementById('s3').innerHTML = bar('Triage') + tally() +
   '<span class="sp" style="flex:1"></span><div class="foot"><span class="btn acc">Post to X and Bluesky <span class="mono" style="font-size:11px;opacity:.8">↵</span></span><span class="btn">Queue <span class="key">Q</span></span><span class="btn">Skip <span class="key">→</span></span></div>' +
   '</div></div>' +
   '<div class="nextup"><span class="lab">Next up</span>' + rest.map(function (x) { return '<div class="nx"><img src="' + x.img + '" alt=""><span>' + x.short + '</span></div>'; }).join('') + '</div>';
+var h = DD.hits();
+document.getElementById('s4').innerHTML = bar('List', DD.q) +
+  '<div class="tally"><span><b>' + (h.mine.length + h.found.length) + '</b> results for “' + DD.q + '”</span><span><b>' + h.mine.length + '</b> mine</span><span><b>' + h.found.length + '</b> found</span><span class="sp"></span><span>narrow with <b>mine:</b> <b>found:</b> <b>is:review</b> <b>is:unposted</b></span></div>' +
+  '<div class="cols"><div class="col mine"><div class="h"><h2>Mine</h2><span>' + h.mine.length + ' matches</span></div><div class="sec">Stories and datasets</div>' +
+  h.mine.map(function (m, i) { return row(m, { q: DD.q, sel: i === 0, why: !m.channels && !!m.attn }); }).join('') + '</div>' +
+  '<div class="col found"><div class="h"><h2>Found</h2><span>' + h.found.length + ' matches</span></div><div class="sec">Captures</div>' +
+  h.found.map(function (f) { return frow(f, DD.q); }).join('') + '</div></div>';
+
+p = DD.post; var len = p.x.length + 23;
+document.getElementById('s5').innerHTML = bar('List') + tally() + '<div class="cols">' + mineCol(true) +
+  '<div class="col found"><div class="h"><h2>Post</h2><span>' + p.slug + '</span><span class="sp"></span><span class="key">esc</span></div>' +
+  '<div class="comp"><div class="img"><img src="' + p.img + '" alt=""></div>' +
+  '<div class="ta">' + p.x + '<span class="lk">' + p.link + '</span></div>' +
+  '<div class="meta"><span>X · ' + len + ' / 280</span><span>alt text ✓</span><span class="sp"></span><span>from PROMOTION.md</span></div>' +
+  '<div class="chl">' + p.channels.map(function (ch) { return '<div><span class="chk' + (ch.on ? ' y' : '') + '"></span>' + ch.name + '<span class="st">' + (ch.on ? 'will post' : ch.state === 'new' ? 'add as a story' : 'draft ready') + '</span></div>'; }).join('') + '</div>' +
+  '<div class="foot"><span class="lnk">Copy text</span><span class="lnk">Open story</span><span class="sp"></span><span class="btn">Queue</span><span class="btn acc">Post to X and Bluesky <span class="mono" style="font-size:11px;opacity:.8">⌘↵</span></span></div>' +
+  '</div></div></div>';
 DD.screen();
 </script>
 </body>

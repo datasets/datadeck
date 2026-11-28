@@ -6,13 +6,13 @@ Open [index.html](index.html) for the side-by-side page: feel, before, informati
 
 ## Decision (2026-11-28)
 
-Rufus chose **A's design with three switchable views**: List (A's ledger, the first-run home), Wall (C's charts-only layout redrawn in A's style) and Triage (D's one-at-a-time deck in A's style). Light only, no dark mode. Not C's look: no warm background, no rounded corners, more monospace. Live mockup: [chosen.html](chosen.html). Written up in [DESIGN.md](../../DESIGN.md), section "The Deck".
+Rufus chose **A's design with three switchable views**: List (A's ledger, the first-run home), Wall (C's charts-only layout redrawn in A's style) and Triage (D's one-at-a-time deck in A's style). Light only, no dark mode. Not C's look: no warm background, no rounded corners, and A's balance of Plex Sans and Plex Mono (not more mono than A). After the pick the accent changed from raspberry to DataHub's orange (`#fb923c` fills with ink text, `#ea580c` for accent text), matching the hero buttons on datahub.io. Live mockup: [chosen.html](chosen.html). Written up in [DESIGN.md](../../DESIGN.md), section "The Deck".
 
 | List | Wall | Triage |
 | --- | --- | --- |
 | ![List](shots/chosen-1.png) | ![Wall](shots/chosen-2.png) | ![Triage](shots/chosen-3.png) |
 
-Search and Post stay as drawn in A: [search](shots/a-ledger-2.png), [post](shots/a-ledger-3.png).
+Search and Post stay as drawn in A, redrawn with the orange accent: [search](shots/chosen-4.png), [post](shots/chosen-5.png). Mockups A to D keep the colours they were reviewed in.
 
 Keep this folder. [index.html](index.html) is the reference for how the direction was reached: feel, references, the four options, critique and the decision.
 
@@ -91,5 +91,5 @@ The mockups use flex layout, solid fills, 1px borders, small radii, images, bund
 ## Files
 
 - `data.js`: shared real data. `notes.js`: text for index.html.
-- `shoot.sh a-ledger b-console c-wall`: re-render screenshots (1280×800 at 2x) with headless Chrome. Each mockup takes `?s=1|2|3` to show one screen.
+- `shoot.sh a-ledger b-console c-wall`: re-render screenshots (1280×800 at 2x) with headless Chrome. Each mockup takes `?s=1|2|3` to show one screen. `SCREENS=5 ./shoot.sh chosen` for the chosen mockup.
 - `references/`: eight reference captures. `img/mine/`: Factory promo charts. `img/found/`: captured page thumbnails. `fonts/`: Geist and Newsreader (OFL), used by B, C and D only.
