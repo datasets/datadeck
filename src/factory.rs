@@ -8,7 +8,7 @@ mod rollup;
 #[cfg(test)]
 mod tests;
 
-pub use promotion::{parse_promotion, x_intent_url, x_length};
+pub use promotion::{bluesky_intent_url, link_ranges, parse_promotion, x_intent_url, x_length};
 pub use rollup::{age_label, roll_up, tally};
 
 use chrono::NaiveDate;

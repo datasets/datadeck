@@ -1,6 +1,7 @@
 //! Deck view state. No gpui here, so it can be unit tested with plain `#[test]`.
 
 use crate::factory::{Channel, MineGroup, MineItem, MineKind, Stage};
+use chrono::NaiveDate;
 use std::collections::HashSet;
 use std::ops::Range;
 
@@ -311,6 +312,123 @@ pub fn bare_url(url: &str) -> String {
         .to_owned()
 }
 
+/// Which items the Wall shows: everything with a chart, or one side.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum WallFilter {
+    #[default]
+    All,
+    Mine,
+    Found,
+}
+
+/// One Wall cell: a Mine item or a Found capture, by position in its list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WallItem {
+    Mine(usize),
+    Found(usize),
+}
+
+/// What the Wall needs to know about a capture.
+#[derive(Clone, Copy, Debug)]
+pub struct WallFound<'a> {
+    pub text: FoundText<'a>,
+    pub captured: Option<NaiveDate>,
+    pub has_image: bool,
+}
+
+/// Every Mine item with a chart and every capture with a thumbnail that the search
+/// keeps, newest first, Mine and Found interleaved by date. Items on the same day
+/// keep their order, Mine first; undated items go last.
+pub fn wall_items(
+    mine: &[MineItem],
+    found: &[WallFound],
+    filter: WallFilter,
+    query: &Query,
+) -> Vec<WallItem> {
+    let searching = query.is_active();
+    let mut dated: Vec<(Option<NaiveDate>, WallItem)> = Vec::new();
+    if filter != WallFilter::Found {
+        dated.extend(
+            mine.iter()
+                .enumerate()
+                .filter(|(_, m)| m.chart.is_some() && (!searching || query.matches_mine(m)))
+                .map(|(i, m)| (m.updated, WallItem::Mine(i))),
+        );
+    }
+    if filter != WallFilter::Mine {
+        dated.extend(
+            found
+                .iter()
+                .enumerate()
+                .filter(|(_, f)| f.has_image && (!searching || query.matches_found(&f.text)))
+                .map(|(i, f)| (f.captured, WallItem::Found(i))),
+        );
+    }
+    // `None` sorts before any date, so reversing the comparison puts it last.
+    dated.sort_by(|a, b| b.0.cmp(&a.0));
+    dated.into_iter().map(|(_, item)| item).collect()
+}
+
+/// Counts for the Wall's strip: cells per side, and the items the search keeps that
+/// have no image and so stay in List.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WallCounts {
+    pub mine: usize,
+    pub found: usize,
+    pub imageless: usize,
+}
+
+pub fn wall_counts(mine: &[MineItem], found: &[WallFound], query: &Query) -> WallCounts {
+    let all = wall_items(mine, found, WallFilter::All, query);
+    let on_wall_mine = all
+        .iter()
+        .filter(|i| matches!(i, WallItem::Mine(_)))
+        .count();
+    let on_wall_found = all.len() - on_wall_mine;
+    let searching = query.is_active();
+    let matching_mine = mine
+        .iter()
+        .filter(|m| !searching || query.matches_mine(m))
+        .count();
+    let matching_found = found
+        .iter()
+        .filter(|f| !searching || query.matches_found(&f.text))
+        .count();
+    WallCounts {
+        mine: on_wall_mine,
+        found: on_wall_found,
+        imageless: matching_mine + matching_found - all.len(),
+    }
+}
+
+/// A direction for moving the selection around a grid.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GridMove {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+/// The cell reached from `index` in a grid of `len` cells, `cols` wide, read row by
+/// row. Left and right run on through the rows; up and down keep the column, and
+/// down onto a short last row lands on its last cell. Moves past an edge stay put.
+pub fn grid_step(index: usize, len: usize, cols: usize, step: GridMove) -> usize {
+    if len == 0 {
+        return 0;
+    }
+    let cols = cols.max(1);
+    let index = index.min(len - 1);
+    match step {
+        GridMove::Left => index.saturating_sub(1),
+        GridMove::Right => (index + 1).min(len - 1),
+        GridMove::Up => index.checked_sub(cols).unwrap_or(index),
+        GridMove::Down if index + cols < len => index + cols,
+        GridMove::Down if index / cols < (len - 1) / cols => len - 1,
+        GridMove::Down => index,
+    }
+}
+
 /// The selectable Mine items in row order, with their row index.
 fn mine_ids(rows: &[MineRow], items: &[MineItem]) -> Vec<(usize, ItemId)> {
     rows.iter()
@@ -348,6 +466,7 @@ pub struct DeckState {
     pub capture: Option<i64>,
     /// Capped groups the user expanded with "show all".
     pub show_all: HashSet<MineGroup>,
+    pub wall_filter: WallFilter,
 }
 
 impl DeckState {
@@ -688,5 +807,78 @@ mod tests {
         assert!(search_capture("co2").is_none());
         assert!(search_capture("mine: https://example.org").is_none());
         assert_eq!(bare_url("https://datahub.io/core/x/"), "datahub.io/core/x");
+    }
+
+    fn charted(slug: &str, day: u32) -> MineItem {
+        let mut m = item(slug, MineKind::Story, MineGroup::CopyReadyUnposted);
+        m.chart = Some(format!("{slug}.png").into());
+        m.updated = NaiveDate::from_ymd_opt(2026, 11, day);
+        m.title = slug.into();
+        m
+    }
+
+    fn captured(title: &'static str, day: Option<u32>, has_image: bool) -> WallFound<'static> {
+        WallFound {
+            text: found(title, "example.org", &[]),
+            captured: day.and_then(|d| NaiveDate::from_ymd_opt(2026, 11, d)),
+            has_image,
+        }
+    }
+
+    #[test]
+    fn the_wall_interleaves_charts_and_captures_newest_first() {
+        let mut mine = vec![charted("ice", 15), charted("ev", 15), charted("birth", 8)];
+        mine.push(item("no-chart", MineKind::Story, MineGroup::Stuck));
+        let found = [
+            captured("temperature", Some(24), true),
+            captured("penguins", Some(21), true),
+            captured("plain page", Some(20), false),
+            captured("undated", None, true),
+        ];
+        let all = wall_items(&mine, &found, WallFilter::All, &Query::default());
+        use WallItem::{Found as F, Mine as M};
+        assert_eq!(all, [F(0), F(1), M(0), M(1), M(2), F(3)]);
+        assert_eq!(
+            wall_items(&mine, &found, WallFilter::Mine, &Query::default()),
+            [M(0), M(1), M(2)]
+        );
+        assert_eq!(
+            wall_items(&mine, &found, WallFilter::Found, &Query::default()),
+            [F(0), F(1), F(3)]
+        );
+        assert_eq!(
+            wall_items(&mine, &found, WallFilter::All, &parse_query("e")),
+            [F(0), F(1), M(0), M(1), F(3)]
+        );
+        assert_eq!(
+            wall_items(&mine, &found, WallFilter::All, &parse_query("found: pen")),
+            [F(1)]
+        );
+        let counts = wall_counts(&mine, &found, &Query::default());
+        assert_eq!(
+            counts,
+            WallCounts {
+                mine: 3,
+                found: 3,
+                imageless: 2
+            }
+        );
+        assert!(wall_items(&[], &[], WallFilter::All, &Query::default()).is_empty());
+    }
+
+    #[test]
+    fn grid_moves_keep_columns_and_stop_at_edges() {
+        use GridMove::*;
+        // 12 cells, 5 wide: rows 0-4, 5-9, 10-11.
+        assert_eq!(grid_step(0, 12, 5, Left), 0);
+        assert_eq!(grid_step(4, 12, 5, Right), 5);
+        assert_eq!(grid_step(11, 12, 5, Right), 11);
+        assert_eq!(grid_step(2, 12, 5, Up), 2);
+        assert_eq!(grid_step(7, 12, 5, Up), 2);
+        assert_eq!(grid_step(2, 12, 5, Down), 7);
+        assert_eq!(grid_step(8, 12, 5, Down), 11);
+        assert_eq!(grid_step(11, 12, 5, Down), 11);
+        assert_eq!(grid_step(3, 4, 5, Down), 3);
+        assert_eq!(grid_step(9, 0, 5, Down), 0);
     }
 }

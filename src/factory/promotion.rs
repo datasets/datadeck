@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 /// X counts every link as this many characters, whatever its length.
 const X_URL_LENGTH: usize = 23;
 const X_INTENT: &str = "https://x.com/intent/post?text=";
+const BLUESKY_INTENT: &str = "https://bsky.app/intent/compose?text=";
 
 static COMMENT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").expect("valid comment pattern"));
@@ -136,27 +137,45 @@ fn tidy<'a>(lines: impl Iterator<Item = &'a str>) -> String {
     out.join("\n")
 }
 
+/// Byte ranges of the links in `text`, without trailing sentence punctuation.
+pub fn link_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
+    URL.find_iter(text)
+        .map(|link| {
+            let url = link
+                .as_str()
+                .trim_end_matches(['.', ',', ';', ':', '!', '?', ')', '"', '\'']);
+            link.start()..link.start() + url.len()
+        })
+        .collect()
+}
+
 /// Length of a post as X counts it: characters, with each link counted as 23.
 pub fn x_length(text: &str) -> usize {
     let mut length = text.chars().count();
-    for link in URL.find_iter(text) {
-        let url = link
-            .as_str()
-            .trim_end_matches(['.', ',', ';', ':', '!', '?', ')', '"', '\'']);
-        length = length - url.chars().count() + X_URL_LENGTH;
+    for range in link_ranges(text) {
+        length = length - text[range].chars().count() + X_URL_LENGTH;
     }
     length
 }
 
 /// An X compose link with `text` prefilled, percent-encoded (spaces as `%20`).
 pub fn x_intent_url(text: &str) -> String {
-    let mut url = String::from(X_INTENT);
+    format!("{X_INTENT}{}", percent_encode(text))
+}
+
+/// A Bluesky compose link with `text` prefilled.
+pub fn bluesky_intent_url(text: &str) -> String {
+    format!("{BLUESKY_INTENT}{}", percent_encode(text))
+}
+
+fn percent_encode(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
     for byte in text.bytes() {
         if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            url.push(char::from(byte));
+            out.push(char::from(byte));
         } else {
-            url.push_str(&format!("%{byte:02X}"));
+            out.push_str(&format!("%{byte:02X}"));
         }
     }
-    url
+    out
 }

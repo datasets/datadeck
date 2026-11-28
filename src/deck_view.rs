@@ -18,7 +18,11 @@ use crate::source::{UrlEvent, UrlInput};
 use crate::web_links;
 use chrono::NaiveDate;
 use gpui::{prelude::*, *};
-use state::{DeckState, FoundText, ItemId, MineRow, PostState, Query, ViewMode};
+use state::{
+    DeckState, FoundText, GridMove, ItemId, MineRow, PostState, Query, ViewMode, WallFilter,
+    WallFound as WallCapture, WallItem,
+};
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -36,7 +40,13 @@ actions!(
         SelectNext,
         SelectPrevious,
         SwitchColumn,
+        SelectLeft,
+        SelectRight,
         OpenSelected,
+        OpenPost,
+        WallAll,
+        WallMine,
+        WallFound,
         Back,
         ResultsFromSearch
     ]
@@ -65,10 +75,14 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("j", SelectNext, Some(LIST_KEYS)),
         KeyBinding::new("up", SelectPrevious, Some(LIST_KEYS)),
         KeyBinding::new("k", SelectPrevious, Some(LIST_KEYS)),
-        KeyBinding::new("left", SwitchColumn, Some(LIST_KEYS)),
-        KeyBinding::new("right", SwitchColumn, Some(LIST_KEYS)),
+        KeyBinding::new("left", SelectLeft, Some(LIST_KEYS)),
+        KeyBinding::new("right", SelectRight, Some(LIST_KEYS)),
         KeyBinding::new("tab", SwitchColumn, Some(LIST_KEYS)),
         KeyBinding::new("enter", OpenSelected, Some(LIST_KEYS)),
+        KeyBinding::new("p", OpenPost, Some(LIST_KEYS)),
+        KeyBinding::new("a", WallAll, Some(LIST_KEYS)),
+        KeyBinding::new("m", WallMine, Some(LIST_KEYS)),
+        KeyBinding::new("f", WallFound, Some(LIST_KEYS)),
         // Text fields handle Escape first; the note editor lets it through to close
         // the capture panel.
         KeyBinding::new("escape", Back, context),
@@ -104,6 +118,9 @@ pub struct DeckView {
     pub focus: FocusHandle,
     pub mine_scroll: UniformListScrollHandle,
     pub found_scroll: UniformListScrollHandle,
+    pub wall_scroll: UniformListScrollHandle,
+    /// Columns in the Wall's last render, for moving up and down the grid.
+    pub wall_cols: Cell<usize>,
     /// The Library owns captures, their note editors and note saving.
     library: Entity<LibraryView>,
     search: Entity<UrlInput>,
@@ -151,6 +168,8 @@ impl DeckView {
             focus: cx.focus_handle(),
             mine_scroll: UniformListScrollHandle::new(),
             found_scroll: UniformListScrollHandle::new(),
+            wall_scroll: UniformListScrollHandle::new(),
+            wall_cols: Cell::new(5),
             library,
             search,
             focus_note: false,
@@ -350,6 +369,113 @@ impl DeckView {
             .collect()
     }
 
+    /// The Wall's cells for the current filter and search.
+    pub fn wall_cells(&self) -> Vec<WallItem> {
+        state::wall_items(
+            &self.factory.items,
+            &self.wall_found(),
+            self.state.wall_filter,
+            &self.query(),
+        )
+    }
+
+    pub fn wall_counts(&self) -> state::WallCounts {
+        state::wall_counts(&self.factory.items, &self.wall_found(), &self.query())
+    }
+
+    fn wall_found(&self) -> Vec<WallCapture<'_>> {
+        self.found
+            .iter()
+            .map(|f| WallCapture {
+                text: FoundText {
+                    title: &f.title,
+                    host: &f.host,
+                    files: &f.files,
+                    note: &f.note,
+                },
+                captured: list::captured_day(f),
+                has_image: f.thumbnail.is_some(),
+            })
+            .collect()
+    }
+
+    pub fn wall_id(&self, cell: WallItem) -> ItemId {
+        match cell {
+            WallItem::Mine(i) => ItemId::of(&self.factory.items[i]),
+            WallItem::Found(i) => ItemId::Found(self.found[i].id),
+        }
+    }
+
+    fn wall_ids(&self) -> Vec<ItemId> {
+        self.wall_cells()
+            .into_iter()
+            .map(|c| self.wall_id(c))
+            .collect()
+    }
+
+    fn set_wall_filter(&mut self, filter: WallFilter, cx: &mut Context<Self>) {
+        if self.state.mode != ViewMode::Wall || self.state.wall_filter == filter {
+            return;
+        }
+        self.state.wall_filter = filter;
+        self.keep_selection();
+        self.wall_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        cx.notify();
+    }
+
+    /// Moves around the Wall's grid.
+    fn wall_step(&mut self, step: GridMove, cx: &mut Context<Self>) {
+        let ids = self.wall_ids();
+        let current = self
+            .state
+            .selected
+            .as_ref()
+            .and_then(|s| ids.iter().position(|id| id == s));
+        let next = match current {
+            Some(index) => state::grid_step(index, ids.len(), self.wall_cols.get(), step),
+            None => 0,
+        };
+        if let Some(id) = ids.get(next) {
+            self.state.selected = Some(id.clone());
+            self.follow_selection();
+        }
+        self.scroll_to_selection();
+        cx.notify();
+    }
+
+    /// The Post panel shows the selected item, so it follows the selection.
+    fn follow_selection(&mut self) {
+        if let (Some(post), Some(selected)) = (&self.state.post, &self.state.selected)
+            && post.item != *selected
+        {
+            self.state.post = Some(PostState::new(selected.clone()));
+        }
+    }
+
+    /// `P`: the Post panel for the selected item.
+    fn open_post(&mut self, _: &OpenPost, _: &mut Window, cx: &mut Context<Self>) {
+        if self.state.mode == ViewMode::Triage {
+            return;
+        }
+        let Some(selected) = self.state.selected.clone() else {
+            return;
+        };
+        if self.state.capture.is_some() {
+            self.library
+                .update(cx, |library, cx| library.flush_notes(cx));
+            self.state.capture = None;
+        }
+        self.state.post = Some(PostState::new(selected));
+        cx.notify();
+    }
+
+    fn select_sideways(&mut self, step: GridMove, cx: &mut Context<Self>) {
+        match self.state.mode {
+            ViewMode::Wall => self.wall_step(step, cx),
+            _ => self.switch_column(cx),
+        }
+    }
+
     pub fn mine_item(&self, id: &ItemId) -> Option<&MineItem> {
         let ItemId::Mine(kind, slug) = id else {
             return None;
@@ -407,6 +533,7 @@ impl DeckView {
 
     pub fn select(&mut self, id: ItemId, cx: &mut Context<Self>) {
         self.state.selected = Some(id);
+        self.follow_selection();
         self.scroll_to_selection();
         cx.notify();
     }
@@ -426,6 +553,21 @@ impl DeckView {
     }
 
     fn keep_selection(&mut self) {
+        if self.state.mode == ViewMode::Wall {
+            let ids = self.wall_ids();
+            if ids.is_empty() {
+                return;
+            }
+            if !self
+                .state
+                .selected
+                .as_ref()
+                .is_some_and(|s| ids.contains(s))
+            {
+                self.state.selected = ids.first().cloned();
+            }
+            return;
+        }
         let rows = self.mine_rows();
         let found = self.found_ids();
         self.state
@@ -433,6 +575,18 @@ impl DeckView {
     }
 
     fn scroll_to_selection(&self) {
+        if self.state.mode == ViewMode::Wall {
+            if let Some(index) = self
+                .state
+                .selected
+                .as_ref()
+                .and_then(|s| self.wall_ids().iter().position(|id| id == s))
+            {
+                let row = index / self.wall_cols.get().max(1);
+                self.wall_scroll.scroll_to_item(row, ScrollStrategy::Top);
+            }
+            return;
+        }
         let found = self.found_ids();
         if let Some(index) = self.state.selected_found(&found) {
             self.found_scroll.scroll_to_item(index, ScrollStrategy::Top);
@@ -445,9 +599,18 @@ impl DeckView {
     }
 
     fn move_selection(&mut self, delta: isize, cx: &mut Context<Self>) {
+        if self.state.mode == ViewMode::Wall {
+            let step = if delta < 0 {
+                GridMove::Up
+            } else {
+                GridMove::Down
+            };
+            return self.wall_step(step, cx);
+        }
         let (rows, found) = (self.mine_rows(), self.found_ids());
         self.state
             .move_selection(delta, &rows, &self.factory.items, &found);
+        self.follow_selection();
         self.scroll_to_selection();
         cx.notify();
     }
@@ -455,6 +618,7 @@ impl DeckView {
     fn switch_column(&mut self, cx: &mut Context<Self>) {
         let (rows, found) = (self.mine_rows(), self.found_ids());
         self.state.toggle_column(&rows, &self.factory.items, &found);
+        self.follow_selection();
         self.scroll_to_selection();
         cx.notify();
     }
@@ -499,13 +663,16 @@ impl DeckView {
         }
         self.keep_selection();
         self.scroll_to_selection();
-        let charts = self
+        let charts: Vec<PathBuf> = self
             .factory
             .items
             .iter()
             .filter_map(|i| i.chart.clone())
             .collect();
-        self.request_thumbnails(charts, thumbs::ROW_THUMB, cx);
+        // Small sizes first: rows and cells show before the larger panel images.
+        for size in [thumbs::ROW_THUMB, thumbs::WALL_THUMB] {
+            self.request_thumbnails(charts.clone(), size, cx);
+        }
         cx.notify();
     }
 
@@ -524,6 +691,8 @@ impl DeckView {
             return;
         }
         self.state.mode = mode;
+        self.keep_selection();
+        self.scroll_to_selection();
         if let Err(error) = crate::save_preference(VIEW_PREFERENCE, mode.as_str()) {
             self.notice = Some(format!("Could not remember the view: {error}"));
         }
@@ -564,8 +733,8 @@ impl DeckView {
     fn body(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         match self.state.mode {
             ViewMode::List => list::render(self, window, cx),
-            _ if self.factory.missing => self.missing_hint().into_any_element(),
             ViewMode::Wall => wall::render(self, window, cx),
+            _ if self.factory.missing => self.missing_hint().into_any_element(),
             ViewMode::Triage => triage::render(self, window, cx),
         }
     }
@@ -644,6 +813,20 @@ impl Render for DeckView {
             .on_action(cx.listener(|s, _: &SelectNext, _, cx| s.move_selection(1, cx)))
             .on_action(cx.listener(|s, _: &SelectPrevious, _, cx| s.move_selection(-1, cx)))
             .on_action(cx.listener(|s, _: &SwitchColumn, _, cx| s.switch_column(cx)))
+            .on_action(
+                cx.listener(|s, _: &SelectLeft, _, cx| s.select_sideways(GridMove::Left, cx)),
+            )
+            .on_action(
+                cx.listener(|s, _: &SelectRight, _, cx| s.select_sideways(GridMove::Right, cx)),
+            )
+            .on_action(cx.listener(Self::open_post))
+            .on_action(cx.listener(|s, _: &WallAll, _, cx| s.set_wall_filter(WallFilter::All, cx)))
+            .on_action(
+                cx.listener(|s, _: &WallMine, _, cx| s.set_wall_filter(WallFilter::Mine, cx)),
+            )
+            .on_action(
+                cx.listener(|s, _: &WallFound, _, cx| s.set_wall_filter(WallFilter::Found, cx)),
+            )
             .on_action(cx.listener(|s, _: &OpenSelected, _, cx| s.open_selected(cx)))
             .on_action(cx.listener(Self::back))
             .on_action(cx.listener(Self::results_from_search))

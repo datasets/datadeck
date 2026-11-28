@@ -104,3 +104,51 @@ pub fn placeholder(title: &'static str, detail: String) -> Div {
 pub fn one_line<E: Styled>(element: E) -> E {
     element.overflow_hidden().text_ellipsis().line_clamp(1)
 }
+
+/// The 34 px strip under the tally (`.strip`): view tabs on the left, a note or key
+/// hints on the right. Mono 11.5 px.
+pub fn strip() -> Div {
+    div()
+        .flex_none()
+        .h(px(34.))
+        .flex()
+        .items_center()
+        .gap(px(18.))
+        .px(px(20.))
+        .border_b_1()
+        .border_color(rgb(RULE))
+        .font_family(MONO)
+        .text_size(px(11.5))
+        .text_color(rgb(MID))
+        .whitespace_nowrap()
+}
+
+/// One strip tab: "All charts 15". The active tab is ink with a 2 px accent
+/// underline drawn as a child.
+pub fn strip_tab(id: &'static str, label: &'static str, count: usize, on: bool) -> Stateful<Div> {
+    div()
+        .id(id)
+        .relative()
+        .h_full()
+        .flex()
+        .items_center()
+        .gap(px(7.))
+        .text_color(rgb(if on { INK } else { MID }))
+        .child(
+            div()
+                .when(on, |s| s.font_weight(FontWeight::MEDIUM))
+                .child(label),
+        )
+        .child(count.to_string())
+        .when(on, |s| {
+            s.child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .right_0()
+                    .bottom_0()
+                    .h(px(2.))
+                    .bg(rgb(ACC_FILL)),
+            )
+        })
+}

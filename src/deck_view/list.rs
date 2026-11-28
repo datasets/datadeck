@@ -367,7 +367,7 @@ fn chart_thumb(view: &DeckView, item: &MineItem) -> Div {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Mark {
+pub(super) enum Mark {
     Filled,
     Empty,
     /// The next stage, waiting on you.
@@ -379,7 +379,7 @@ enum Mark {
 }
 
 /// Three squares for draft, review and live.
-fn pipe_marks(item: &MineItem) -> [Mark; 3] {
+pub(super) fn pipe_marks(item: &MineItem) -> [Mark; 3] {
     if item.broken {
         return [Mark::Filled, Mark::Filled, Mark::Bad];
     }
@@ -403,7 +403,7 @@ fn pipe_marks(item: &MineItem) -> [Mark; 3] {
     })
 }
 
-fn pipe(marks: [Mark; 3]) -> Div {
+pub(super) fn pipe(marks: [Mark; 3]) -> Div {
     div()
         .flex_none()
         .flex()
@@ -437,7 +437,7 @@ fn subtitle(item: &MineItem) -> String {
 }
 
 /// `0/6` for a story with copy; `None` where there is nothing to post.
-fn posted_label(item: &MineItem) -> Option<String> {
+pub(super) fn posted_label(item: &MineItem) -> Option<String> {
     let promo = item.promotion.as_ref().filter(|p| !p.channels.is_empty())?;
     Some(format!("{}/{}", promo.posted_count(), promo.channels.len()))
 }
@@ -546,11 +546,7 @@ fn found_row(
 ) -> AnyElement {
     let id = ItemId::Found(item.id);
     let selected = view.state.selected.as_ref() == Some(&id);
-    let age = item
-        .captured_at
-        .and_then(DateTime::from_timestamp_millis)
-        .map(|t| age_label(t.with_timezone(&chrono::Local).date_naive(), view.today))
-        .unwrap_or_default();
+    let age = found_age(view, item);
     selectable(row_key(&id), selected, id, cx)
         .h(px(FOUND_ROW))
         .gap(px(12.))
@@ -609,6 +605,20 @@ fn found_row(
                 ),
         )
         .into_any_element()
+}
+
+/// The day a capture was made, in local time.
+pub(super) fn captured_day(item: &FoundItem) -> Option<chrono::NaiveDate> {
+    item.captured_at
+        .and_then(DateTime::from_timestamp_millis)
+        .map(|t| t.with_timezone(&chrono::Local).date_naive())
+}
+
+/// How long ago a capture was made: `4d`, `2w`.
+pub(super) fn found_age(view: &DeckView, item: &FoundItem) -> String {
+    captured_day(item)
+        .map(|day| age_label(day, view.today))
+        .unwrap_or_default()
 }
 
 fn meta_line() -> Div {
