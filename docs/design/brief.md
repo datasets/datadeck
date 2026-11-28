@@ -67,3 +67,16 @@ Rufus: "just roll forward… record the choices you made". Three specimens were 
 - Colour: white, near-black ink, plate cream inside hard frames, grey rules. **Split-flap yellow `#ffe600` is the fill for anything that changed** (ink text on it; never a yellow page). DataHub orange stays as the small "yours" mark so the site and app still share a colour. Buttons are ink.
 - To check with Rufus: yellow for "changed" departs from the app's orange. Alternatives kept: A.html and B.html, and orange-as-changed is a one-variable swap in the site CSS (`--moved`).
 - Pixel elephant: tried as the mark (see `docs/design/marks.html`).
+
+## Rufus on the three specimens (2026-11-29): not convinced; build two alternatives to compare
+
+His words: "I'm not so convinced by our direction so far." "The direction is not bad, but… we don't seem to have a lot of monospace anymore. It's totally seemingly disappeared." "We've got a bit overwhelmed by telling the story of data." Specifics:
+
+- Time should run **down the page with the scroll**, not across in a strip ("not nearly as powerful").
+- The story of data could be "an illustrated thing on the right that was more of intriguing interest" than the main story, like code.storage's right-hand animation; or a dedicated page.
+- Tell "the story of the product on the left in a more conventional way", looking more like the actual app.
+- The Golden Gate Bridge photo "is somehow really striking… it could fit behind the 'Pinterest for data', even on the landing page".
+- On the tagline: "it's not Pinterest quite for data… well, but it is, maybe… The pins update. I like that idea."
+- The original build's animated illustration plus a data story on the right or on its own page felt "much more convincing than the design style we have at the moment".
+
+Instruction: finish the current build, then compare three: (1) **Plates** (the current blend); (2) **Deck**: "more like our original kind of cool animation, but with the updated design energy… fonts, and making it a bit more unconventional"; (3) **Hybrid**: "the main app on the left" and "something scrollable on the right, the story on the right".
