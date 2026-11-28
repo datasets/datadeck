@@ -1,0 +1,13 @@
+name,class,description,pushed_at,archived,has_datapackage,datahub_url,datahub_status
+ICC-Incoterms,core dataset,International Commercial Terms (‘Incoterms’) are internationally recognised standard trade terms used in sales contracts.,2026-07-27,false,true,https://datahub.io/core/ICC-Incoterms,listed-in-sitemap
+ai,catalog,,2026-03-19,false,false,https://datahub.io/core/ai,unknown
+airport-codes,core dataset,"List of Airport codes, locations and other information around the world",2026-10-11,false,true,https://datahub.io/core/airport-codes,listed-in-sitemap
+co2-ppm,core dataset,CO2 PPM - Trends in Atmospheric Carbon Dioxide,2026-10-01,false,true,https://datahub.io/core/co2-ppm,listed-in-sitemap
+collective,docs/meta,"📦 DataHub Collective's home and digital garden including notes and ideas on maintaining, curating and publishing (open) data.",2026-02-18,false,false,,n/a
+country-codes,core dataset,"Comprehensive country code information, including ISO 3166 codes, ITU dialing codes, ISO 4217 currency codes, and many others",2026-10-01,false,false,https://datahub.io/core/country-codes,listed-in-sitemap
+crunchbase-data,core dataset,2015 CrunchBase Data Export as CSV,2016-01-23,false,false,https://datahub.io/core/crunchbase-data,http-404
+datapressr,tooling,Creating datasets and data stories fast with AI,2026-10-11,false,false,,n/a
+gold-prices,core dataset,Gold prices data package,2026-10-04,false,true,https://datahub.io/core/gold-prices,listed-in-sitemap
+oil-prices,core dataset,Brent crude and WTI oil prices from US EIA,2026-10-11,false,true,https://datahub.io/core/oil-prices,listed-in-sitemap
+s-and-p-500-companies,core dataset,List of companies in the S&P 500 together with associated financials,2026-10-09,false,true,https://datahub.io/core/s-and-p-500-companies,http-404
+worldcup,core dataset,"Free open public domain football datasets in the Football.TXT format for the World Cup (incl. Canada/USA/Mexico 2026, Qatar 2022, Russia 2018, Brazil 2014, etc.) and World Cup Quali(fiers)",2026-05-03,false,false,https://datahub.io/core/worldcup,http-404

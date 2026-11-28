@@ -1,6 +1,8 @@
 mod capture;
 mod cli;
 mod data;
+#[allow(dead_code, unused_imports)] // Used by the Deck shell (deck-build work packages 2 onwards).
+mod factory;
 mod grid;
 mod library;
 mod library_navigation;
