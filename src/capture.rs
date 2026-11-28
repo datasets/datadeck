@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use url::Url;
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Capture {
     pub url: String,
     pub note: String,

@@ -1,6 +1,54 @@
 use super::*;
 
 impl Deck {
+    /// No path opens the Deck, `--library` the bookmark library, a path the viewer.
+    pub(super) fn open_initial(
+        &mut self,
+        launch: launch::Launch,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(path) = launch.path {
+            self.open_location(path, cx);
+        } else if launch.library {
+            self.toggle_library(&ShowLibrary, window, cx);
+        } else {
+            self.show_deck(&ShowDeck, window, cx);
+        }
+    }
+
+    pub(super) fn show_deck(&mut self, _: &ShowDeck, window: &mut Window, cx: &mut Context<Self>) {
+        self.link_probe = None;
+        self.leave_library(cx);
+        self.url_open = false;
+        self.deck_open = true;
+        // The Library reads the inbox for the Found count.
+        self.library.update(cx, |v, cx| v.refresh(cx));
+        self.deck.read(cx).focus(window);
+        cx.notify();
+    }
+
+    pub(super) fn deck_event(
+        &mut self,
+        _: &Entity<DeckView>,
+        event: &DeckEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            DeckEvent::OpenData(source) => self.open_location(source.clone(), cx),
+            DeckEvent::OpenFound(id) => {
+                self.deck_open = false;
+                self.library_open = true;
+                self.focus_library = true;
+                self.library.update(cx, |v, cx| v.open_capture(*id, cx));
+                cx.notify();
+            }
+            DeckEvent::Capture(item) => self.capture_bookmark(item.clone(), cx),
+            DeckEvent::OpenFile => self.choose(&OpenFile, window, cx),
+        }
+    }
+
     pub(super) fn toggle_library(
         &mut self,
         _: &ShowLibrary,
@@ -8,6 +56,7 @@ impl Deck {
         cx: &mut Context<Self>,
     ) {
         self.link_probe = None;
+        self.deck_open = false;
         if self.library_open {
             self.leave_library(cx);
         } else {
@@ -29,7 +78,9 @@ impl Deck {
         cx.notify();
     }
 
+    /// Leaves the Deck or the library for the viewer.
     pub(super) fn leave_library(&mut self, cx: &mut Context<Self>) {
+        self.deck_open = false;
         if self.library_open {
             self.library.update(cx, |view, cx| view.leave(cx));
             self.library_open = false;
@@ -48,6 +99,7 @@ impl Deck {
 
     pub(super) fn capture_bookmark(&mut self, item: web_links::Capture, cx: &mut Context<Self>) {
         self.link_probe = None;
+        self.deck_open = false;
         self.library_open = true;
         self.focus_library = true;
         self.url_open = false;

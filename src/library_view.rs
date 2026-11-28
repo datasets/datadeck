@@ -169,6 +169,17 @@ impl LibraryView {
         window.focus(&self.focus);
     }
 
+    /// How many captures the inbox holds (the Deck's Found count).
+    pub fn found_count(&self) -> usize {
+        self.entries.len()
+    }
+
+    /// Shows one capture's notes, as selecting it in the list does.
+    pub fn open_capture(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.filter = None;
+        self.show(id, cx);
+    }
+
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
         if self.reading {
             self.read_again = true;

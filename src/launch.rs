@@ -1,0 +1,119 @@
+//! Desktop launch arguments: an optional path plus the Deck and screenshot flags.
+
+use crate::deck_view::state::ViewMode;
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Launch {
+    /// A file, folder, data package or URL to open in the viewer.
+    pub path: Option<String>,
+    /// Open the bookmark library instead of the Deck.
+    pub library: bool,
+    pub view: Option<ViewMode>,
+    pub query: Option<String>,
+    /// A Mine slug, or `found:ID` for a capture.
+    pub select: Option<String>,
+    pub post: bool,
+    pub window_size: Option<(f32, f32)>,
+    pub print_window_id: bool,
+}
+
+impl Launch {
+    /// Scripted launches (screenshots) leave the user's preferences alone.
+    pub fn is_scripted(&self) -> bool {
+        self.view.is_some()
+            || self.query.is_some()
+            || self.select.is_some()
+            || self.post
+            || self.window_size.is_some()
+            || self.print_window_id
+    }
+}
+
+pub fn parse(args: &[String]) -> Result<Launch, String> {
+    let mut launch = Launch::default();
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        let mut value = |flag: &str| {
+            args.next()
+                .cloned()
+                .ok_or_else(|| format!("{flag} needs a value"))
+        };
+        match arg.as_str() {
+            "--library" => launch.library = true,
+            "--view" => {
+                let mode = value("--view")?;
+                launch.view =
+                    Some(ViewMode::parse(&mode).ok_or_else(|| {
+                        format!("--view must be list, wall or triage, not {mode}")
+                    })?);
+            }
+            "--query" => launch.query = Some(value("--query")?),
+            "--select" => launch.select = Some(value("--select")?),
+            "--post" => launch.post = true,
+            "--window-size" => launch.window_size = Some(window_size(&value("--window-size")?)?),
+            "--print-window-id" => launch.print_window_id = true,
+            flag if flag.starts_with("--") => return Err(format!("Unknown option {flag}")),
+            path if launch.path.is_none() => launch.path = Some(path.to_owned()),
+            extra => return Err(format!("Unexpected argument {extra}")),
+        }
+    }
+    Ok(launch)
+}
+
+fn window_size(text: &str) -> Result<(f32, f32), String> {
+    let invalid = || format!("--window-size must look like 1280x800, not {text}");
+    let (width, height) = text.split_once(['x', 'X']).ok_or_else(invalid)?;
+    let parse = |n: &str| n.trim().parse::<u32>().ok().filter(|n| *n >= 100);
+    match (parse(width), parse(height)) {
+        (Some(w), Some(h)) => Ok((w as f32, h as f32)),
+        _ => Err(invalid()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(text: &str) -> Vec<String> {
+        text.split_whitespace().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn no_arguments_open_the_deck_with_saved_preferences() {
+        let launch = parse(&[]).unwrap();
+        assert_eq!(launch, Launch::default());
+        assert!(!launch.is_scripted());
+    }
+
+    #[test]
+    fn paths_and_the_library_flag_keep_working() {
+        let launch = parse(&args("examples/field-notes.csv")).unwrap();
+        assert_eq!(launch.path.as_deref(), Some("examples/field-notes.csv"));
+        assert!(parse(&args("--library")).unwrap().library);
+        assert!(!parse(&args("--library")).unwrap().is_scripted());
+    }
+
+    #[test]
+    fn screenshot_flags_parse_and_mark_the_launch_as_scripted() {
+        let launch = parse(&args(
+            "--view wall --query co2 --select arctic-sea-ice --post --window-size 1280x800 --print-window-id",
+        ))
+        .unwrap();
+        assert_eq!(launch.view, Some(ViewMode::Wall));
+        assert_eq!(launch.query.as_deref(), Some("co2"));
+        assert_eq!(launch.select.as_deref(), Some("arctic-sea-ice"));
+        assert!(launch.post && launch.print_window_id);
+        assert_eq!(launch.window_size, Some((1280., 800.)));
+        assert!(launch.is_scripted());
+    }
+
+    #[test]
+    fn bad_flags_are_reported() {
+        assert!(parse(&args("--view grid")).is_err());
+        assert!(parse(&args("--view")).is_err());
+        assert!(parse(&args("--window-size 1280")).is_err());
+        assert!(parse(&args("--window-size 10x10")).is_err());
+        assert!(parse(&args("--frobnicate")).is_err());
+        assert!(parse(&args("a.csv b.csv")).is_err());
+    }
+}

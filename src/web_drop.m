@@ -74,3 +74,9 @@ void dd_install_web_drop(void *view, void *context, DDReceiveURL receive, DDRele
     child.frame = host.bounds;
     [host addSubview:child];
 }
+
+// The window server's number for the window holding `view`, for `screencapture -l`.
+long dd_window_number(void *view) {
+    NSWindow *window = ((__bridge NSView *)view).window;
+    return window ? (long)window.windowNumber : 0;
+}

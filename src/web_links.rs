@@ -126,6 +126,21 @@ pub fn browser_drops(window: &gpui::Window) -> Option<async_channel::Receiver<St
     Some(rx)
 }
 
+/// The macOS window number, which `screencapture -l` takes.
+#[cfg(target_os = "macos")]
+pub fn window_number(window: &gpui::Window) -> Option<std::ffi::c_long> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    unsafe extern "C" {
+        fn dd_window_number(view: *mut std::ffi::c_void) -> std::ffi::c_long;
+    }
+    let RawWindowHandle::AppKit(handle) = HasWindowHandle::window_handle(window).ok()?.as_raw()
+    else {
+        return None;
+    };
+    let number = unsafe { dd_window_number(handle.ns_view.as_ptr()) };
+    (number > 0).then_some(number)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
