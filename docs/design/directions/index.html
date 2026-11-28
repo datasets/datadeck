@@ -1,0 +1,82 @@
+<title>DataDeck site directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: three specimens side by side as tall strips for comparison, then each at full size; notes kept short. */
+:root{--bg:#fafaf8;--fg:#141414;--mute:#6b6b66;--rule:#deded8;--rec:#141414;--recfg:#fafaf8;
+--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--fg:#ececea;--mute:#9a9a94;--rule:#2c2c2a;--rec:#ececea;--recfg:#121211;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121211;--fg:#ececea;--mute:#9a9a94;--rule:#2c2c2a;--rec:#ececea;--recfg:#121211;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1320px;margin:0 auto;padding-block:48px 96px;display:grid;gap:56px}
+header{display:grid;gap:12px;max-width:72ch}
+.k{font:500 12px/1 var(--sans);letter-spacing:.06em;color:var(--mute)}
+h1{font:600 clamp(28px,4vw,42px)/1.1 var(--sans);margin:0;text-wrap:balance}
+h2{font:600 22px/1.2 var(--sans);margin:0}
+h3{font:600 17px/1.3 var(--sans);margin:0}
+p{margin:0}
+.mute{color:var(--mute)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.col{display:grid;gap:12px;min-width:0}
+.col img,.full img{width:100%;height:auto;display:block;border:1px solid var(--rule)}
+.col ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:14.5px}
+.tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.06em;padding:4px 6px;background:var(--rec);color:var(--recfg);margin-left:8px;vertical-align:middle}
+section{display:grid;gap:24px}
+.sec-head{border-top:1px solid var(--fg);padding-top:12px}
+.rec{display:grid;gap:12px;max-width:75ch}
+.rec ol,.rec ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.full{display:grid;gap:10px}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:900px;align-items:start}
+@media (max-width:760px){.three{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+  <span class="k">DATADECK · SITE · DIRECTIONS · 2026-11-29</span>
+  <h1>Three directions, same story, same words.</h1>
+  <p>Each is the hero plus one section (“See what moved”), built in real HTML by a separate designer from the mood board. All three tell story option 1: the deck is on the page doing its job, and its first cards are the great data of the past. Pick one, or a blend.</p>
+  <p class="mute">Live files are in the repo at docs/design/directions/A.html, B.html and C.html (B has a working split-flap animation). Full-size captures are below the comparison.</p>
+</header>
+
+<section>
+  <div class="three">
+    <div class="col"><h3>A · The Cabinet</h3><img src="shots/A.jpg" alt="Direction A: white page as a strict grid of specimen cells with a serif headline; deck cards carry catalogue numbers; orange marks the cell that changed.">
+      <p>A museum drawer: equal cells, a label at every corner, paper left empty.</p>
+      <ul><li><b>Says:</b> a well-kept collection, and one thing in it just moved.</li><li><b>Best:</b> catalogue numbers and vacant cells on the cards; the “what moved” ledger. Clearest about what the app does.</li><li><b>Risk:</b> handsome but safe. Nothing of the yellow, the photographs or the bridge.</li></ul></div>
+    <div class="col"><h3>B · Departures</h3><img src="shots/B.jpg" alt="Direction B: split-flap yellow field with a large Bodoni headline, a white deck window with a small pixel elephant standing on it, and a black section holding a yellow departures-style board of changes.">
+      <p>A live board: split-flap yellow as a real field, values that flip, a pixel elephant on the window.</p>
+      <ul><li><b>Says:</b> your data is live, and this is the board that tells you.</li><li><b>Best:</b> the yellow; the “Moved overnight” board; the big headline.</li><li><b>Risk:</b> pixel type everywhere tips into retro game or transit theme; old plates clash on yellow; furthest from the white app.</li></ul></div>
+    <div class="col"><h3>C · Plates <span class="tag">BASE FOR THE BLEND</span></h3><img src="shots/C.jpg" alt="Direction C: white editorial page with Didone year numerals and rules; the deck is framed as the plate for 2027; a 1920 punched-card photograph is paired with a 2027 card; it closes on a black-and-white photograph of the Golden Gate Bridge under construction.">
+      <p>An illustrated history that ends in your hands: dated plates, and the deck as the newest one.</p>
+      <ul><li><b>Says:</b> you're next in a long line, and here is the tool.</li><li><b>Best:</b> “2027 ——— your deck”; the 1920 clerk beside the 2027 card; the bridge, “Still being built. Your turn.”</li><li><b>Risk:</b> the hero shows a deck but not that it updates; long; a dead gap top left.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Recommendation: C, with B's yellow and board, and A's labels</h2></div>
+  <div class="rec">
+    <p>An independent design critic reviewed all three, and I agree with it. C is the only one where the history and the product are one picture, and it is the closest to your Datopian deck. Its weakness is that it doesn't show the pins updating. B and A each have the fix.</p>
+    <ol>
+      <li><b>From B:</b> split-flap yellow as the fill for anything that changed (ink text on yellow, never a yellow page), and the “Moved overnight” board, set on white.</li>
+      <li><b>From A:</b> catalogue numbers and corner labels on the cards, and the vacant cell that says “paste a link to fill it”.</li>
+      <li><b>Fix in C:</b> make the changed card the loudest thing in the hero and animate it (paste → card → flip → drafted post); close the gap on the left; shorten the page; mono only for labels and numbers.</li>
+    </ol>
+    <p><b>One decision in this:</b> the “moved” colour becomes split-flap yellow instead of DataHub orange. You called the yellow “really beautiful” and orange “fine”. The app would then want the same change. The backup is to keep orange as the accent and use yellow only inside the board.</p>
+    <p class="mute">The pixel elephant (B tried a first one) is held for the logo stage, as one small character, not a theme.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Full size</h2></div>
+  <div class="full"><h3>A · The Cabinet</h3><img src="shots/A.jpg" alt="Direction A at full size."></div>
+  <div class="full"><h3>B · Departures</h3><img src="shots/B.jpg" alt="Direction B at full size."></div>
+  <div class="full"><h3>C · Plates</h3><img src="shots/C.jpg" alt="Direction C at full size."></div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>On a phone (390 px)</h2></div>
+  <div class="phones">
+    <div class="full"><h3>A</h3><img src="shots/A-390.jpg" alt="Direction A at phone width."></div>
+    <div class="full"><h3>B</h3><img src="shots/B-390.jpg" alt="Direction B at phone width."></div>
+    <div class="full"><h3>C</h3><img src="shots/C-390.jpg" alt="Direction C at phone width."></div>
+  </div>
+</section>
+</main>

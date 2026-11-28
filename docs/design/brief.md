@@ -58,3 +58,12 @@ The first build (commit `bbaad89`, screenshots in `docs/images/site/`). Rufus: "
 ## Done-check for the design track
 
 Feel agreed → mood board reacted to → 2–3 directions as specimens, one picked → wordmark picked → full page built in that direction at 1440 and 390, critiqued, with screenshots and a recording; `docs/brand.md` rewritten to match.
+
+## Direction chosen (2026-11-29, by Claude while Rufus was offline; his to overturn)
+
+Rufus: "just roll forward… record the choices you made". Three specimens were built (`docs/design/directions/`: A The Cabinet, B Departures, C Plates) and reviewed by an independent critic. Choice: **C "Plates" as the base, with B's split-flap device and "Moved overnight" board, and A's specimen labels and vacant cell.**
+
+- Type: Bodoni Moda for the headline and years, Source Serif 4 for reading text, IBM Plex Mono for labels, dates and numbers only, IBM Plex Sans inside the deck (as in the app).
+- Colour: white, near-black ink, plate cream inside hard frames, grey rules. **Split-flap yellow `#ffe600` is the fill for anything that changed** (ink text on it; never a yellow page). DataHub orange stays as the small "yours" mark so the site and app still share a colour. Buttons are ink.
+- To check with Rufus: yellow for "changed" departs from the app's orange. Alternatives kept: A.html and B.html, and orange-as-changed is a one-variable swap in the site CSS (`--moved`).
+- Pixel elephant: tried as the mark (see `docs/design/marks.html`).

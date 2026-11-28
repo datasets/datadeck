@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck — Direction A, The Cabinet</title>
+<!--
+  Direction specimen A: "The Cabinet". Standalone file, no build step.
+  Images (all from ../mood/, already in the repo; public-domain historic plates):
+    r2-playfair.jpg          W. Playfair, balance of trade chart (French ed. of the Commercial and Political Atlas, 1786/89)
+    r2-nightingale.jpg       F. Nightingale, Diagram of the causes of mortality in the army in the East, 1858
+    r2-minard.jpg            C. J. Minard, Carte figurative ... campagne de Russie 1812-1813, 1869
+    r2-dubois-spiral.jpg     W. E. B. Du Bois, City and rural population 1890, Paris Exposition 1900
+    r2-booth.jpg             C. Booth, Descriptive map of London poverty, 1889
+  No additional images were downloaded.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff;
+  --ink:#171512;
+  --rule:#dcd7cd;      /* warm hairline */
+  --mute:#7a746a;      /* label grey, warm */
+  --plate:#f5f0e6;     /* slip / old paper */
+  --o-fill:#fb923c;
+  --o-text:#ea580c;
+  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --pad:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,figure{margin:0}
+a{color:inherit;text-decoration:none}
+.sheet{max-width:1346px;margin:0 auto;padding:0 0 96px}
+@media (max-width:1440px){.sheet{margin:0 47px}}
+
+/* ---------- the drawer grid: equal cells, hairline rules ---------- */
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:-1px}
+.grid>*{background:var(--paper);min-width:0}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:1/-1}
+.mono{font-family:var(--mono);font-size:11px;line-height:14px;letter-spacing:.01em;color:var(--mute)}
+.hot{color:var(--o-text)!important}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 var(--pad)}
+.mark{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:25px;font-weight:500;letter-spacing:-.012em;font-variation-settings:"opsz" 30;line-height:1}
+.mark svg{display:block}
+.mark small{font-family:var(--mono);font-size:10px;letter-spacing:.02em;color:var(--mute);font-weight:400;margin-left:4px;padding-top:6px}
+.nav{display:flex;align-items:center;gap:30px;font-size:14px}
+.nav a{padding:6px 0;border-bottom:1px solid transparent}
+.nav a:hover{border-bottom-color:var(--ink)}
+.nav .dl{border:1px solid var(--ink);padding:7px 14px}
+.nav .dl:hover{background:var(--ink);color:var(--paper)}
+
+/* ---------- hero text ---------- */
+.hero-h{padding:60px 28px 52px var(--pad)}
+h1{font-family:var(--serif);font-weight:400;font-size:101px;line-height:.95;letter-spacing:-.028em;font-variation-settings:"opsz" 72}
+h1 em{font-style:italic;font-weight:400;letter-spacing:-.03em}
+.hero-s{padding:66px 28px 40px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.stand{font-family:var(--serif);font-size:22px;line-height:1.34;letter-spacing:-.004em;font-variation-settings:"opsz" 22}
+.cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:500;padding:13px 18px 13px 16px;border:1px solid var(--ink)}
+.btn svg{display:block}
+.fine{font-size:13px;color:var(--mute)}
+
+/* ---------- deck (the drawer itself gets an ink frame) ---------- */
+.deck{border-color:var(--ink)}
+.bar-stats{display:flex;align-items:baseline;gap:22px;padding:15px var(--pad);white-space:nowrap}
+.bar-stats b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1;margin-right:6px;font-variation-settings:"opsz" 24;color:var(--ink)}
+.bar-paste{display:flex;align-items:center;gap:12px;padding:10px var(--pad)}
+.field{flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--rule);background:#fbf9f5;padding:8px 10px;font-family:var(--mono);font-size:12.5px;min-width:0}
+.field .url{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.field .caret{width:1px;height:15px;background:var(--ink);animation:blink 1.1s steps(1) infinite;flex:none;margin-left:-6px}
+@keyframes blink{50%{opacity:0}}
+.key{font-family:var(--mono);font-size:10.5px;line-height:1;border:1px solid var(--ink);padding:3px 5px 3px;color:var(--ink);background:var(--paper);white-space:nowrap}
+.filed{white-space:nowrap}
+
+.card{position:relative;padding:var(--pad);display:flex;flex-direction:column;min-height:240px}
+.corner{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.corner .yours{background:var(--ink);color:var(--paper);padding:0 5px}
+.spec{height:132px;background-color:var(--plate);background-repeat:no-repeat;background-size:cover;background-position:center}
+.chart{display:block;width:100%;height:auto;overflow:visible}
+.label{margin-top:auto;padding-top:11px}
+.label h3{font-family:var(--sans);font-size:13.5px;line-height:18px;font-weight:500;letter-spacing:-.003em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.label p{margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.change{margin-top:7px;font-family:var(--mono);font-size:11px;line-height:14px;color:var(--o-text);font-weight:500}
+
+/* the one cell that updates */
+.moved{box-shadow:inset 0 0 0 2px var(--o-fill)}
+.reading{display:flex;align-items:flex-end;gap:7px;margin-top:8px}
+.flap{display:inline-flex;gap:2px;font-family:var(--mono);font-weight:500;font-size:19px;line-height:28px;perspective:200px}
+.flap b,.flap i{position:relative;display:block;width:20px;height:28px;text-align:center;font-style:normal;font-weight:500;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
+.flap i{width:10px;border-color:transparent;background:none}
+.flap b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--ink);opacity:.22}
+.flap b.new{background:var(--o-fill);border-color:var(--ink)}
+.flap b.turn{animation:turn .16s ease-in-out}
+@keyframes turn{0%{transform:rotateX(0)}50%{transform:rotateX(-88deg)}100%{transform:rotateX(0)}}
+.reading .unit{font-family:var(--mono);font-size:11px;color:var(--mute);padding-bottom:3px}
+
+/* the slip: a drafted post attached to its specimen */
+.slip{background:var(--plate)!important;position:relative}
+.slip::before{content:"";position:absolute;left:-7px;top:50%;width:13px;height:1px;background:var(--ink)}
+.slip::after{content:"";position:absolute;left:-4px;top:calc(50% - 3px);width:7px;height:7px;background:var(--ink);border-radius:50%}
+.post{font-family:var(--serif);font-size:17.5px;line-height:1.25;letter-spacing:-.005em;font-variation-settings:"opsz" 18}
+.post b{font-weight:600}
+.post-link{margin-top:8px;color:var(--ink)!important;border-bottom:1px solid var(--rule);display:inline-block}
+.attach{display:flex;align-items:center;gap:7px;margin-top:10px}
+.send{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
+.send .key{background:var(--paper)}
+
+.vacant{display:flex;flex-direction:column}
+.vacant .plus{flex:1;display:flex;align-items:center;justify-content:center}
+.vacant .plus::before{content:"";width:17px;height:17px;background:linear-gradient(var(--rule),var(--rule)) center/1px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+
+/* ---------- lineage ---------- */
+.gap{height:120px}
+.lin-h{padding:44px 28px 48px var(--pad)}
+h2{font-family:var(--serif);font-weight:400;font-size:50px;line-height:1.04;letter-spacing:-.02em;font-variation-settings:"opsz" 60}
+h2 em{font-style:italic}
+.plate{padding:var(--pad);display:flex;flex-direction:column}
+.year{display:flex;align-items:baseline;gap:12px;font-family:var(--serif);font-size:54px;line-height:1;font-weight:400;letter-spacing:-.01em;font-variation-settings:"opsz" 72;font-feature-settings:"onum" 1;padding:6px 0 16px}
+.year::after{content:"";flex:1;height:1px;background:var(--ink);transform:translateY(-4px)}
+.year.today{font-style:italic}
+.plate .spec{height:236px}
+.plate .label h3{white-space:normal}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--rule);border:1px solid var(--ink);height:236px}
+.mini i{background:var(--paper) center/cover no-repeat;display:block;position:relative}
+.mini i svg{position:absolute;inset:0;width:100%;height:100%}
+.mini i.m{background:var(--o-fill)}
+
+/* ---------- see what moved ---------- */
+.sec-t{padding:44px 28px 40px var(--pad);display:flex;flex-direction:column;gap:22px}
+.sec-t p{font-size:17px;line-height:1.52;max-width:25em}
+.sec-t .q{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.3;color:var(--ink);margin-top:auto;padding-top:20px;border-top:1px solid var(--rule);max-width:none;font-variation-settings:"opsz" 22}
+.anc{padding:var(--pad);display:flex;flex-direction:column}
+.anc .spec{height:auto;flex:1;min-height:330px;background-position:62% 28%;background-size:150%}
+.anc .label h3{white-space:normal;font-size:14.5px;line-height:20px}
+.close{padding:var(--pad) 22px 18px;display:flex;flex-direction:column}
+.close .corner{margin-bottom:14px}
+.close h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;letter-spacing:-.015em;font-variation-settings:"opsz" 36}
+.close .flap{font-size:38px;line-height:56px;gap:3px}
+.close .flap b{width:40px;height:56px}
+.close .flap i{width:16px}
+.close .reading{margin-top:16px;gap:12px}
+.close .reading .unit{font-size:13px;padding-bottom:8px}
+.close .change{font-size:12.5px;line-height:18px;margin-top:12px}
+.close .was{color:var(--mute);font-weight:400;text-decoration:line-through;text-decoration-thickness:1px}
+.close .chart{margin-top:18px}
+.close .label{padding-top:14px}
+.ledger{padding:6px var(--pad) 8px}
+.ledger .row{display:grid;grid-template-columns:72px 78px minmax(0,1.4fr) 132px minmax(0,1.6fr) 96px;gap:0 16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:12.5px;line-height:18px}
+.ledger .row:last-child{border-bottom:0}
+.ledger .row>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger .t{font-family:var(--sans);font-size:14px;font-weight:500}
+.ledger .g{color:var(--mute)}
+.ledger .head{color:var(--mute);font-size:11px;padding:8px 0 7px}
+.ledger .r{text-align:right}
+
+/* ---------- specimen footer ---------- */
+.foot{margin-top:140px;border-top:3px double var(--ink);padding-top:0}
+.foot .grid{border-top:0;margin-top:0}
+.foot .grid>*{background:var(--plate)}
+.f-name{padding:20px var(--pad) 22px}
+.f-name h4{margin:6px 0 0;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.015em;font-variation-settings:"opsz" 36}
+.f-name p{margin-top:10px;font-size:13px;line-height:1.5;color:var(--ink);max-width:30em}
+.f-cell{padding:20px var(--pad) 22px;font-size:13px;line-height:1.5}
+.f-cell .mono{display:block;margin-bottom:10px}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}
+.sw div{font-family:var(--mono);font-size:10.5px;line-height:14px}
+.sw i{display:block;height:30px;border:1px solid var(--ink);margin-bottom:5px}
+.ty-a{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.015em}
+.ty-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.ty-row:last-child{border-bottom:0}
+.three{padding:18px var(--pad) 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;font-size:13.5px;line-height:1.5}
+.three b{display:block;font-family:var(--mono);font-size:11px;font-weight:500;margin-bottom:5px}
+
+/* ---------- smaller sheets ---------- */
+@media (max-width:1100px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .s4,.s3,.s6{grid-column:1/-1}
+  .hero-s{grid-column:1/-1;padding-top:32px}
+  h1{font-size:80px}
+  .ledger .row{grid-template-columns:60px 70px 1fr 110px}
+  .ledger .row>:nth-child(5),.ledger .row>:nth-child(6){display:none}
+}
+@media (max-width:720px){
+  :root{--pad:12px}
+  .sheet{margin:0 12px;padding-bottom:56px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s2,.s3,.s4,.s6{grid-column:1/-1}
+  .top{height:60px;padding:0 2px}
+  .mark{font-size:22px}.mark small{display:none}
+  .nav{gap:0}.nav a:not(.dl){display:none}
+  .hero-h{padding:34px 12px 8px}
+  h1{font-size:40px;line-height:1;letter-spacing:-.025em}
+  .hero-s{padding:18px 12px 30px;gap:22px}
+  .stand{font-size:19px}
+  .bar-stats{gap:14px;flex-wrap:wrap;white-space:normal}
+  .bar-paste{flex-wrap:wrap}
+  .field{flex-basis:100%}
+  .card{min-height:226px}
+  .spec{height:112px}
+  .flap{font-size:17px}
+  .flap b{width:18px}
+  .card.slip{grid-column:auto}
+  .post{font-size:15.5px}
+  .gap{height:72px}
+  .lin-h,.sec-t{padding:30px 12px 30px}
+  h2{font-size:33px}
+  .plate{grid-column:auto}
+  .plate.s2{grid-column:1/-1}
+  .year{font-size:40px}
+  .plate .spec{height:180px}
+  .mini{height:200px}
+  .sec-t p{font-size:16px}
+  .anc .spec{min-height:230px}
+  .close{padding:12px 12px 16px}
+  .close .flap{font-size:30px;line-height:46px}
+  .close .flap b{width:33px;height:46px}
+  .ledger .row{grid-template-columns:48px 1fr auto;gap:0 10px}
+  .ledger .row>:nth-child(2){display:none}
+  .ledger .row>:nth-child(4){text-align:right}
+  .foot{margin-top:80px}
+  .f-cell{grid-column:1/-1}
+  .three{grid-template-columns:1fr;gap:14px}
+}
+@media (prefers-reduced-motion:reduce){.flap b.turn,.field .caret{animation:none}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- 1. top bar -->
+  <header class="top">
+    <a class="mark" href="#" aria-label="DataDeck">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x=".5" y=".5" width="23" height="23" fill="none" stroke="#171512"/>
+        <path d="M8.17 .5v23M15.83 .5v23M.5 8.17h23M.5 15.83h23" stroke="#171512" fill="none"/>
+        <rect x="8.67" y="8.67" width="6.66" height="6.66" fill="#fb923c"/>
+      </svg>
+      <span>DataDeck</span><small>No. 1</small>
+    </a>
+    <nav class="nav">
+      <a href="#collect">Collect</a>
+      <a href="#moved">What moved</a>
+      <a href="#share">Share</a>
+      <a class="dl" href="#download">Download</a>
+    </nav>
+  </header>
+
+  <!-- 2. hero -->
+  <section class="grid" id="collect">
+    <div class="s4 hero-h">
+      <h1>Pinterest for data.<br><em>The pins update.</em></h1>
+    </div>
+    <div class="s2 hero-s">
+      <p class="stand">A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.</p>
+      <div class="cta" id="download">
+        <a class="btn" href="#">
+          <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path d="M6.5 0v10M2 6l4.5 4.5L11 6M0 13.5h13" fill="none" stroke="#fff" stroke-width="1.3"/></svg>
+          Download for Mac
+        </a>
+        <span class="fine">Also for Windows and Linux. Free.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- the hero deck -->
+  <section class="grid deck" aria-label="A DataDeck deck">
+    <div class="s2 bar-stats mono">
+      <span><b>9</b>cards</span>
+      <span class="hot"><b class="hot">2</b>moved overnight</span>
+      <span><b>1</b>post ready</span>
+    </div>
+    <div class="s4 bar-paste">
+      <div class="field">
+        <span class="key">⌘V</span>
+        <span class="url">https://nsidc.org/data/seaice_index</span><span class="caret"></span>
+      </div>
+      <span class="mono filed">pasted 06:15 &nbsp;→&nbsp; filed as <span class="hot">No. 009</span></span>
+    </div>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 001</span><span>plate</span></div>
+      <div class="spec" style="background-image:url(../mood/r2-playfair.jpg);background-size:215%;background-position:88% 40%"></div>
+      <div class="label"><h3>Balance of trade, England</h3><p class="mono">commons.wikimedia.org · 1786</p></div>
+    </article>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 002</span><span>plate</span></div>
+      <div class="spec" style="background-image:url(../mood/r2-nightingale.jpg);background-size:118%;background-position:50% 36%"></div>
+      <div class="label"><h3>Army mortality in the East</h3><p class="mono">wellcomecollection.org · 1858</p></div>
+    </article>
+
+    <article class="card moved">
+      <div class="corner mono"><span>No. 003</span><span class="hot">moved 06:14</span></div>
+      <svg class="chart" data-chart="co2" data-h="70"></svg>
+      <div class="reading">
+        <span class="flap" data-flap aria-label="426.9"><b>4</b><b>2</b><b>6</b><i>.</i><b class="new" data-from="4" data-to="9">9</b></span>
+        <span class="unit">ppm</span>
+      </div>
+      <div class="change">+0.5 · new reading</div>
+      <div class="label"><h3>CO₂ at Mauna Loa</h3><p class="mono">gml.noaa.gov · Oct 2026</p></div>
+    </article>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 004</span><span>plate</span></div>
+      <div class="spec" style="background-image:url(../mood/r2-minard.jpg);background-size:250%;background-position:70% 30%"></div>
+      <div class="label"><h3>Napoleon's march on Moscow</h3><p class="mono">commons.wikimedia.org · 1869</p></div>
+    </article>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 005</span><span class="hot">moved 02:40</span></div>
+      <svg class="chart" data-chart="gdp" data-h="110"></svg>
+      <div class="change">+2.1% · new year 2026</div>
+      <div class="label"><h3>World GDP</h3><p class="mono">data.worldbank.org · 2026</p></div>
+    </article>
+
+    <article class="card slip" id="share">
+      <div class="corner mono"><span>Draft post</span><span>for No. 005</span></div>
+      <p class="post"><b>GDP 2026: +2.1%.</b> A new year in the World Bank series.</p>
+      <span class="mono post-link">datahub.io/core/gdp</span>
+      <div class="attach mono">
+        <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x=".5" y=".5" width="21" height="13" fill="#fff" stroke="#171512"/><path d="M4 11V7M7.5 11V5M11 11V8M14.5 11V4" stroke="#171512" stroke-width="1.6"/><path d="M18 11V6" stroke="#ea580c" stroke-width="1.6"/></svg>
+        chart attached
+      </div>
+      <div class="send mono"><span>you edit, you send</span><span class="key">⏎ send</span></div>
+    </article>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 006</span><span>plate</span></div>
+      <div class="spec" style="background-image:url(../mood/r2-booth.jpg);background-size:190%;background-position:60% 70%"></div>
+      <div class="label"><h3>London poverty map</h3><p class="mono">booth.lse.ac.uk · 1889</p></div>
+    </article>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 007</span><span class="yours">yours</span></div>
+      <svg class="chart" data-chart="pop" data-h="132"></svg>
+      <div class="label"><h3>UN population 2.1.0</h3><p class="mono">github.com · released 3d</p></div>
+    </article>
+
+    <article class="card">
+      <div class="corner mono"><span>No. 008</span><span>plate</span></div>
+      <div class="spec" style="background-image:url(../mood/r2-dubois-spiral.jpg);background-size:112%;background-position:42% 96%"></div>
+      <div class="label"><h3>City and rural population, 1890</h3><p class="mono">loc.gov · 1900</p></div>
+    </article>
+
+    <div class="card vacant"><div class="corner mono"><span>vacant</span><span></span></div><div class="plus"></div></div>
+
+    <article class="card">
+      <div class="corner mono"><span class="hot">No. 009</span><span class="hot">new · just now</span></div>
+      <svg class="chart" data-chart="ice" data-h="132"></svg>
+      <div class="label"><h3>Arctic sea ice minimum</h3><p class="mono">nsidc.org · filed 06:15</p></div>
+    </article>
+
+    <div class="card vacant"><div class="corner mono"><span>vacant</span><span></span></div><div class="plus"></div><p class="mono">paste a link to fill it</p></div>
+  </section>
+
+  <div class="gap"></div>
+
+  <!-- 3. lineage -->
+  <section class="grid">
+    <div class="s4 lin-h">
+      <h2>Data has been moving the world forward for centuries. <em>Here's where you keep yours.</em></h2>
+    </div>
+    <div class="s2"></div>
+
+    <figure class="plate">
+      <div class="year">1786</div>
+      <div class="spec" style="background-image:url(../mood/r2-playfair.jpg);background-size:330%;background-position:96% 40%"></div>
+      <figcaption class="label"><h3>Playfair draws trade as a line</h3><p class="mono">William Playfair · London</p></figcaption>
+    </figure>
+    <figure class="plate">
+      <div class="year">1858</div>
+      <div class="spec" style="background-image:url(../mood/r2-nightingale.jpg);background-size:150%;background-position:55% 38%"></div>
+      <figcaption class="label"><h3>Nightingale's rose reaches Parliament</h3><p class="mono">Florence Nightingale · Scutari</p></figcaption>
+    </figure>
+    <figure class="plate">
+      <div class="year">1869</div>
+      <div class="spec" style="background-image:url(../mood/r2-minard.jpg);background-size:420%;background-position:78% 26%"></div>
+      <figcaption class="label"><h3>Minard puts an army on one sheet</h3><p class="mono">Charles Joseph Minard · Paris</p></figcaption>
+    </figure>
+    <figure class="plate">
+      <div class="year">1900</div>
+      <div class="spec" style="background-image:url(../mood/r2-dubois-spiral.jpg);background-size:120%;background-position:40% 97%"></div>
+      <figcaption class="label"><h3>Du Bois shows Georgia to Paris</h3><p class="mono">W. E. B. Du Bois · Atlanta</p></figcaption>
+    </figure>
+    <figure class="plate s2">
+      <div class="year today">Today</div>
+      <div class="mini" aria-hidden="true">
+        <i style="background-image:url(../mood/r2-playfair.jpg)"></i><i style="background-image:url(../mood/r2-nightingale.jpg)"></i><i class="m"><svg viewBox="0 0 60 60" preserveAspectRatio="none"><polyline points="10,44 16,40 20,43 26,36 30,39 36,31 40,34 46,25 50,28 54,18" fill="none" stroke="#171512" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></i><i style="background-image:url(../mood/r2-minard.jpg)"></i><i><svg viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M14 42V30M21 42V28M28 42V31M35 42V24M42 42V29" stroke="#171512" stroke-width="3.2" fill="none"/><path d="M49 42V32" stroke="#ea580c" stroke-width="3.2"/></svg></i><i style="background:var(--plate)"></i>
+        <i style="background-image:url(../mood/r2-booth.jpg)"></i><i><svg viewBox="0 0 60 60" preserveAspectRatio="none"><polyline points="10,46 20,40 30,31 38,23 46,19 54,18" fill="none" stroke="#171512" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></i><i style="background-image:url(../mood/r2-dubois-spiral.jpg);background-position:50% 90%"></i><i></i><i><svg viewBox="0 0 60 60" preserveAspectRatio="none"><polyline points="10,18 15,24 20,20 26,30 31,26 37,38 42,33 48,44 54,40" fill="none" stroke="#171512" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <figcaption class="label"><h3>Your deck, with room in the drawer</h3><p class="mono">9 cards · <span class="hot">1 just moved</span> · checked 06:14</p></figcaption>
+    </figure>
+  </section>
+
+  <div class="gap"></div>
+
+  <!-- 4. see what moved -->
+  <section class="grid" id="moved">
+    <div class="s2 sec-t">
+      <h2>See what moved</h2>
+      <p>Every card re-checks its source. When the data changes, the card shows what moved: a new year, a new row, a new release. If it can't read the data, it tells you the page changed.</p>
+      <p class="q">Minard's line thins as the army does. Your cards do the same job each morning: they show the change, not just the figure.</p>
+    </div>
+
+    <figure class="s2 anc">
+      <div class="corner mono"><span>Ancestor</span><span>plate · 1869</span></div>
+      <div class="spec" style="background-image:url(../mood/r2-minard.jpg)"></div>
+      <figcaption class="label"><h3>Carte figurative of the Russian campaign, 1812–1813. 422,000 men cross the Niemen; 10,000 come back.</h3><p class="mono">Charles Joseph Minard · commons.wikimedia.org</p></figcaption>
+    </figure>
+
+    <article class="s2 close moved">
+      <div class="corner mono"><span>No. 003</span><span class="hot">moved 06:14 today</span></div>
+      <h3>CO₂ at Mauna Loa</h3>
+      <div class="reading">
+        <span class="flap" data-flap aria-label="426.9"><b>4</b><b>2</b><b>6</b><i>.</i><b class="new" data-from="4" data-to="9">9</b></span>
+        <span class="unit">ppm</span>
+      </div>
+      <div class="change">+0.5 ppm · new row 2026-10 &nbsp;<span class="was">426.4</span></div>
+      <svg class="chart" data-chart="co2big" data-h="196"></svg>
+      <div class="label"><p class="mono">gml.noaa.gov · monthly mean · checked 06:14</p></div>
+    </article>
+
+    <div class="s6 ledger">
+      <div class="row head"><span>checked</span><span>card</span><span>title</span><span>what moved</span><span>detail</span><span class="r">source</span></div>
+      <div class="row"><span class="g">06:14</span><span class="g">No. 003</span><span class="t">CO₂ at Mauna Loa</span><span class="hot">new row</span><span>2026-10 &nbsp;426.9 ppm</span><span class="g r">read</span></div>
+      <div class="row"><span class="g">02:40</span><span class="g">No. 005</span><span class="t">World GDP</span><span class="hot">new year</span><span>2026 &nbsp;+2.1%</span><span class="g r">read</span></div>
+      <div class="row"><span class="g">3d</span><span class="g">No. 007</span><span class="t">UN population</span><span>new release</span><span>2.0.3 → 2.1.0</span><span class="g r">read</span></div>
+      <div class="row"><span class="g">5d</span><span class="g">No. 006</span><span class="t">Descriptive map of London poverty</span><span>page changed</span><span class="g">couldn't read the data; the page is different</span><span class="g r">not read</span></div>
+    </div>
+  </section>
+
+  <!-- 5. specimen footer -->
+  <footer class="foot">
+    <div class="grid">
+      <div class="s2 f-name">
+        <span class="mono">Design direction · specimen sheet</span>
+        <h4>A — The Cabinet</h4>
+        <p>A museum drawer for data: equal cells, hairline rules, a label at every corner, paper left empty on purpose. One cell is live.</p>
+      </div>
+      <div class="s2 f-cell">
+        <span class="mono">Colour</span>
+        <div class="sw">
+          <div><i style="background:#ffffff"></i>Paper<br>#ffffff</div>
+          <div><i style="background:#171512"></i>Ink<br>#171512</div>
+          <div><i style="background:#dcd7cd"></i>Rule<br>#dcd7cd</div>
+          <div><i style="background:#f5f0e6"></i>Slip<br>#f5f0e6</div>
+          <div><i style="background:#fb923c"></i>Changed<br>#fb923c</div>
+          <div><i style="background:#ea580c"></i>Changed, text<br>#ea580c</div>
+        </div>
+      </div>
+      <div class="s2 f-cell">
+        <span class="mono">Type</span>
+        <div class="ty-row"><span class="ty-a">Newsreader <em>1858</em></span><span class="mono">headlines, years, the post</span></div>
+        <div class="ty-row"><span style="font-size:15px;font-weight:500">IBM Plex Sans</span><span class="mono">titles, reading text</span></div>
+        <div class="ty-row"><span style="font-family:var(--mono);font-size:13px">IBM Plex Mono</span><span class="mono">labels, dates, numbers</span></div>
+        <div class="ty-row"><span><b style="font-weight:500">Signature:</b> the specimen card with corner labels, and the one cell that updates.</span></div>
+      </div>
+      <div class="s6 three">
+        <p><b>Says</b>A well-kept collection, exactly labelled, and one thing in it has just moved. Orange appears only where data changed.</p>
+        <p><b>Risk</b>Calm can read as quiet. With colour rationed this hard, the deck picture has to carry all the energy, and a museum can feel like the past.</p>
+        <p><b>Draws on</b>The beetle drawer, herbarium sheets and their labels, the app's Wall view, the Datopian year numerals with a rule.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg', INK='#171512', RULE='#dcd7cd', HOT='#ea580c', MUTE='#7a746a';
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function scale(vals,lo,hi,a,b){return vals.map(function(v){return a+(v-lo)/(hi-lo)*(b-a)})}
+  function txt(svg,x,y,s,anchor,fill){svg.appendChild(el('text',{x:x,y:y,'font-family':'IBM Plex Mono, ui-monospace, Menlo, monospace','font-size':9,'text-anchor':anchor||'start',fill:fill||MUTE},s))}
+  function poly(svg,xs,ys,o){o=o||{};svg.appendChild(el('polyline',{points:xs.map(function(x,i){return x.toFixed(1)+','+ys[i].toFixed(1)}).join(' '),fill:'none',stroke:o.stroke||INK,'stroke-width':o.w||1.25,'stroke-linejoin':'round','stroke-dasharray':o.dash||'none'}))}
+  function base(svg,W,y){svg.appendChild(el('line',{x1:0,x2:W,y1:y,y2:y,stroke:RULE}))}
+
+  // Keeling curve: trend plus the yearly breath
+  function co2(from){var a=[];for(var y=from;y<=2026.80;y+=1/12){var t=y-1958;a.push(316+0.77*t+0.0127*t*t+3.1*Math.sin(2*Math.PI*(y-0.12)))}return a}
+  var gdp=[2.7,2.8,3.1,3.1,2.8,3.4,3.3,2.7,-2.9,6.4,3.3,2.9,2.8,2.7,2.1]; // world, annual %, 2012-2026
+  var popY=[1950,1960,1970,1980,1990,2000,2010,2020,2026], popV=[2.5,3.0,3.7,4.4,5.3,6.2,7.0,7.9,8.3];
+  var prjY=[2026,2040,2050,2060,2070,2084,2100], prjV=[8.3,9.2,9.7,10.0,10.2,10.3,10.2];
+  var ice=[6.9,7.5,6.9,7.2,7.4,6.4,6.8,7.2,7.0,7.4,6.9,6.0,6.5,7.2,6.2,6.9,6.0,7.6,6.6,6.3,5.7,5.9,6.6,5.6,5.9,5.8,5.3,5.8,4.2,4.6,5.1,4.6,4.3,3.4,5.0,5.0,4.4,4.2,4.7,4.6,4.2,3.8,4.7,4.7,4.2,4.3,4.6]; // Sept. minimum, million km2, 1979-2025
+
+  var draw={
+    co2:function(svg,W,H){var v=co2(2015),xs=scale(v.map(function(_,i){return i}),0,v.length-1,1,W-5),ys=scale(v,396,430,H-12,4);
+      base(svg,W,H-11);poly(svg,xs,ys);var n=v.length-1;svg.appendChild(el('circle',{cx:xs[n],cy:ys[n],r:3.2,fill:'#fb923c',stroke:INK}));
+      txt(svg,0,H-1,'2015');txt(svg,W,H-1,'2026','end')},
+    co2big:function(svg,W,H){var v=co2(2006),xs=scale(v.map(function(_,i){return i}),0,v.length-1,1,W-44),ys=scale(v,376,432,H-14,8);
+      base(svg,W,H-13);[380,400,420].forEach(function(g){var y=scale([g],376,432,H-14,8)[0];svg.appendChild(el('line',{x1:0,x2:W,y1:y,y2:y,stroke:RULE,'stroke-dasharray':'1 3'}));txt(svg,W,y-3,g,'end')});
+      poly(svg,xs,ys,{w:1.4});var n=v.length-1;
+      svg.appendChild(el('line',{x1:xs[n],x2:xs[n],y1:ys[n]+5,y2:H-13,stroke:HOT,'stroke-dasharray':'2 2'}));
+      svg.appendChild(el('circle',{cx:xs[n],cy:ys[n],r:4,fill:'#fb923c',stroke:INK}));
+      txt(svg,0,H-1,'2006');txt(svg,xs[n],H-1,'Oct 2026','middle',HOT)},
+    gdp:function(svg,W,H){var n=gdp.length,bw=(W-2)/n,z=scale([0],-3.4,6.8,H-12,2)[0];
+      gdp.forEach(function(g,i){var y=scale([g],-3.4,6.8,H-12,2)[0];svg.appendChild(el('rect',{x:(1+i*bw).toFixed(1),y:Math.min(y,z).toFixed(1),width:(bw-5).toFixed(1),height:Math.abs(y-z).toFixed(1),fill:i==n-1?'#fb923c':INK,stroke:i==n-1?INK:'none'}))});
+      base(svg,W,z);txt(svg,0,H-1,'2012');txt(svg,W,H-1,'2026','end',HOT)},
+    pop:function(svg,W,H){var x=function(a){return scale(a,1950,2100,1,W-2)},y=function(a){return scale(a,2,10.8,H-13,6)};
+      base(svg,W,H-12);poly(svg,x(popY),y(popV),{w:1.4});poly(svg,x(prjY),y(prjV),{dash:'3 3',w:1.1});
+      var px=x([2084])[0],py=y([10.3])[0];txt(svg,Math.min(px+28,W),py-6,'10.3bn · 2084','end',INK);
+      txt(svg,0,H-1,'1950');txt(svg,W,H-1,'2100','end')},
+    ice:function(svg,W,H){var xs=scale(ice.map(function(_,i){return i}),0,ice.length-1,1,W-3),ys=scale(ice,3,8,H-13,6);
+      base(svg,W,H-12);poly(svg,xs,ys);txt(svg,0,H-1,'1979');txt(svg,W,H-1,'2025','end')}
+  };
+  function render(){
+    document.querySelectorAll('svg[data-chart]').forEach(function(svg){
+      var W=Math.round(svg.parentNode.clientWidth-parseFloat(getComputedStyle(svg.parentNode).paddingLeft)-parseFloat(getComputedStyle(svg.parentNode).paddingRight)),H=+svg.dataset.h;
+      while(svg.firstChild)svg.removeChild(svg.firstChild);
+      svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+      draw[svg.dataset.chart](svg,W,H);
+    });
+  }
+  render();var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,120)});
+
+  // split-flap: the last digit turns over to the new reading
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var tiles=[].slice.call(document.querySelectorAll('.flap b.new'));
+    function run(){
+      tiles.forEach(function(b){var d=+b.dataset.from,to=+b.dataset.to;b.textContent=d;
+        (function step(){if(d>=to)return;setTimeout(function(){d++;b.classList.remove('turn');void b.offsetWidth;b.classList.add('turn');setTimeout(function(){b.textContent=d},80);step()},210)})();
+      });
+    }
+    setTimeout(function(){run();setInterval(run,7000)},3200);
+  }
+})();
+</script>
+</body>
+</html>
