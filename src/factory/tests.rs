@@ -545,8 +545,28 @@ fn factory_dir_prefers_env_then_preference_then_home() {
 fn humanises_slugs() {
     let factory = fixture();
     assert_eq!(story(&factory, "arctic-sea-ice").short, "Arctic sea ice");
-    assert_eq!(dataset(&factory, "co2-ppm").short, "CO2 ppm");
+    assert_eq!(dataset(&factory, "co2-ppm").short, "CO2 PPM");
     assert_eq!(dataset(&factory, "ICC-Incoterms").short, "ICC Incoterms");
+}
+
+#[test]
+fn humaniser_writes_acronyms_names_and_s_and_p() {
+    use super::rollup::humanise;
+    assert_eq!(humanise("ev-market-vs-tesla"), "EV market vs Tesla");
+    assert_eq!(humanise("s-and-p-500-companies"), "S&P 500 companies");
+    assert_eq!(humanise("IMO-IMDG-Codes"), "IMO IMDG Codes");
+    assert_eq!(humanise("nyse-other-listings"), "NYSE other listings");
+    assert_eq!(
+        humanise("us-inflation-components"),
+        "US inflation components"
+    );
+    assert_eq!(humanise("gdp_uk"), "GDP UK");
+    assert_eq!(humanise("china-co2-peak"), "China CO2 peak");
+    assert_eq!(humanise("the-10-million-cap"), "The 10 million cap");
+    // "us" inside a word is not the acronym, and "and" alone stays.
+    assert_eq!(humanise("bonus-and-fees"), "Bonus and fees");
+    assert_eq!(humanise("vs-the-world"), "Vs the world");
+    assert_eq!(humanise(""), "");
 }
 
 #[test]

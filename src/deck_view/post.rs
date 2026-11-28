@@ -4,7 +4,9 @@
 //! the app and nothing is written to Factory. The List puts the panel in the Found
 //! column's place; the Wall puts it in a 420 px column at the side.
 //!
-//! The caption box, meta line and channel list are shared with Triage.
+//! Each tab marks a posted (✓) or approved (•) channel, and a line under the count
+//! says where the selected channel stands; Triage, which has the room, lists every
+//! channel instead. The caption box, meta line and channel list are shared with it.
 
 use super::DeckView;
 use super::state::{ChannelState, Draft, DraftChannel, ItemId, Primary};
@@ -49,7 +51,7 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
                 .child(tabs(&draft, copy.id, cx))
                 .child(caption_box(&copy.text))
                 .child(meta_line(view, &id, &draft, &copy))
-                .child(channel_list(&draft, Some(copy.id), cx)),
+                .child(state_line(&copy.state)),
         )
         .child(footer(view, &id, &copy, cx))
         .into_any_element()
@@ -147,6 +149,7 @@ fn tabs(draft: &Draft, active: Channel, cx: &mut Context<DeckView>) -> Div {
     div()
         .flex_none()
         .flex()
+        .flex_wrap()
         .border_b_1()
         .border_color(rgb(RULE))
         .font_family(SANS)
@@ -154,6 +157,11 @@ fn tabs(draft: &Draft, active: Channel, cx: &mut Context<DeckView>) -> Div {
         .children(draft.channels.iter().map(|c| {
             let on = c.id == active;
             let channel = c.id;
+            let mark = match c.state {
+                ChannelState::Posted(_) => Some(("✓", INK)),
+                ChannelState::Approved => Some(("•", ACC)),
+                ChannelState::DraftReady | ChannelState::Drafted => None,
+            };
             div()
                 .id(("deck-post-tab", channel as usize))
                 .relative()
@@ -176,7 +184,18 @@ fn tabs(draft: &Draft, active: Channel, cx: &mut Context<DeckView>) -> Div {
                     )
                 })
                 .hover(|s| s.text_color(rgb(INK)))
+                .flex()
+                .items_center()
+                .gap(px(4.))
                 .child(channel.label())
+                .children(mark.map(|(mark, colour)| {
+                    div()
+                        .font_family(MONO)
+                        .font_weight(FontWeight::NORMAL)
+                        .text_size(px(11.))
+                        .text_color(rgb(colour))
+                        .child(mark)
+                }))
                 .on_click(cx.listener(move |this, _, _, cx| this.set_post_channel(channel, cx)))
         }))
 }
@@ -225,6 +244,19 @@ pub(super) fn meta_line(view: &DeckView, id: &ItemId, draft: &Draft, copy: &Draf
         .when(draft.has_alt, |s| s.child("alt text ✓"))
         .child(div().flex_1())
         .child(right)
+}
+
+/// Where the selected channel stands: "draft ready", "approved", "posted x.com/…".
+fn state_line(state: &ChannelState) -> Div {
+    let posted = matches!(state, ChannelState::Posted(_));
+    div()
+        .flex_none()
+        .map(one_line)
+        .font_family(MONO)
+        .text_size(px(11.5))
+        .line_height(px(16.))
+        .text_color(rgb(if posted { INK } else { MID }))
+        .child(state.label())
 }
 
 /// Each channel and where it stands in `PROMOTION.md`: posted, approved or draft
@@ -313,6 +345,7 @@ fn footer(view: &DeckView, id: &ItemId, copy: &DraftChannel, cx: &mut Context<De
         .pt(px(8.))
         .pb(px(14.))
         .flex()
+        .flex_wrap()
         .items_center()
         .gap(px(12.))
         .when(primary != Primary::CopyText, |s| {

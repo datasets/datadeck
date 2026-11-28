@@ -7,7 +7,7 @@
 use super::DeckView;
 use super::list::{pipe, pipe_marks};
 use super::post::{caption_box, channel_list, meta_line};
-use super::state::{ItemId, Primary, bare_url, primary_action, triage_position};
+use super::state::{ItemId, Primary, bare_url, primary_action, triage_label, triage_position};
 use super::style::*;
 use super::thumbs::{NEXT_THUMB, TRIAGE_THUMB, fit_inside, png_size};
 use crate::factory::{Channel, MineItem, age_label};
@@ -27,7 +27,10 @@ pub(super) fn render(
     let total = triage_position(&view.factory.items, &[]).1;
     let body = match queue.first() {
         Some(&current) => {
-            let height = f32::from(window.viewport_size().height) - CHROME_H - NEXT_H;
+            let size = window.viewport_size();
+            let height = f32::from(size.height) - CHROME_H - NEXT_H;
+            // 700 px, less in a narrow window so the copy keeps its room.
+            let width = CHART_W.min(f32::from(size.width) * 0.55);
             div()
                 .flex_1()
                 .min_h_0()
@@ -38,17 +41,20 @@ pub(super) fn render(
                         .flex_1()
                         .min_h_0()
                         .flex()
-                        .child(chart(view, &view.factory.items[current], height))
+                        .child(chart(view, &view.factory.items[current], width, height))
                         .child(side(view, &view.factory.items[current], cx)),
                 )
                 .child(next_up(view, &queue[1..]))
                 .into_any_element()
         }
         None if view.loading => quiet("Reading Factory…".into()).into_any_element(),
-        None if total == 0 => quiet(
-            "Nothing waits to be posted: no live story has copy ready in PROMOTION.md.".into(),
-        )
-        .into_any_element(),
+        None if total == 0 => quiet("Nothing is waiting to be posted.".into())
+            .child(div().text_color(rgb(DIM)).child(if view.factory.missing {
+                format!("No Factory directory at {}.", view.factory_dir.display())
+            } else {
+                "Live stories with copy ready in PROMOTION.md appear here.".into()
+            }))
+            .into_any_element(),
         None => finished(view.state.triage_skipped.len()).into_any_element(),
     };
     div()
@@ -62,23 +68,27 @@ pub(super) fn render(
 
 /// "To post 1 of 9", the other queues as plain counts, then the keys.
 fn top_strip(view: &DeckView) -> Div {
-    let (k, n) = triage_position(&view.factory.items, &view.state.triage_skipped);
+    let (k, _) = triage_position(&view.factory.items, &view.state.triage_skipped);
+    // The tally's numbers, so the strip and the line above it agree (the queue is
+    // the tally's "with copy ready" group).
     let tally = view.tally();
     strip()
         .child(strip_tab(
             "deck-triage-to-post",
             "To post",
-            format!("{} of {n}", k.min(n)),
+            triage_label(k, tally.copy_ready),
             true,
         ))
         .child(format!("In review {}", tally.review))
         .child(format!("404 pages {}", tally.broken))
         .child(div().flex_1())
-        .child(hint("↵", primary_hint(view)))
-        .child(hint("c", "copy"))
-        .child(hint("→", "skip"))
-        .child(hint("←", "back"))
-        .child(hint("esc", "list"))
+        .when(!view.is_narrow(), |s| {
+            s.child(hint("↵", primary_hint(view)))
+                .child(hint("c", "copy"))
+                .child(hint("→", "skip"))
+                .child(hint("←", "back"))
+                .child(hint("esc", "list"))
+        })
 }
 
 /// What Enter does for the story on screen.
@@ -95,6 +105,9 @@ fn primary_hint(view: &DeckView) -> &'static str {
 
 fn quiet(text: String) -> Div {
     div()
+        .flex()
+        .flex_col()
+        .gap(px(4.))
         .px(px(20.))
         .py(px(16.))
         .font_family(MONO)
@@ -134,8 +147,8 @@ fn finished(skipped: usize) -> Div {
 }
 
 /// The chart whole, centred in a 700 px column with 24 px padding.
-fn chart(view: &DeckView, item: &MineItem, height: f32) -> Div {
-    let bounds = (CHART_W - 48., (height - 48.).max(100.));
+fn chart(view: &DeckView, item: &MineItem, width: f32, height: f32) -> Div {
+    let bounds = ((width - 48.).max(60.), (height - 48.).max(100.));
     let image = item
         .chart
         .as_ref()
@@ -150,7 +163,7 @@ fn chart(view: &DeckView, item: &MineItem, height: f32) -> Div {
                 .child(img(image).size_full().object_fit(ObjectFit::Contain))
         });
     div()
-        .w(px(CHART_W))
+        .w(px(width))
         .flex_none()
         .h_full()
         .p(px(24.))
@@ -249,6 +262,7 @@ fn actions(id: &ItemId, text: &str, channel: Channel, cx: &mut Context<DeckView>
     div()
         .flex_none()
         .flex()
+        .flex_wrap()
         .items_center()
         .gap(px(8.))
         .child(

@@ -65,6 +65,8 @@ const LIST_KEYS: &str = "DeckShell && !DeckSearch && !DatasetInput";
 const SEARCH_HINT: &str = "Search everything, or paste a link to capture it";
 const VIEW_PREFERENCE: &str = "deck-view";
 const TODAY_ENV: &str = "DATADECK_TODAY";
+const NARROW: f32 = 1000.;
+const VERY_NARROW: f32 = 820.;
 /// Coming back to the window reads Factory again when the last read is this old.
 const STALE_AFTER: Duration = Duration::from_secs(60);
 
@@ -117,6 +119,8 @@ pub enum DeckEvent {
 pub struct Startup {
     pub select: Option<String>,
     pub post: bool,
+    /// Open the selected item as Enter would (a capture's panel).
+    pub open: bool,
 }
 
 pub struct DeckView {
@@ -135,6 +139,8 @@ pub struct DeckView {
     pub wall_scroll: UniformListScrollHandle,
     /// Columns in the Wall's last render, for moving up and down the grid.
     pub wall_cols: Cell<usize>,
+    /// The window's width at the last render; narrow windows drop columns and labels.
+    pub width: Cell<f32>,
     /// The Library owns captures, their note editors and note saving.
     library: Entity<LibraryView>,
     search: Entity<UrlInput>,
@@ -189,6 +195,7 @@ impl DeckView {
             found_scroll: UniformListScrollHandle::new(),
             wall_scroll: UniformListScrollHandle::new(),
             wall_cols: Cell::new(5),
+            width: Cell::new(1280.),
             library,
             search,
             focus_note: false,
@@ -244,6 +251,7 @@ impl DeckView {
 
     pub fn set_found(&mut self, found: Vec<FoundItem>, cx: &mut Context<Self>) {
         self.found = found;
+        self.apply_startup(cx);
         if let Some(id) = self.state.capture
             && !self.found.iter().any(|f| f.id == id)
         {
@@ -468,6 +476,7 @@ impl DeckView {
                 },
                 captured: list::captured_day(f),
                 has_image: f.thumbnail.is_some(),
+                capturing: f.status == crate::library_view::FoundStatus::Fetching,
             })
             .collect()
     }
@@ -978,9 +987,7 @@ impl DeckView {
         self.thumbs
             .retain(|(path, _), (time, _)| modified.get(path) == Some(time));
         self.state.prune_triage_skips(&self.factory.items);
-        if let Some(startup) = self.startup.take() {
-            self.apply_startup(startup);
-        }
+        self.apply_startup(cx);
         self.keep_selection();
         self.scroll_to_selection();
         let charts: Vec<PathBuf> = self
@@ -1004,14 +1011,29 @@ impl DeckView {
         cx.notify();
     }
 
-    fn apply_startup(&mut self, startup: Startup) {
-        let Some(select) = startup.select else { return };
-        self.state.selected = ItemId::resolve(&select, &self.factory.items);
-        if self.state.selected.is_none() {
-            self.notice = Some(format!("Nothing named “{select}” to select."));
-        } else if startup.post {
-            self.state.post = self.state.selected.clone().map(PostState::new);
+    /// Applies the command line's selection once both Factory and the inbox have
+    /// been read (a `found:ID` needs the captures).
+    fn apply_startup(&mut self, cx: &mut Context<Self>) {
+        if self.loading || self.loaded_at.is_none() || !self.library.read(cx).is_ready() {
+            return;
         }
+        let Some(startup) = self.startup.take() else {
+            return;
+        };
+        let Some(select) = startup.select else { return };
+        let selected = ItemId::resolve(&select, &self.factory.items).filter(|id| match id {
+            ItemId::Found(found) => self.found_item(*found).is_some(),
+            ItemId::Mine(..) => true,
+        });
+        self.state.selected = selected.clone();
+        match selected {
+            None => self.notice = Some(format!("Nothing named “{select}” to select.")),
+            Some(ItemId::Found(id)) if startup.open => self.open_capture(id, cx),
+            Some(id) if startup.post => self.state.post = Some(PostState::new(id)),
+            Some(_) => {}
+        }
+        self.keep_selection();
+        self.scroll_to_selection();
     }
 
     fn set_mode(&mut self, mode: ViewMode, cx: &mut Context<Self>) {
@@ -1066,9 +1088,19 @@ impl DeckView {
         match self.state.mode {
             ViewMode::List => list::render(self, window, cx),
             ViewMode::Wall => wall::render(self, window, cx),
-            _ if self.factory.missing => self.missing_hint().into_any_element(),
             ViewMode::Triage => triage::render(self, window, cx),
         }
+    }
+
+    /// Below this window width the List drops its live-at column and the tally its
+    /// longer labels.
+    pub fn is_narrow(&self) -> bool {
+        self.width.get() < NARROW
+    }
+
+    /// Below this width the List also drops the grey subtitle.
+    pub fn is_very_narrow(&self) -> bool {
+        self.width.get() < VERY_NARROW
     }
 
     pub(crate) fn missing_hint(&self) -> Div {
@@ -1110,6 +1142,7 @@ impl DeckView {
 impl Render for DeckView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.settle_focus(window, cx);
+        self.width.set(f32::from(window.viewport_size().width));
         // The List swaps its Found column for the Post or capture panel; other views
         // add the panel at the side.
         let side = (self.state.mode != ViewMode::List)
@@ -1179,7 +1212,13 @@ impl Render for DeckView {
                     // Capture phase, so a field inside (the note editor) can take
                     // focus afterwards in its own handler.
                     .capture_any_mouse_down(cx.listener(|this, _, window, _| this.focus(window)))
-                    .child(div().flex_1().min_w_0().child(self.body(window, cx)))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .child(self.body(window, cx)),
+                    )
                     .children(side.map(|panel| {
                         div()
                             .w(px(420.))

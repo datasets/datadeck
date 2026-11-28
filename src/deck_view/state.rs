@@ -363,10 +363,12 @@ pub struct WallFound<'a> {
     pub text: FoundText<'a>,
     pub captured: Option<NaiveDate>,
     pub has_image: bool,
+    /// Still being fetched: shown as an empty cell until its preview arrives.
+    pub capturing: bool,
 }
 
-/// Every Mine item with a chart and every capture with a thumbnail that the search
-/// keeps, newest first, Mine and Found interleaved by date. Items on the same day
+/// Every Mine item with a chart and every capture with a thumbnail (or still being
+/// captured) that the search keeps, newest first, Mine and Found interleaved by date. Items on the same day
 /// keep their order, Mine first; undated items go last.
 pub fn wall_items(
     mine: &[MineItem],
@@ -389,7 +391,9 @@ pub fn wall_items(
             found
                 .iter()
                 .enumerate()
-                .filter(|(_, f)| f.has_image && (!searching || query.matches_found(&f.text)))
+                .filter(|(_, f)| {
+                    (f.has_image || f.capturing) && (!searching || query.matches_found(&f.text))
+                })
                 .map(|(i, f)| (f.captured, WallItem::Found(i))),
         );
     }
@@ -809,6 +813,16 @@ pub fn triage_position(items: &[MineItem], skipped: &[ItemId]) -> (usize, usize)
     (total - left + 1, total)
 }
 
+/// The "To post" count on Triage's strip: "3 of 10", "done" past the end, "0" when
+/// nothing waits.
+pub fn triage_label(position: usize, total: usize) -> String {
+    match total {
+        0 => "0".into(),
+        _ if position > total => "done".into(),
+        _ => format!("{position} of {total}"),
+    }
+}
+
 impl DeckState {
     /// Skips the story on screen. Past the end, starts again from the first.
     pub fn triage_skip(&mut self, items: &[MineItem]) {
@@ -1203,6 +1217,7 @@ mod tests {
             text: found(title, "example.org", &[]),
             captured: day.and_then(|d| NaiveDate::from_ymd_opt(2026, 11, d)),
             has_image,
+            capturing: false,
         }
     }
 
@@ -1245,6 +1260,18 @@ mod tests {
             }
         );
         assert!(wall_items(&[], &[], WallFilter::All, &Query::default()).is_empty());
+
+        // A capture still being fetched has a cell (empty until its preview comes).
+        let mut fetching = captured("new page", Some(28), false);
+        fetching.capturing = true;
+        assert_eq!(
+            wall_items(&[], &[fetching], WallFilter::Found, &Query::default()),
+            [F(0)]
+        );
+        assert_eq!(
+            wall_counts(&[], &[fetching], &Query::default()).imageless,
+            0
+        );
     }
 
     #[test]
@@ -1399,5 +1426,8 @@ mod tests {
         assert!(state.triage_skipped.is_empty());
         assert_eq!(triage_queue(&items, &state.triage_skipped)[0], 0);
         assert!(triage_queue(&[], &[]).is_empty());
+        assert_eq!(triage_label(4, 10), "4 of 10");
+        assert_eq!(triage_label(11, 10), "done");
+        assert_eq!(triage_label(1, 0), "0");
     }
 }

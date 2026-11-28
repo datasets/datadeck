@@ -220,6 +220,11 @@ impl LibraryView {
         window.focus(&self.focus);
     }
 
+    /// Whether the inbox has been read at least once.
+    pub fn is_ready(&self) -> bool {
+        self.ready
+    }
+
     /// The captures, newest first, as the Deck's Found column shows them.
     pub fn found_items(&self) -> Vec<FoundItem> {
         self.entries

@@ -13,6 +13,8 @@ pub struct Launch {
     /// A Mine slug, or `found:ID` for a capture.
     pub select: Option<String>,
     pub post: bool,
+    /// Open the selected item as Enter would: a capture's panel.
+    pub open: bool,
     pub window_size: Option<(f32, f32)>,
     pub print_window_id: bool,
 }
@@ -24,6 +26,7 @@ impl Launch {
             || self.query.is_some()
             || self.select.is_some()
             || self.post
+            || self.open
             || self.window_size.is_some()
             || self.print_window_id
     }
@@ -50,6 +53,7 @@ pub fn parse(args: &[String]) -> Result<Launch, String> {
             "--query" => launch.query = Some(value("--query")?),
             "--select" => launch.select = Some(value("--select")?),
             "--post" => launch.post = true,
+            "--open" => launch.open = true,
             "--window-size" => launch.window_size = Some(window_size(&value("--window-size")?)?),
             "--print-window-id" => launch.print_window_id = true,
             flag if flag.starts_with("--") => return Err(format!("Unknown option {flag}")),
@@ -97,13 +101,13 @@ mod tests {
     #[test]
     fn screenshot_flags_parse_and_mark_the_launch_as_scripted() {
         let launch = parse(&args(
-            "--view wall --query co2 --select arctic-sea-ice --post --window-size 1280x800 --print-window-id",
+            "--view wall --query co2 --select arctic-sea-ice --post --open --window-size 1280x800 --print-window-id",
         ))
         .unwrap();
         assert_eq!(launch.view, Some(ViewMode::Wall));
         assert_eq!(launch.query.as_deref(), Some("co2"));
         assert_eq!(launch.select.as_deref(), Some("arctic-sea-ice"));
-        assert!(launch.post && launch.print_window_id);
+        assert!(launch.post && launch.open && launch.print_window_id);
         assert_eq!(launch.window_size, Some((1280., 800.)));
         assert!(launch.is_scripted());
     }

@@ -15,8 +15,40 @@ const LIVE_VENUES: [&str; 3] = ["datahub-blog", "datahub", "site"];
 /// DataHub statuses meaning the repo's page is up.
 const UP_STATUSES: [&str; 2] = ["live", "listed-in-sitemap"];
 const NOT_DATASET_CLASSES: [&str; 2] = ["tooling", "docs/meta"];
-const ACRONYMS: [&str; 11] = [
-    "ai", "co2", "cpi", "eu", "ev", "gdp", "imo", "iso", "uk", "us", "wti",
+/// Slug words written a set way in short titles (matched lower-case). Words not
+/// listed stay as they are, so "vs" stays lower.
+const WORDS: [(&str, &str); 31] = [
+    ("ai", "AI"),
+    ("atp", "ATP"),
+    ("china", "China"),
+    ("co2", "CO2"),
+    ("covid", "COVID"),
+    ("cpi", "CPI"),
+    ("eu", "EU"),
+    ("ev", "EV"),
+    ("fips", "FIPS"),
+    ("france", "France"),
+    ("gb", "GB"),
+    ("gdp", "GDP"),
+    ("icc", "ICC"),
+    ("imdg", "IMDG"),
+    ("imf", "IMF"),
+    ("imo", "IMO"),
+    ("iso", "ISO"),
+    ("london", "London"),
+    ("nasdaq", "Nasdaq"),
+    ("nyse", "NYSE"),
+    ("owid", "OWID"),
+    ("ppm", "PPM"),
+    ("ppp", "PPP"),
+    ("tesla", "Tesla"),
+    ("uk", "UK"),
+    ("un", "UN"),
+    ("unece", "UNECE"),
+    ("us", "US"),
+    ("usa", "USA"),
+    ("usd", "USD"),
+    ("wti", "WTI"),
 ];
 
 pub fn roll_up(
@@ -251,19 +283,32 @@ fn date(text: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(text.trim(), "%Y-%m-%d").ok()
 }
 
-/// `arctic-sea-ice` → `Arctic sea ice`; known acronyms in capitals (`US measles 2026`).
-fn humanise(slug: &str) -> String {
-    let words: Vec<String> = slug
-        .split(['-', '_'])
-        .filter(|w| !w.is_empty())
-        .map(|w| {
-            if ACRONYMS.contains(&w.to_ascii_lowercase().as_str()) {
-                w.to_ascii_uppercase()
-            } else {
-                w.to_owned()
-            }
-        })
-        .collect();
+/// `arctic-sea-ice` → `Arctic sea ice`: words from [`WORDS`] written their set way
+/// (`us-measles-2026` → `US measles 2026`), `s-and-p` as `S&P`, and the first letter
+/// in capitals.
+pub(super) fn humanise(slug: &str) -> String {
+    let parts: Vec<&str> = slug.split(['-', '_']).filter(|w| !w.is_empty()).collect();
+    let mut words: Vec<String> = Vec::with_capacity(parts.len());
+    let mut i = 0;
+    while i < parts.len() {
+        let lower = |n: usize| parts.get(i + n).map(|w| w.to_ascii_lowercase());
+        if (lower(0), lower(1), lower(2))
+            == (Some("s".into()), Some("and".into()), Some("p".into()))
+        {
+            words.push("S&P".into());
+            i += 3;
+            continue;
+        }
+        let word = parts[i];
+        let lower = word.to_ascii_lowercase();
+        words.push(
+            WORDS
+                .iter()
+                .find(|(key, _)| *key == lower)
+                .map_or_else(|| word.to_owned(), |(_, set)| (*set).to_owned()),
+        );
+        i += 1;
+    }
     let mut text = words.join(" ");
     if let Some(first) = text.get(..1) {
         let upper = first.to_ascii_uppercase();

@@ -1219,6 +1219,7 @@ Deck and screenshot options (these leave your preferences unchanged):
   --query TEXT             Start with this search
   --select SLUG            Select a story or dataset slug, or found:ID for a capture
   --post                   Open the Post panel for the selected item
+  --open                   Open the selected capture's panel, as Enter would
   --window-size WxH        Window size in points, such as 1280x800
   --print-window-id        Print `window-id: N` for `screencapture -l N` (macOS)
 
@@ -1412,6 +1413,7 @@ fn startup(launch: &launch::Launch) -> deck_view::Startup {
     deck_view::Startup {
         select: launch.select.clone(),
         post: launch.post,
+        open: launch.open,
     }
 }
 

@@ -43,7 +43,7 @@ pub(super) fn render(
 }
 
 fn column() -> Div {
-    div().h_full().min_w_0().flex().flex_col()
+    div().h_full().min_w_0().overflow_hidden().flex().flex_col()
 }
 
 /// The column title (`.h`): Plex Sans 600 15 px with a mono aside.
@@ -206,8 +206,11 @@ fn group_header(
         .text_size(px(11.))
         .line_height(px(14.))
         .text_color(rgb(MID))
+        .overflow_hidden()
         .child(
             div()
+                .min_w_0()
+                .map(one_line)
                 .font_weight(FontWeight::MEDIUM)
                 .child(if group == MineGroup::Fine {
                     "Other matches"
@@ -215,9 +218,9 @@ fn group_header(
                     group.label()
                 }),
         )
-        .child(div().text_color(rgb(DIM)).child(count))
+        .child(div().flex_none().text_color(rgb(DIM)).child(count))
         .child(div().flex_1())
-        .when(ix == 0, |s| s.child(column_labels()))
+        .when(ix == 0, |s| s.child(column_labels(!view.is_narrow())))
         .when(capped && !view.query().is_active(), |s| {
             s.child(
                 div()
@@ -236,8 +239,9 @@ fn group_header(
         .into_any_element()
 }
 
-fn column_labels() -> Div {
+fn column_labels(live_at: bool) -> Div {
     div()
+        .flex_none()
         .flex()
         .gap(px(12.))
         .text_color(rgb(DIM))
@@ -248,7 +252,9 @@ fn column_labels() -> Div {
                 .justify_center()
                 .child("posted"),
         )
-        .child(div().w(px(LIVE_AT_W)).flex().justify_end().child("live at"))
+        .when(live_at, |s| {
+            s.child(div().w(px(LIVE_AT_W)).flex().justify_end().child("live at"))
+        })
         .child(div().w(px(AGE_W)).flex().justify_end().child("chg"))
 }
 
@@ -259,6 +265,7 @@ fn item_row(view: &DeckView, item: &MineItem, cx: &mut Context<DeckView>) -> Any
     let posted = posted_label(item);
     selectable(row_key(&id), selected, id, cx)
         .h(px(ROW))
+        .overflow_hidden()
         .items_center()
         .gap(px(12.))
         .px(px(20.))
@@ -284,26 +291,32 @@ fn item_row(view: &DeckView, item: &MineItem, cx: &mut Context<DeckView>) -> Any
                 .font_weight(FontWeight::MEDIUM)
                 .child(marked(item.short.clone(), &view.query())),
         )
-        .child(
-            div()
-                .flex_1()
-                .min_w(px(40.))
-                .map(one_line)
-                .text_size(px(12.5))
-                .text_color(rgb(if hot_reason { ACC } else { MID }))
-                .child(subtitle(item)),
-        )
+        // Narrow windows drop the live-at column first, then the subtitle.
+        .when(!view.is_very_narrow(), |s| {
+            s.child(
+                div()
+                    .flex_1()
+                    .min_w(px(40.))
+                    .map(one_line)
+                    .text_size(px(12.5))
+                    .text_color(rgb(if hot_reason { ACC } else { MID }))
+                    .child(subtitle(item)),
+            )
+        })
+        .when(view.is_very_narrow(), |s| s.child(div().flex_1()))
         .child(
             mono_cell(POSTED_W)
                 .justify_center()
                 .text_color(rgb(if posted.is_some() { ACC } else { DIM }))
                 .child(posted.unwrap_or_else(|| "—".into())),
         )
-        .child(
-            mono_cell(LIVE_AT_W)
-                .justify_end()
-                .child(one_line(div().min_w_0()).child(live_at(item))),
-        )
+        .when(!view.is_narrow(), |s| {
+            s.child(
+                mono_cell(LIVE_AT_W)
+                    .justify_end()
+                    .child(one_line(div().min_w_0()).child(live_at(item))),
+            )
+        })
         .child(
             mono_cell(AGE_W).justify_end().child(
                 item.updated

@@ -22,10 +22,11 @@ pub(super) fn bar(view: &DeckView, window: &mut Window, cx: &mut Context<DeckVie
         .border_color(rgb(INK))
         .child(brand())
         .child(search(view, window, cx))
-        .child(switch(view.state.mode, cx))
+        // In a narrow window the key hints go, so the search field keeps its room.
+        .child(switch(view.state.mode, !view.is_narrow(), cx))
         .child(
             plain_button("deck-open-file", "Open file")
-                .child(key_hint("⌘O"))
+                .when(!view.is_narrow(), |s| s.child(key_hint("⌘O")))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(DeckEvent::OpenFile))),
         )
 }
@@ -72,7 +73,7 @@ fn search(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> i
 }
 
 /// List / Wall / Triage (`.seg`): ink border, the current view filled with ink.
-fn switch(current: ViewMode, cx: &mut Context<DeckView>) -> impl IntoElement {
+fn switch(current: ViewMode, hints: bool, cx: &mut Context<DeckView>) -> impl IntoElement {
     div()
         .flex_none()
         .flex()
@@ -96,14 +97,16 @@ fn switch(current: ViewMode, cx: &mut Context<DeckView>) -> impl IntoElement {
                 .bg(rgb(if on { INK } else { PAPER }))
                 .text_color(rgb(if on { PAPER } else { MID }))
                 .child(mode.label())
-                .child(
-                    div()
-                        .font_family(MONO)
-                        .font_weight(FontWeight::NORMAL)
-                        .text_size(px(11.))
-                        .opacity(0.6)
-                        .child(mode.key_hint()),
-                )
+                .when(hints, |s| {
+                    s.child(
+                        div()
+                            .font_family(MONO)
+                            .font_weight(FontWeight::NORMAL)
+                            .text_size(px(11.))
+                            .opacity(0.6)
+                            .child(mode.key_hint()),
+                    )
+                })
                 .on_click(cx.listener(move |this, _, _, cx| this.set_mode(mode, cx)))
         }))
 }
@@ -118,15 +121,24 @@ pub(super) fn tally(view: &DeckView, cx: &mut Context<DeckView>) -> AnyElement {
         return results(view).into_any_element();
     }
     let t = view.tally();
+    let (narrow, very_narrow) = (view.is_narrow(), view.is_very_narrow());
     line()
         .child(count(t.stories, "stories", false))
         .child(count(t.live, "live", false))
         .child(copy_ready(t.copy_ready, t.posted))
         .child(count(t.review, "in review", false))
         .child(div().flex_1())
-        .child(count(t.repos, "repos", false))
-        .child(count(t.broken, "return 404 on DataHub", true))
-        .child(count(t.found, "found", false))
+        .when(!very_narrow, |s| s.child(count(t.repos, "repos", false)))
+        .child(count(
+            t.broken,
+            if narrow {
+                "return 404"
+            } else {
+                "return 404 on DataHub"
+            },
+            true,
+        ))
+        .when(!very_narrow, |s| s.child(count(t.found, "found", false)))
         .into_any_element()
 }
 
@@ -139,6 +151,7 @@ fn line() -> Div {
         .gap(px(26.))
         .px(px(20.))
         .pb(px(7.))
+        .overflow_hidden()
         .border_b_1()
         .border_color(rgb(RULE))
         .font_family(MONO)
@@ -169,14 +182,16 @@ fn results(view: &DeckView) -> Div {
         .child(count(mine, "mine", false))
         .child(count(found, "found", false))
         .child(div().flex_1())
-        .child(
-            div()
-                .flex()
-                .items_end()
-                .gap(px(8.))
-                .child(label_text("narrow with", DIM))
-                .child(label_text("mine: found: is:review is:unposted is:404", INK)),
-        )
+        .when(!view.is_narrow(), |s| {
+            s.child(
+                div()
+                    .flex()
+                    .items_end()
+                    .gap(px(8.))
+                    .child(label_text("narrow with", DIM))
+                    .child(label_text("mine: found: is:review is:unposted is:404", INK)),
+            )
+        })
 }
 
 /// "↵ Capture datahub.io/core/gold-prices": what Enter does with a link.

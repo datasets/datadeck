@@ -97,6 +97,7 @@ pub fn strip() -> Div {
         .text_size(px(11.5))
         .text_color(rgb(MID))
         .whitespace_nowrap()
+        .overflow_hidden()
 }
 
 /// One strip tab: "All charts 15". The active tab is ink with a 2 px accent

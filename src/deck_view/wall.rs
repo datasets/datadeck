@@ -3,7 +3,7 @@
 //! follows the width (cells of at least 256 px); rows are a `uniform_list`.
 
 use super::DeckView;
-use super::list::{Mark, found_age, pipe, pipe_marks, posted_label};
+use super::list::{Mark, found_age, pipe, pipe_marks, posted_label, status_label};
 use super::state::{ItemId, WallFilter, WallItem};
 use super::style::*;
 use super::thumbs::{WALL_THUMB, fit_inside, png_size};
@@ -117,14 +117,8 @@ fn empty(view: &DeckView) -> Div {
             WallFilter::Found => {
                 "No captures with a preview yet. Paste a link with ⌘V to pin one here.".to_owned()
             }
-            _ if view.factory.missing => format!(
-                "No charts yet: Factory is missing at {}, and no capture has a preview.",
-                view.factory_dir.display()
-            ),
-            _ => {
-                "No charts yet. Items with a chart or a preview appear here; the rest stay in List."
-                    .to_owned()
-            }
+            WallFilter::Mine => "Charts from your stories appear here.".to_owned(),
+            WallFilter::All => "Charts from your stories and captures appear here.".to_owned(),
         }
     };
     div()
@@ -157,10 +151,12 @@ fn render_cell(
         }
         WallItem::Found(i) => {
             let item = &view.found[i];
-            let image = item
-                .thumbnail
-                .clone()
-                .map(|image| picture(image, bounds, true));
+            // Still being captured: a ruled empty cell naming the host until the
+            // preview arrives.
+            let image = Some(match item.thumbnail.clone() {
+                Some(image) => picture(image, bounds, true),
+                None => pending(item, bounds),
+            });
             (image, item.title.clone(), found_meta(view, item))
         }
     };
@@ -234,6 +230,26 @@ fn picture(image: Arc<Image>, bounds: (f32, f32), framed: bool) -> Div {
         .h(px(h))
         .when(framed, |s| s.border_1().border_color(rgb(RULE)))
         .child(img(image).size_full().object_fit(ObjectFit::Contain))
+}
+
+fn pending(item: &FoundItem, bounds: (f32, f32)) -> Div {
+    div()
+        .w(px(bounds.0))
+        .h(px(bounds.1))
+        .flex_none()
+        .flex()
+        .flex_col()
+        .items_center()
+        .justify_center()
+        .gap(px(2.))
+        .border_1()
+        .border_color(rgb(RULE))
+        .bg(rgb(WASH))
+        .font_family(MONO)
+        .text_size(px(11.))
+        .text_color(rgb(DIM))
+        .child(div().max_w_full().map(one_line).child(item.host.clone()))
+        .children(status_label(item.status))
 }
 
 fn meta() -> Div {

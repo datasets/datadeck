@@ -239,6 +239,7 @@ fn footer(item: &FoundItem, cx: &mut Context<DeckView>) -> Div {
     div()
         .pt(px(4.))
         .flex()
+        .flex_wrap()
         .gap(px(8.))
         .child(
             plain_button("deck-capture-open", "Open page ↗")
