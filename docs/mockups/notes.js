@@ -64,8 +64,7 @@ window.NOTES = {
     '<li>Empty, capture-in-progress, posted, outbox and failure states are not mocked yet. They follow the pick.</li>' +
     '<li>Search stays different in each direction (two columns, palette, filtered wall) so you can compare.</li></ul></div></div>',
   reco: '<p style="margin-top:0"><b>Build a blend on B’s structure in a light palette.</b> Mine is B’s status board (Review, Live, Posted columns, groups by what needs you, inspector on the right) with A’s chart thumbnails in the rows. Found is a uniform grid of C’s chart-first cards. Search is B’s ⌘K palette, which also captures a pasted link. Post lives in the inspector, and D’s triage deck is the home screen whenever something is waiting to be posted, under C’s status sentence. Use the light paper palette with one accent rather than dark: your charts are drawn on white and sit naturally on paper, it continues the viewer’s look, and it avoids the dark dev-tool look that both reviewers called generic. Everything in the blend is a fixed-height list, a uniform grid or a side panel, so it is straightforward in GPUI. Colours and type stay provisional until <span class="mono">docs/brand.md</span> lands.</p>',
-  decisions: '<ol><li><b>Direction.</b> Recommended: the blend above (B’s structure, A’s rows, C’s cards and sentence, D as home). Alternatives: B as drawn, or A as drawn if you want the least change.</li>' +
-    '<li><b>Light or dark.</b> Recommended: light first, dark later as a theme. Pick dark if the site’s brand goes dark.</li>' +
-    '<li><b>Is the triage deck the home?</b> Recommended: yes while anything is waiting to be posted, otherwise open on Mine.</li></ol>' +
-    '<p>After the pick: one combined mockup of the chosen blend with the missing states, then DESIGN.md.</p>'
+  decisions: '<ol><li><b>Direction.</b> Asked: blend on B’s structure. <b>Answer:</b> A’s design, with C’s layout and D’s triage as switchable views.</li>' +
+    '<li><b>Light or dark.</b> <b>Answer:</b> light; no dark mode.</li>' +
+    '<li><b>Is the triage deck the home?</b> <b>Answer:</b> no. It is a view to switch to; the List or the Wall makes the better home.</li></ol>'
 };

@@ -4,7 +4,19 @@ Three directions for the new DataDeck shell (Mine, Found, Post), plus one Post-f
 
 Open [index.html](index.html) for the side-by-side page: feel, before, information architecture, references, the directions, GPUI checks, critique and recommendation.
 
-## Recommendation
+## Decision (2026-11-28)
+
+Rufus chose **A's design with three switchable views**: List (A's ledger, the first-run home), Wall (C's charts-only layout redrawn in A's style) and Triage (D's one-at-a-time deck in A's style). Light only, no dark mode. Not C's look: no warm background, no rounded corners, more monospace. Live mockup: [chosen.html](chosen.html). Written up in [DESIGN.md](../../DESIGN.md), section "The Deck".
+
+| List | Wall | Triage |
+| --- | --- | --- |
+| ![List](shots/chosen-1.png) | ![Wall](shots/chosen-2.png) | ![Triage](shots/chosen-3.png) |
+
+Search and Post stay as drawn in A: [search](shots/a-ledger-2.png), [post](shots/a-ledger-3.png).
+
+Keep this folder. [index.html](index.html) is the reference for how the direction was reached: feel, references, the four options, critique and the decision.
+
+## Recommendation (before the decision)
 
 Build a blend on B's structure in a light palette. Mine is B's status board (Review, Live and Posted columns, groups by what needs you, inspector on the right) with A's chart thumbnails in the rows. Found is a uniform grid of C's chart-first cards. Search is B's ⌘K palette, which also captures a pasted link. Post lives in the inspector, and D's triage deck is the home screen whenever something is waiting to be posted, under C's status sentence. Light paper with one accent rather than dark: the charts are drawn on white and sit naturally on paper, it continues the viewer's look, and it avoids the dark dev-tool look both reviewers called generic. Everything in the blend is a fixed-height list, a uniform grid or a side panel, so it is straightforward in GPUI. Colours and type stay provisional until `docs/brand.md` lands on branch `site`.
 

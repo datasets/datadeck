@@ -44,7 +44,25 @@ th { font: 500 12px "Plex Mono", monospace; color: #5c5c58; }
 <body>
 <main>
 <h1>DataDeck: the deck, in three directions and one wildcard</h1>
-<p class="sub">Design brief page for bead <span class="mono">datadeck-a7j</span>, 28 November 2026. Mine, Found and Post, mocked with real Factory data. Pick one, or a blend.</p>
+<p class="sub">Design brief page for bead <span class="mono">datadeck-a7j</span>, 28 November 2026. Mine, Found and Post, mocked with real Factory data. A direction has been chosen; this page is kept as the reference for how.</p>
+
+<h2 style="margin-top:36px">Decision (28 November 2026)</h2>
+<div class="box">
+<p style="margin-top:0"><b>Chosen: A’s design, with three switchable views.</b> Light, white and ink with one raspberry accent, IBM Plex with mono carrying the chrome, square corners and 1px rules. No dark mode. Not C’s look.</p>
+<ul>
+<li><b>List</b> (<span class="mono">⌘1</span>): A’s ledger. Opens here on first run; after that the app reopens the last view used.</li>
+<li><b>Wall</b> (<span class="mono">⌘2</span>): C’s layout in A’s style. Charts only, as a contact sheet.</li>
+<li><b>Triage</b> (<span class="mono">⌘3</span>): D’s one-at-a-time deck in A’s style, for when you want to work through what is waiting.</li>
+<li>Search and Post stay as drawn in A (screens 2 and 3 of <a href="a-ledger.html">a-ledger.html</a>).</li>
+</ul>
+<p>Rufus’s words: “A is really nice … in terms of the color, the feel, I just really like it.” “I don’t think we need a dark mode and it complicates things.” On C: “Definitely not C, like this kind of generic background color, the rounded edges … we want to be much more monospace as we’ve been.” On C’s layout: “you should be able to switch that kind of layout where you only see graphs. I think that’s really cool.” On D: “I like the triage kind of thing … I’d like to switch to triage if I need to.”</p>
+<p style="margin-bottom:0">Written up in <a href="../../DESIGN.md">DESIGN.md</a>, section “The Deck”. Live mockup: <a href="chosen.html">chosen.html</a>. Sections 1 to 9 below are the record of how we got here and stay as reference.</p>
+</div>
+<div class="cols" style="margin-top:20px">
+<figure><a href="shots/chosen-1.png"><img src="shots/chosen-1.png" alt="Chosen direction, List view"></a><figcaption><b>List.</b> Mine grouped by what needs you, Found beside it.</figcaption></figure>
+<figure><a href="shots/chosen-2.png"><img src="shots/chosen-2.png" alt="Chosen direction, Wall view"></a><figcaption><b>Wall.</b> Every item that has a chart, Mine and Found together.</figcaption></figure>
+<figure><a href="shots/chosen-3.png"><img src="shots/chosen-3.png" alt="Chosen direction, Triage view"></a><figcaption><b>Triage.</b> One item at a time: Post, Queue or Skip.</figcaption></figure>
+</div>
 
 <h2>1. The feel</h2>
 <p class="feel">Quiet command.</p>
@@ -100,10 +118,10 @@ th { font: 500 12px "Plex Mono", monospace; color: #5c5c58; }
 <h2>7. Critique</h2>
 <div id="crit"></div>
 
-<h2>8. Recommendation</h2>
+<h2>8. Recommendation (before the decision)</h2>
 <div class="box" id="reco"></div>
 
-<h2>9. Decisions needed</h2>
+<h2>9. Decisions asked</h2>
 <div id="decisions"></div>
 </main>
 <script src="notes.js"></script>
