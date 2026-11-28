@@ -244,6 +244,7 @@ impl Deck {
                 this.focus.focus(window);
                 cx.notify();
             }
+            UrlEvent::Changed(_) => {}
         })
         .detach();
         let focus = cx.focus_handle();
@@ -285,12 +286,22 @@ impl Deck {
             .detach();
         }
         let library = cx.new(library_view::LibraryView::new);
-        cx.subscribe(&library, |s, _, event, cx| {
-            let library_view::LibraryEvent::OpenData(source) = event;
-            s.load(source.clone(), None, cx);
+        cx.subscribe(&library, |s, _, event, cx| match event {
+            library_view::LibraryEvent::OpenData(source) => s.load(source.clone(), None, cx),
+            library_view::LibraryEvent::Captured(id) => {
+                s.deck.update(cx, |deck, cx| deck.captured(*id, cx));
+            }
+            library_view::LibraryEvent::CaptureFailed(error) => {
+                if s.deck_open {
+                    s.deck.update(cx, |deck, cx| {
+                        deck.set_notice(format!("Could not save the link: {error}"), cx)
+                    });
+                }
+            }
         })
         .detach();
-        let deck = cx.new(|cx| DeckView::new(state, startup, cx));
+        let deck_library = library.clone();
+        let deck = cx.new(|cx| DeckView::new(state, startup, deck_library, cx));
         cx.subscribe_in(&deck, window, Self::deck_event).detach();
         cx.observe(&library, |s, library, cx| {
             let found = library.read(cx).found_items();
@@ -405,18 +416,25 @@ impl Deck {
             return;
         };
 
-        if !capture::clipboard_table(&text) {
-            if let Some(item) = web_links::capture_text(&text) {
-                self.capture_bookmark(item, cx);
+        match capture::classify_paste(&text) {
+            capture::Pasted::Capture(item) | capture::Pasted::DataLink(item) => {
+                self.capture_link(item, cx);
                 return;
             }
-            if self.library_open
-                && self
-                    .library
-                    .update(cx, |v, cx| v.append_note(&text, window, cx))
+            capture::Pasted::Note if self.deck_open => {
+                self.deck
+                    .update(cx, |deck, cx| deck.paste_text(&text, window, cx));
+                return;
+            }
+            capture::Pasted::Note
+                if self.library_open
+                    && self
+                        .library
+                        .update(cx, |v, cx| v.append_note(&text, window, cx)) =>
             {
                 return;
             }
+            _ => {}
         }
         self.link_probe = None;
         self.leave_library(cx);

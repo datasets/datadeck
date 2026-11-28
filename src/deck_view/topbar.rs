@@ -1,5 +1,6 @@
 //! The 56 px top bar (brand, search, view switch, Open file) and the tally line.
 
+use super::state::{self, MineRow};
 use super::style::*;
 use super::{DeckEvent, DeckView, FocusSearch, ViewMode};
 use gpui::{prelude::*, *};
@@ -7,7 +8,6 @@ use gpui::{prelude::*, *};
 const BAR_HEIGHT: f32 = 56.;
 /// Room for the macOS traffic lights, which `main.rs` places at (15, 20).
 const TRAFFIC_LIGHT_INSET: f32 = if cfg!(target_os = "macos") { 84. } else { 16. };
-const SEARCH_HINT: &str = "Search everything, or paste a link to capture it";
 
 pub(super) fn bar(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> Div {
     div()
@@ -45,13 +45,14 @@ fn brand() -> impl IntoElement {
         .child("DataDeck")
 }
 
-/// A placeholder until the search package: it takes focus (⌘K) and shows the hint.
+/// The search field (`DeckSearch`): ⌘K focuses it, typing filters both columns,
+/// Esc clears, Enter or Down moves to the results, and a single link is captured.
 fn search(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> impl IntoElement {
-    let on = view.search_focus.is_focused(window);
+    let on = view.search.read(cx).is_focused(window);
+    let typed = !view.state.query.is_empty();
     div()
         .id("deck-search")
         .key_context("DeckSearch")
-        .track_focus(&view.search_focus)
         .flex_1()
         .min_w_0()
         .h(px(36.))
@@ -61,15 +62,13 @@ fn search(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> i
         .px(px(12.))
         .border_1()
         .rounded(px(RADIUS))
-        .bg(rgb(if on { PAPER } else { WASH }))
-        .border_color(rgb(if on { INK } else { RULE }))
+        .bg(rgb(if on || typed { PAPER } else { WASH }))
+        .border_color(rgb(if on || typed { INK } else { RULE }))
         .font_family(MONO)
-        .text_size(px(14.))
-        .text_color(rgb(DIM))
         .cursor_text()
         .on_click(cx.listener(|this, _, window, cx| this.focus_search(&FocusSearch, window, cx)))
-        .child(div().flex_1().min_w_0().truncate().child(SEARCH_HINT))
-        .child(key_hint("⌘K"))
+        .child(div().flex_1().min_w_0().child(view.search.clone()))
+        .child(key_hint(if typed { "esc" } else { "⌘K" }))
 }
 
 /// List / Wall / Triage (`.seg`): ink border, the current view filled with ink.
@@ -109,9 +108,29 @@ fn switch(current: ViewMode, cx: &mut Context<DeckView>) -> impl IntoElement {
         }))
 }
 
-/// One line of counts (`.tally`): numerals 20 px medium, labels 13 px mono.
-pub(super) fn tally(view: &DeckView) -> impl IntoElement {
+/// One line of counts (`.tally`): numerals 20 px medium, labels 13 px mono. While
+/// searching it becomes the results line, or says what Enter will capture.
+pub(super) fn tally(view: &DeckView, cx: &mut Context<DeckView>) -> AnyElement {
+    if let Some(link) = view.search_link() {
+        return capture_line(&link.url, cx).into_any_element();
+    }
+    if view.query().is_active() {
+        return results(view).into_any_element();
+    }
     let t = view.tally();
+    line()
+        .child(count(t.stories, "stories", false))
+        .child(count(t.live, "live", false))
+        .child(copy_ready(t.copy_ready, t.posted))
+        .child(count(t.review, "in review", false))
+        .child(div().flex_1())
+        .child(count(t.repos, "repos", false))
+        .child(count(t.broken, "return 404 on DataHub", true))
+        .child(count(t.found, "found", false))
+        .into_any_element()
+}
+
+fn line() -> Div {
     div()
         .flex_none()
         .h(px(48.))
@@ -125,14 +144,79 @@ pub(super) fn tally(view: &DeckView) -> impl IntoElement {
         .font_family(MONO)
         .text_size(px(13.))
         .text_color(rgb(MID))
-        .child(count(t.stories, "stories", false))
-        .child(count(t.live, "live", false))
-        .child(copy_ready(t.copy_ready, t.posted))
-        .child(count(t.review, "in review", false))
+}
+
+/// "5 results for “co2” · 3 mine · 2 found", then the filter words.
+fn results(view: &DeckView) -> Div {
+    let mine = view
+        .mine_rows()
+        .iter()
+        .filter(|r| matches!(r, MineRow::Item(_)))
+        .count();
+    let found = view.visible_found().len();
+    line()
+        .child(
+            div()
+                .flex()
+                .items_end()
+                .gap(px(8.))
+                .child(numeral(mine + found, INK))
+                .child(label_text(
+                    &format!("results for “{}”", view.state.query.trim()),
+                    MID,
+                )),
+        )
+        .child(count(mine, "mine", false))
+        .child(count(found, "found", false))
         .child(div().flex_1())
-        .child(count(t.repos, "repos", false))
-        .child(count(t.broken, "return 404 on DataHub", true))
-        .child(count(t.found, "found", false))
+        .child(
+            div()
+                .flex()
+                .items_end()
+                .gap(px(8.))
+                .child(label_text("narrow with", DIM))
+                .child(label_text("mine: found: is:review is:unposted is:404", INK)),
+        )
+}
+
+/// "↵ Capture datahub.io/core/gold-prices": what Enter does with a link.
+fn capture_line(url: &str, cx: &mut Context<DeckView>) -> Stateful<Div> {
+    let link = state::bare_url(url);
+    line()
+        .id("deck-capture-hint")
+        .cursor_pointer()
+        .child(
+            div()
+                .flex()
+                .items_end()
+                .gap(px(8.))
+                .min_w_0()
+                .child(
+                    div()
+                        .text_size(px(20.))
+                        .line_height(px(24.))
+                        .text_color(rgb(ACC))
+                        .child("↵"),
+                )
+                .child(label_text("Capture", ACC))
+                .child(
+                    div()
+                        .min_w_0()
+                        .map(one_line)
+                        .line_height(px(18.))
+                        .text_color(rgb(INK))
+                        .child(link),
+                ),
+        )
+        .child(div().flex_1())
+        .child(label_text("press Enter to save this link to Found", DIM))
+        .on_click(cx.listener(|this, _, _, cx| {
+            if let Some(link) = this.search_link() {
+                this.search
+                    .update(cx, |f, cx| f.set_text(String::new(), cx));
+                cx.emit(DeckEvent::Capture(link));
+            }
+        }))
 }
 
 fn count(value: usize, label: &str, hot: bool) -> Div {

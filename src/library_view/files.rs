@@ -101,7 +101,7 @@ impl LibraryView {
         .detach();
     }
 
-    pub(super) fn open_markdown(&mut self, id: i64, cx: &mut Context<Self>) {
+    pub fn open_markdown(&mut self, id: i64, cx: &mut Context<Self>) {
         self.flush_notes(cx);
         if let Some(entry) = self.entries.iter().find(|e| e.item.id == id) {
             cx.open_with_system(&entry.item.path);

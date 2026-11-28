@@ -167,9 +167,64 @@ pub fn clipboard_table(text: &str) -> bool {
     })
 }
 
+/// What pasted (or dropped) text becomes.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Pasted {
+    /// A web page to save to Found.
+    Capture(Capture),
+    /// A link to a data file: saved to Found and previewed in the viewer.
+    DataLink(Capture),
+    /// Copied cells or delimited text: opened in the viewer.
+    Table,
+    /// Other text: a note for the open capture, or a search.
+    Note,
+    Nothing,
+}
+
+pub fn classify_paste(text: &str) -> Pasted {
+    if text.trim().is_empty() {
+        return Pasted::Nothing;
+    }
+    if clipboard_table(text) {
+        return Pasted::Table;
+    }
+    match capture_text(text) {
+        Some(capture)
+            if crate::web_links::web_url(&capture.url)
+                .is_some_and(|url| crate::web_links::looks_like_table(&url)) =>
+        {
+            Pasted::DataLink(capture)
+        }
+        Some(capture) => Pasted::Capture(capture),
+        None => Pasted::Note,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pasted_text_becomes_a_capture_a_data_preview_a_table_or_a_note() {
+        let page = "https://datahub.io/core/gold-prices";
+        assert_eq!(
+            classify_paste(page),
+            Pasted::Capture(Capture {
+                url: page.into(),
+                note: String::new()
+            })
+        );
+        let csv = "https://datahub.io/core/gold-prices/_r/-/data/monthly.csv";
+        assert!(matches!(classify_paste(csv), Pasted::DataLink(c) if c.url == csv));
+        assert!(matches!(
+            classify_paste("Gold since 1833 https://example.org/gold.CSV"),
+            Pasted::DataLink(c) if c.note == "Gold since 1833"
+        ));
+        assert_eq!(classify_paste("year,price\n2020,1770\n"), Pasted::Table);
+        assert_eq!(classify_paste("a\tb"), Pasted::Table);
+        assert_eq!(classify_paste("Remember the 1980 peak"), Pasted::Note);
+        assert_eq!(classify_paste("  \n "), Pasted::Nothing);
+    }
 
     #[test]
     fn extracts_one_link_and_retains_the_note_and_query_string() {

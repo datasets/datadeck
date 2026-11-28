@@ -1,7 +1,8 @@
 //! Deck view state. No gpui here, so it can be unit tested with plain `#[test]`.
 
-use crate::factory::{Channel, MineGroup, MineItem, MineKind};
+use crate::factory::{Channel, MineGroup, MineItem, MineKind, Stage};
 use std::collections::HashSet;
+use std::ops::Range;
 
 /// The List's Mine groups, in order. `Fine` items appear only in search.
 pub const LIST_GROUPS: [MineGroup; 4] = [
@@ -94,23 +95,220 @@ pub fn group_cap(group: MineGroup) -> Option<usize> {
 
 /// Mine rows for the List: each non-empty group's heading, then its items (capped
 /// unless the group is in `show_all`). Items keep their order within a group.
-pub fn mine_rows(items: &[MineItem], show_all: &HashSet<MineGroup>) -> Vec<MineRow> {
+///
+/// With an active query only matching items are listed, no group is capped, and
+/// `Fine` items appear too (under "Other matches").
+pub fn mine_rows(items: &[MineItem], query: &Query, show_all: &HashSet<MineGroup>) -> Vec<MineRow> {
+    let searching = query.is_active();
+    let groups: &[MineGroup] = if searching {
+        &MineGroup::ALL
+    } else {
+        &LIST_GROUPS
+    };
     let mut rows = Vec::new();
-    for group in LIST_GROUPS {
+    for &group in groups {
         let members: Vec<usize> = (0..items.len())
-            .filter(|&i| items[i].group == group)
+            .filter(|&i| items[i].group == group && (!searching || query.matches_mine(&items[i])))
             .collect();
         if members.is_empty() {
             continue;
         }
         let shown = match group_cap(group) {
-            Some(cap) if !show_all.contains(&group) => cap,
+            Some(cap) if !searching && !show_all.contains(&group) => cap,
             _ => members.len(),
         };
         rows.push(MineRow::Header(group, members.len()));
         rows.extend(members.into_iter().take(shown).map(MineRow::Item));
     }
     rows
+}
+
+/// Which column a `mine:` or `found:` filter keeps.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scope {
+    Mine,
+    Found,
+}
+
+/// `is:` filters. They describe Factory items, so any of them hides Found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IsFilter {
+    Review,
+    Unposted,
+    NotFound,
+    Live,
+}
+
+impl IsFilter {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "review" => Some(Self::Review),
+            "unposted" => Some(Self::Unposted),
+            "404" => Some(Self::NotFound),
+            "live" => Some(Self::Live),
+            _ => None,
+        }
+    }
+
+    fn keeps(self, item: &MineItem) -> bool {
+        match self {
+            Self::Review => item.stage == Some(Stage::Review),
+            Self::Live => item.stage == Some(Stage::Live),
+            Self::NotFound => item.broken,
+            Self::Unposted => item
+                .promotion
+                .as_ref()
+                .is_some_and(|p| !p.channels.is_empty() && p.posted_count() < p.channels.len()),
+        }
+    }
+}
+
+/// A parsed search: lower-case words that must all match, plus filters.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Query {
+    pub words: Vec<String>,
+    pub scope: Option<Scope>,
+    pub filters: Vec<IsFilter>,
+}
+
+/// Splits the search text into words and filters: `mine:`, `found:`, `is:review`,
+/// `is:unposted`, `is:404`, `is:live`. `mine:co2` is `mine:` plus the word `co2`;
+/// an unknown `is:` value is searched as a word.
+pub fn parse_query(text: &str) -> Query {
+    let mut query = Query::default();
+    for token in text.split_whitespace() {
+        let token = token.to_lowercase();
+        let rest = if let Some(rest) = token.strip_prefix("mine:") {
+            query.scope = Some(Scope::Mine);
+            rest
+        } else if let Some(rest) = token.strip_prefix("found:") {
+            query.scope = Some(Scope::Found);
+            rest
+        } else if let Some(filter) = token.strip_prefix("is:").and_then(IsFilter::parse) {
+            if !query.filters.contains(&filter) {
+                query.filters.push(filter);
+            }
+            ""
+        } else {
+            &token
+        };
+        if !rest.is_empty() {
+            query.words.push(rest.to_owned());
+        }
+    }
+    query
+}
+
+impl Query {
+    pub fn is_active(&self) -> bool {
+        !self.words.is_empty() || self.scope.is_some() || !self.filters.is_empty()
+    }
+
+    fn words_in(&self, fields: &[&str]) -> bool {
+        let haystack = fields.join("\n").to_lowercase();
+        self.words
+            .iter()
+            .all(|word| haystack.contains(word.as_str()))
+    }
+
+    /// Title, short title, slug, description, reason and live URL.
+    pub fn matches_mine(&self, item: &MineItem) -> bool {
+        self.scope != Some(Scope::Found)
+            && self.filters.iter().all(|f| f.keeps(item))
+            && self.words_in(&[
+                &item.title,
+                &item.short,
+                &item.slug,
+                &item.desc,
+                &item.reason,
+                item.url.as_deref().unwrap_or_default(),
+                item.live_at.as_deref().unwrap_or_default(),
+            ])
+    }
+
+    /// Title, host, data file names and note.
+    pub fn matches_found(&self, found: &FoundText) -> bool {
+        if self.scope == Some(Scope::Mine) || !self.filters.is_empty() {
+            return false;
+        }
+        let mut fields = vec![found.title, found.host, found.note];
+        fields.extend(found.files.iter().map(|f| file_name(f)));
+        self.words_in(&fields)
+    }
+
+    /// Byte ranges of `text` that match a search word, merged, for highlighting.
+    pub fn highlights(&self, text: &str) -> Vec<Range<usize>> {
+        // ASCII lower-casing keeps byte offsets aligned with `text`.
+        let lower = text.to_ascii_lowercase();
+        let mut ranges: Vec<Range<usize>> = Vec::new();
+        for word in &self.words {
+            let word = word.to_ascii_lowercase();
+            if word.is_empty() {
+                continue;
+            }
+            let mut from = 0;
+            while let Some(at) = lower[from..].find(&word) {
+                let start = from + at;
+                ranges.push(start..start + word.len());
+                from = start + word.len();
+            }
+        }
+        ranges.sort_by_key(|r| r.start);
+        let mut merged: Vec<Range<usize>> = Vec::new();
+        for range in ranges {
+            match merged.last_mut() {
+                Some(last) if range.start <= last.end => last.end = last.end.max(range.end),
+                _ => merged.push(range),
+            }
+        }
+        merged
+    }
+}
+
+/// The searchable text of one Found capture (kept free of gpui types).
+#[derive(Clone, Copy, Debug)]
+pub struct FoundText<'a> {
+    pub title: &'a str,
+    pub host: &'a str,
+    pub files: &'a [String],
+    pub note: &'a str,
+}
+
+/// Positions of the captures that match `query` (all of them when it is empty).
+pub fn found_hits(found: &[FoundText], query: &Query) -> Vec<usize> {
+    (0..found.len())
+        .filter(|&i| !query.is_active() || query.matches_found(&found[i]))
+        .collect()
+}
+
+/// The last path segment of a file URL or path, without query or fragment.
+pub fn file_name(file: &str) -> &str {
+    let path = file.split(['?', '#']).next().unwrap_or(file);
+    let path = path.trim_end_matches('/');
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// Whether the search text is a link to capture rather than a search: one web
+/// address (optionally with a note after a full `https://` URL).
+pub fn search_capture(text: &str) -> Option<crate::capture::Capture> {
+    let text = text.trim();
+    let single = !text.chars().any(char::is_whitespace) || text.contains("://");
+    let has_filter = text
+        .split_whitespace()
+        .any(|t| t.starts_with("mine:") || t.starts_with("found:") || t.starts_with("is:"));
+    if !single || has_filter {
+        return None;
+    }
+    crate::capture::capture_text(text)
+}
+
+/// `host/path` of a URL without the scheme or a trailing slash, for labels.
+pub fn bare_url(url: &str) -> String {
+    url.trim()
+        .trim_start_matches("https://")
+        .trim_start_matches("http://")
+        .trim_end_matches('/')
+        .to_owned()
 }
 
 /// The selectable Mine items in row order, with their row index.
@@ -146,6 +344,8 @@ pub struct DeckState {
     pub query: String,
     pub selected: Option<ItemId>,
     pub post: Option<PostState>,
+    /// The Found capture shown in the capture panel (List's right column).
+    pub capture: Option<i64>,
     /// Capped groups the user expanded with "show all".
     pub show_all: HashSet<MineGroup>,
 }
@@ -286,22 +486,26 @@ mod tests {
     #[test]
     fn mine_rows_group_in_order_cap_long_groups_and_hide_fine() {
         let items = sample();
-        let rows = mine_rows(&items, &HashSet::new());
+        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
         assert_eq!(rows[0], MineRow::Header(MineGroup::CopyReadyUnposted, 1));
         assert_eq!(rows[1], MineRow::Item(0));
         assert_eq!(rows[2], MineRow::Header(MineGroup::Stuck, 1));
         assert_eq!(rows[4], MineRow::Header(MineGroup::Datasets, 10));
         assert_eq!(rows.len(), 5 + 8);
         assert!(!rows.contains(&MineRow::Item(2)));
-        let all = mine_rows(&items, &HashSet::from([MineGroup::Datasets]));
+        let all = mine_rows(
+            &items,
+            &Query::default(),
+            &HashSet::from([MineGroup::Datasets]),
+        );
         assert_eq!(all.len(), 5 + 10);
-        assert!(mine_rows(&[], &HashSet::new()).is_empty());
+        assert!(mine_rows(&[], &Query::default(), &HashSet::new()).is_empty());
     }
 
     #[test]
     fn selection_moves_over_items_skipping_headers_and_stops_at_the_ends() {
         let items = sample();
-        let rows = mine_rows(&items, &HashSet::new());
+        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
         let found = [7, 9];
         let mut state = DeckState::default();
         state.ensure_selection(&rows, &items, &found);
@@ -320,7 +524,7 @@ mod tests {
     #[test]
     fn columns_toggle_between_mine_and_found() {
         let items = sample();
-        let rows = mine_rows(&items, &HashSet::new());
+        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
         let found = [7, 9];
         let mut state = DeckState::default();
         state.ensure_selection(&rows, &items, &found);
@@ -349,5 +553,140 @@ mod tests {
             Some(ItemId::Mine(MineKind::Story, "arctic-sea-ice".into()))
         );
         assert_eq!(ItemId::resolve("missing", &items), None);
+    }
+
+    #[test]
+    fn queries_split_into_words_and_filters() {
+        let q = parse_query("  CO2 is:review mine:peak is:nonsense is:review ");
+        assert_eq!(q.words, ["co2", "peak", "is:nonsense"]);
+        assert_eq!(q.scope, Some(Scope::Mine));
+        assert_eq!(q.filters, [IsFilter::Review]);
+        let q = parse_query("found: is:404 is:live is:unposted");
+        assert_eq!(q.scope, Some(Scope::Found));
+        assert_eq!(
+            q.filters,
+            [IsFilter::NotFound, IsFilter::Live, IsFilter::Unposted]
+        );
+        assert!(q.words.is_empty() && q.is_active());
+        assert!(!parse_query("   ").is_active());
+    }
+
+    #[test]
+    fn search_lists_every_matching_item_uncapped_including_fine() {
+        let mut items = sample();
+        items[2].title = "Hidden gem".into();
+        for (n, item) in items.iter_mut().enumerate().skip(3) {
+            item.desc = format!("Dataset number {n}");
+        }
+        let rows = mine_rows(&items, &parse_query("gem"), &HashSet::new());
+        assert_eq!(
+            rows,
+            [MineRow::Header(MineGroup::Fine, 1), MineRow::Item(2)]
+        );
+        let rows = mine_rows(&items, &parse_query("dataset NUMBER"), &HashSet::new());
+        assert_eq!(rows[0], MineRow::Header(MineGroup::Datasets, 10));
+        assert_eq!(rows.len(), 11);
+        assert!(mine_rows(&items, &parse_query("found:"), &HashSet::new()).is_empty());
+        assert!(mine_rows(&items, &parse_query("gem zebra"), &HashSet::new()).is_empty());
+    }
+
+    #[test]
+    fn filters_pick_stage_posting_and_broken_pages() {
+        let mut items = sample();
+        items[1].stage = Some(Stage::Review);
+        items[3].broken = true;
+        let only = |q: &str| -> Vec<String> {
+            mine_rows(&items, &parse_query(q), &HashSet::new())
+                .into_iter()
+                .filter_map(|r| match r {
+                    MineRow::Item(i) => Some(items[i].slug.clone()),
+                    MineRow::Header(..) => None,
+                })
+                .collect()
+        };
+        assert_eq!(only("is:review"), ["b"]);
+        assert_eq!(only("is:404"), ["d0"]);
+        assert!(only("is:unposted").is_empty());
+        assert!(only("is:live").is_empty());
+    }
+
+    fn found(
+        title: &'static str,
+        host: &'static str,
+        files: &'static [String],
+    ) -> FoundText<'static> {
+        FoundText {
+            title,
+            host,
+            files,
+            note: "",
+        }
+    }
+
+    #[test]
+    fn co2_finds_the_fixture_stories_datasets_and_captures() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/factory");
+        let factory =
+            crate::factory::load(&dir, chrono::NaiveDate::from_ymd_opt(2026, 11, 28).unwrap());
+        let query = parse_query("co2");
+        let rows = mine_rows(&factory.items, &query, &HashSet::new());
+        let slugs: Vec<&str> = rows
+            .iter()
+            .filter_map(|r| match r {
+                MineRow::Item(i) => Some(factory.items[*i].slug.as_str()),
+                MineRow::Header(..) => None,
+            })
+            .collect();
+        assert!(slugs.contains(&"china-co2-peak"), "{slugs:?}");
+        assert!(slugs.contains(&"co2-ppm"), "{slugs:?}");
+        assert!(!slugs.contains(&"arctic-sea-ice"));
+        // Posts are not Mine items, so the post about CO2 data is not listed.
+        assert!(slugs.iter().all(|s| s.contains("co2")), "{slugs:?}");
+
+        static ATMOSPHERIC: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
+            vec!["https://datahub.io/core/co2-ppm/_r/-/data/co2-mm-mlo.csv".into()]
+        });
+        static EMISSIONS: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
+            vec!["https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv".into()]
+        });
+        static TEMPERATURE: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
+            vec!["https://datahub.io/core/global-temp/_r/-/data/annual.csv".into()]
+        });
+        let captures = [
+            found("Global temperature time series", "datahub.io", &TEMPERATURE),
+            found("Carbon dioxide emissions", "ourworldindata.org", &EMISSIONS),
+            found("Atmospheric carbon dioxide", "datahub.io", &ATMOSPHERIC),
+            found("Gapminder data", "www.gapminder.org", &[]),
+        ];
+        assert_eq!(found_hits(&captures, &query), [1, 2]);
+        assert_eq!(found_hits(&captures, &parse_query("datahub")), [0, 2]);
+        assert!(found_hits(&captures, &parse_query("co2 mine:")).is_empty());
+        assert!(found_hits(&captures, &parse_query("is:review")).is_empty());
+        assert_eq!(found_hits(&captures, &Query::default()), [0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn highlights_cover_each_match_once() {
+        let query = parse_query("co2 c");
+        assert_eq!(query.highlights("China CO2 peak"), [0..1, 6..9]);
+        assert!(parse_query("zz").highlights("China").is_empty());
+        assert_eq!(file_name("https://x.org/a/co2-mm.csv?raw=1"), "co2-mm.csv");
+    }
+
+    #[test]
+    fn a_single_link_in_the_search_field_is_a_capture_not_a_search() {
+        let link = search_capture("https://datahub.io/core/gold-prices").unwrap();
+        assert_eq!(link.url, "https://datahub.io/core/gold-prices");
+        assert!(search_capture("datahub.io/core/gold-prices").is_some());
+        assert_eq!(
+            search_capture("https://example.org/a nice chart")
+                .unwrap()
+                .note,
+            "nice chart"
+        );
+        assert!(search_capture("co2 datahub.io").is_none());
+        assert!(search_capture("co2").is_none());
+        assert!(search_capture("mine: https://example.org").is_none());
+        assert_eq!(bare_url("https://datahub.io/core/x/"), "datahub.io/core/x");
     }
 }

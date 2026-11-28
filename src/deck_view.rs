@@ -2,6 +2,7 @@
 //! items (Mine) and captures (Found). Each view lives in its own file and draws into
 //! the body via `render(&DeckView, window, cx)`.
 
+mod capture;
 mod list;
 mod post;
 pub mod state;
@@ -12,11 +13,12 @@ mod triage;
 mod wall;
 
 use crate::factory::{self, Factory, MineItem};
-use crate::library_view::FoundItem;
+use crate::library_view::{FoundItem, LibraryView};
+use crate::source::{UrlEvent, UrlInput};
 use crate::web_links;
 use chrono::NaiveDate;
 use gpui::{prelude::*, *};
-use state::{DeckState, ItemId, MineRow, PostState, ViewMode};
+use state::{DeckState, FoundText, ItemId, MineRow, PostState, Query, ViewMode};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -34,13 +36,17 @@ actions!(
         SelectNext,
         SelectPrevious,
         SwitchColumn,
-        OpenSelected
+        OpenSelected,
+        Back,
+        ResultsFromSearch
     ]
 );
 
 const CONTEXT: &str = "DeckShell";
-/// Plain keys that move around the lists; the search field (`DeckSearch`) keeps them.
-const LIST_KEYS: &str = "DeckShell && !DeckSearch";
+/// Plain keys that move around the lists; the search field (`DeckSearch`) and the
+/// note editor (both `DatasetInput`) keep them for typing.
+const LIST_KEYS: &str = "DeckShell && !DeckSearch && !DatasetInput";
+const SEARCH_HINT: &str = "Search everything, or paste a link to capture it";
 const VIEW_PREFERENCE: &str = "deck-view";
 const TODAY_ENV: &str = "DATADECK_TODAY";
 
@@ -63,16 +69,17 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("right", SwitchColumn, Some(LIST_KEYS)),
         KeyBinding::new("tab", SwitchColumn, Some(LIST_KEYS)),
         KeyBinding::new("enter", OpenSelected, Some(LIST_KEYS)),
+        // Text fields handle Escape first; the note editor lets it through to close
+        // the capture panel.
+        KeyBinding::new("escape", Back, context),
+        KeyBinding::new("down", ResultsFromSearch, Some("DeckSearch")),
     ]);
 }
 
-// OpenData and Capture are emitted by the search and capture packages.
-#[allow(dead_code)]
 pub enum DeckEvent {
     /// Open a file path or URL in the viewer.
     OpenData(String),
-    /// Show a capture's notes.
-    OpenFound(i64),
+    /// Save a link typed or pasted into the search field.
     Capture(web_links::Capture),
     OpenFile,
 }
@@ -97,7 +104,13 @@ pub struct DeckView {
     pub focus: FocusHandle,
     pub mine_scroll: UniformListScrollHandle,
     pub found_scroll: UniformListScrollHandle,
-    search_focus: FocusHandle,
+    /// The Library owns captures, their note editors and note saving.
+    library: Entity<LibraryView>,
+    search: Entity<UrlInput>,
+    /// Focus the capture panel's note editor as soon as it exists.
+    focus_note: bool,
+    /// Focus to move on the next render (search events arrive without a window).
+    focus_list: bool,
     startup: Option<Startup>,
     notice: Option<String>,
     load_task: Option<Task<()>>,
@@ -114,7 +127,20 @@ impl Focusable for DeckView {
 }
 
 impl DeckView {
-    pub fn new(state: DeckState, startup: Startup, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        state: DeckState,
+        startup: Startup,
+        library: Entity<LibraryView>,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let query = state.query.clone();
+        let search = cx.new(|cx| {
+            let mut field = UrlInput::search(SEARCH_HINT, cx);
+            field.set_text(query, cx);
+            field
+        });
+        cx.subscribe(&search, |this, _, event, cx| this.search_event(event, cx))
+            .detach();
         let mut view = Self {
             state,
             factory: Factory::default(),
@@ -125,7 +151,10 @@ impl DeckView {
             focus: cx.focus_handle(),
             mine_scroll: UniformListScrollHandle::new(),
             found_scroll: UniformListScrollHandle::new(),
-            search_focus: cx.focus_handle(),
+            library,
+            search,
+            focus_note: false,
+            focus_list: false,
             startup: Some(startup),
             notice: None,
             load_task: None,
@@ -147,21 +176,178 @@ impl DeckView {
 
     pub fn set_found(&mut self, found: Vec<FoundItem>, cx: &mut Context<Self>) {
         self.found = found;
+        if let Some(id) = self.state.capture
+            && !self.found.iter().any(|f| f.id == id)
+        {
+            self.state.capture = None;
+        }
         self.keep_selection();
         cx.notify();
+    }
+
+    pub fn set_notice(&mut self, notice: String, cx: &mut Context<Self>) {
+        self.notice = Some(notice);
+        cx.notify();
+    }
+
+    /// The parsed search. A link waiting to be captured is not a search, so the
+    /// lists stay as they are under the "↵ Capture" line.
+    pub fn query(&self) -> Query {
+        if self.search_link().is_some() {
+            return Query::default();
+        }
+        state::parse_query(&self.state.query)
+    }
+
+    /// The link Enter in the search field would capture, if the text is one.
+    pub fn search_link(&self) -> Option<web_links::Capture> {
+        state::search_capture(&self.state.query)
+    }
+
+    /// Positions in `found` of the captures the search shows (all without a query).
+    pub fn visible_found(&self) -> Vec<usize> {
+        let texts: Vec<FoundText> = self
+            .found
+            .iter()
+            .map(|f| FoundText {
+                title: &f.title,
+                host: &f.host,
+                files: &f.files,
+                note: &f.note,
+            })
+            .collect();
+        state::found_hits(&texts, &self.query())
+    }
+
+    pub fn found_item(&self, id: i64) -> Option<&FoundItem> {
+        self.found.iter().find(|f| f.id == id)
+    }
+
+    /// A link was saved (pasted, dropped or typed): show it at the top of Found,
+    /// selected, with its note open for typing or dictation.
+    pub fn captured(&mut self, id: i64, cx: &mut Context<Self>) {
+        // Read the Library now: its change notification may not have reached us yet.
+        self.found = self.library.read(cx).found_items();
+        if !self.state.query.is_empty() {
+            self.search
+                .update(cx, |field, cx| field.set_text(String::new(), cx));
+            self.state.query.clear();
+        }
+        self.state.selected = Some(ItemId::Found(id));
+        self.open_capture(id, cx);
+        self.scroll_to_selection();
+        cx.notify();
+    }
+
+    /// Shows a capture in the right column with its note editor focused.
+    pub fn open_capture(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.state.post = None;
+        self.state.capture = Some(id);
+        self.library
+            .update(cx, |library, cx| library.open_note(id, cx));
+        self.focus_note = true;
+        cx.notify();
+    }
+
+    fn close_capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.library
+            .update(cx, |library, cx| library.flush_notes(cx));
+        self.state.capture = None;
+        self.focus_note = false;
+        window.focus(&self.focus);
+        self.scroll_to_selection();
+        cx.notify();
+    }
+
+    /// Esc: close the capture panel, else the Post panel, else clear the search.
+    fn back(&mut self, _: &Back, window: &mut Window, cx: &mut Context<Self>) {
+        if self.state.capture.is_some() {
+            self.close_capture(window, cx);
+        } else if self.state.post.is_some() {
+            self.state.post = None;
+            cx.notify();
+        } else if !self.state.query.is_empty() {
+            self.search
+                .update(cx, |field, cx| field.set_text(String::new(), cx));
+            window.focus(&self.focus);
+        }
+    }
+
+    /// Pasted text that is not a link: a note for the open capture, else a search.
+    pub fn paste_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(id) = self.state.capture
+            && self.library.read(cx).note_editor(id).is_some()
+        {
+            self.library
+                .update(cx, |library, cx| library.append_note(text, window, cx));
+            return;
+        }
+        let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        self.search.update(cx, |field, cx| field.set_text(line, cx));
+        self.search.read(cx).focus(window, cx);
+    }
+
+    pub fn open_markdown(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.library
+            .update(cx, |library, cx| library.open_markdown(id, cx));
+    }
+
+    pub fn retry_details(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.library
+            .update(cx, |library, cx| library.retry_details(id, cx));
+    }
+
+    fn search_event(&mut self, event: &UrlEvent, cx: &mut Context<Self>) {
+        match event {
+            UrlEvent::Changed(text) => {
+                if *text == self.state.query {
+                    return;
+                }
+                self.state.query.clone_from(text);
+                self.keep_selection();
+                self.mine_scroll.scroll_to_item(0, ScrollStrategy::Top);
+                self.found_scroll.scroll_to_item(0, ScrollStrategy::Top);
+            }
+            UrlEvent::Open(text) => match state::search_capture(text) {
+                Some(link) => {
+                    self.search
+                        .update(cx, |field, cx| field.set_text(String::new(), cx));
+                    cx.emit(DeckEvent::Capture(link));
+                }
+                None => self.first_result(),
+            },
+            UrlEvent::Cancel => {
+                self.search
+                    .update(cx, |field, cx| field.set_text(String::new(), cx));
+                self.focus_list = true;
+            }
+        }
+        cx.notify();
+    }
+
+    /// Moves from the search field to the first result.
+    fn first_result(&mut self) {
+        self.state.selected = None;
+        self.keep_selection();
+        self.scroll_to_selection();
+        self.focus_list = true;
     }
 
     pub fn tally(&self) -> factory::Tally {
         factory::tally(&self.factory.items, self.found.len())
     }
 
-    /// The List's Mine rows for the current `show_all`.
+    /// The List's Mine rows for the current search and `show_all`.
     pub fn mine_rows(&self) -> Vec<MineRow> {
-        state::mine_rows(&self.factory.items, &self.state.show_all)
+        state::mine_rows(&self.factory.items, &self.query(), &self.state.show_all)
     }
 
+    /// The ids of the captures the Found column shows, in order.
     pub fn found_ids(&self) -> Vec<i64> {
-        self.found.iter().map(|f| f.id).collect()
+        self.visible_found()
+            .into_iter()
+            .map(|i| self.found[i].id)
+            .collect()
     }
 
     pub fn mine_item(&self, id: &ItemId) -> Option<&MineItem> {
@@ -225,10 +411,10 @@ impl DeckView {
         cx.notify();
     }
 
-    /// Opens an item: a story's live page, a dataset's DataHub page, a capture's notes.
+    /// Opens an item: a story's live page, a dataset's DataHub page, a capture's panel.
     pub fn open(&mut self, id: &ItemId, cx: &mut Context<Self>) {
         match id {
-            ItemId::Found(found) => cx.emit(DeckEvent::OpenFound(*found)),
+            ItemId::Found(found) => self.open_capture(*found, cx),
             ItemId::Mine(..) => match self.mine_item(id).and_then(|i| i.url.clone()) {
                 Some(url) => cx.open_url(&url),
                 None => {
@@ -345,8 +531,34 @@ impl DeckView {
     }
 
     fn focus_search(&mut self, _: &FocusSearch, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&self.search_focus);
+        self.search.read(cx).focus(window, cx);
         cx.notify();
+    }
+
+    fn results_from_search(
+        &mut self,
+        _: &ResultsFromSearch,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.first_result();
+        window.focus(&self.focus);
+        self.focus_list = false;
+        cx.notify();
+    }
+
+    /// Moves focus asked for by events that arrived without a window.
+    fn settle_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.focus_list) {
+            window.focus(&self.focus);
+        }
+        if self.focus_note
+            && let Some(id) = self.state.capture
+            && let Some(editor) = self.library.read(cx).note_editor(id)
+        {
+            self.focus_note = false;
+            editor.focus_handle(cx).focus(window);
+        }
     }
 
     fn body(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -396,9 +608,20 @@ impl DeckView {
 
 impl Render for DeckView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // The List swaps its Found column for the Post panel; other views add it at the side.
-        let post = (self.state.post.is_some() && self.state.mode != ViewMode::List)
-            .then(|| post::render(self, window, cx));
+        self.settle_focus(window, cx);
+        // The List swaps its Found column for the Post or capture panel; other views
+        // add the panel at the side.
+        let side = (self.state.mode != ViewMode::List)
+            .then(|| {
+                if self.state.post.is_some() {
+                    Some(post::render(self, window, cx))
+                } else {
+                    self.state
+                        .capture
+                        .map(|_| capture::render(self, window, cx))
+                }
+            })
+            .flatten();
         div()
             .size_full()
             .flex()
@@ -413,13 +636,19 @@ impl Render for DeckView {
             .on_action(cx.listener(|s, _: &ShowWall, _, cx| s.set_mode(ViewMode::Wall, cx)))
             .on_action(cx.listener(|s, _: &ShowTriage, _, cx| s.set_mode(ViewMode::Triage, cx)))
             .on_action(cx.listener(Self::focus_search))
+            // The viewer binds ⌘K window-wide to Query; on the Deck it means search.
+            .on_action(
+                cx.listener(|s, _: &crate::ShowQuery, w, cx| s.focus_search(&FocusSearch, w, cx)),
+            )
             .on_action(cx.listener(|s, _: &ReloadFactory, _, cx| s.load_factory(cx)))
             .on_action(cx.listener(|s, _: &SelectNext, _, cx| s.move_selection(1, cx)))
             .on_action(cx.listener(|s, _: &SelectPrevious, _, cx| s.move_selection(-1, cx)))
             .on_action(cx.listener(|s, _: &SwitchColumn, _, cx| s.switch_column(cx)))
             .on_action(cx.listener(|s, _: &OpenSelected, _, cx| s.open_selected(cx)))
+            .on_action(cx.listener(Self::back))
+            .on_action(cx.listener(Self::results_from_search))
             .child(topbar::bar(self, window, cx))
-            .child(topbar::tally(self))
+            .child(topbar::tally(self, cx))
             .children(self.notice_line(cx))
             .child(
                 div()
@@ -427,12 +656,11 @@ impl Render for DeckView {
                     .flex_1()
                     .min_h_0()
                     .flex()
-                    .on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(|this, _, window, _| this.focus(window)),
-                    )
+                    // Capture phase, so a field inside (the note editor) can take
+                    // focus afterwards in its own handler.
+                    .capture_any_mouse_down(cx.listener(|this, _, window, _| this.focus(window)))
                     .child(div().flex_1().min_w_0().child(self.body(window, cx)))
-                    .children(post.map(|panel| {
+                    .children(side.map(|panel| {
                         div()
                             .w(px(420.))
                             .flex_none()

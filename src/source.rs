@@ -101,6 +101,8 @@ pub fn bind_keys(cx: &mut App) {
 pub enum UrlEvent {
     Open(String),
     Cancel,
+    /// The text changed (search fields only).
+    Changed(String),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -109,6 +111,8 @@ enum Purpose {
     Query,
     Field(&'static str),
     Capture,
+    /// The Deck's search field: borderless, live `Changed` events, Enter always submits.
+    Search(&'static str),
 }
 
 pub struct UrlInput {
@@ -181,6 +185,23 @@ impl UrlInput {
         }
     }
 
+    pub fn search(hint: &'static str, cx: &mut Context<Self>) -> Self {
+        Self {
+            purpose: Purpose::Search(hint),
+            ..Self::new(cx)
+        }
+    }
+
+    pub fn is_focused(&self, window: &Window) -> bool {
+        self.focus.is_focused(window)
+    }
+
+    fn changed(&self, cx: &mut Context<Self>) {
+        if matches!(self.purpose, Purpose::Search(_)) {
+            cx.emit(UrlEvent::Changed(self.text.clone()));
+        }
+    }
+
     fn capture_commit(
         &mut self,
         utf16: Option<Range<usize>>,
@@ -226,6 +247,7 @@ impl UrlInput {
         self.anchor = self.caret;
         self.error = None;
         self.marked = None;
+        self.changed(cx);
         cx.notify();
     }
 
@@ -285,6 +307,7 @@ impl UrlInput {
         self.layout = None;
         self.error = None;
         self.select(range.start + text.len(), false, cx);
+        self.changed(cx);
         range.start..self.caret
     }
 
@@ -314,7 +337,11 @@ impl UrlInput {
                     cx.notify();
                 }
             }
-        } else if !value.is_empty() || matches!(self.purpose, Purpose::Field(_) | Purpose::Capture)
+        } else if !value.is_empty()
+            || matches!(
+                self.purpose,
+                Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
+            )
         {
             cx.emit(UrlEvent::Open(value.to_owned()));
         }
@@ -429,8 +456,14 @@ impl Render for UrlInput {
         let (hint, verb) = match self.purpose {
             Purpose::Url => ("https://example.org/data.parquet", "Open"),
             Purpose::Query => ("Ask about the data or write SQL…", "Run"),
-            Purpose::Field(hint) => (hint, ""),
+            Purpose::Field(hint) | Purpose::Search(hint) => (hint, ""),
             Purpose::Capture => ("Paste a link…", ""),
+        };
+        let search = matches!(self.purpose, Purpose::Search(_));
+        let (text_size, hint_colour) = if search {
+            (px(14.), 0x9a9a94)
+        } else {
+            (px(13.), 0x777777)
         };
         let canvas = canvas(
             |_, _, _| (),
@@ -452,7 +485,7 @@ impl Render for UrlInput {
                         len: display.len(),
                         font: style.font(),
                         color: rgb(if editor.text.is_empty() {
-                            0x777777
+                            hint_colour
                         } else {
                             0x242424
                         })
@@ -463,7 +496,7 @@ impl Render for UrlInput {
                     };
                     let line = window
                         .text_system()
-                        .shape_line(display, px(13.), &[run], None);
+                        .shape_line(display, text_size, &[run], None);
                     let caret_x = line.x_for_index(editor.caret);
                     let width = (bounds.size.width - px(2.)).max(px(1.));
                     editor.scroll_x = editor
@@ -551,6 +584,7 @@ impl Render for UrlInput {
                 Purpose::Query => "query-editor",
                 Purpose::Field(hint) => hint,
                 Purpose::Capture => "library-link-input",
+                Purpose::Search(_) => "deck-search-input",
             })
             .key_context("DatasetInput")
             .track_focus(&self.focus)
@@ -584,7 +618,10 @@ impl Render for UrlInput {
             .flex()
             .flex_col()
             .when(
-                !matches!(self.purpose, Purpose::Field(_) | Purpose::Capture),
+                !matches!(
+                    self.purpose,
+                    Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
+                ),
                 |s| {
                     s.px_4()
                         .py(px(4.))
@@ -609,14 +646,20 @@ impl Render for UrlInput {
                             .h(px(28.))
                             .px_2()
                             .overflow_hidden()
-                            .rounded_sm()
-                            .bg(rgb(0xffffff))
-                            .border_1()
-                            .border_color(rgb(if focused { 0x8e8e8e } else { 0xcfcfcf }))
+                            .when(!search, |s| {
+                                s.rounded_sm()
+                                    .bg(rgb(0xffffff))
+                                    .border_1()
+                                    .border_color(rgb(if focused { 0x8e8e8e } else { 0xcfcfcf }))
+                            })
+                            .when(search, |s| s.px_0())
                             .child(field),
                     )
                     .when(
-                        !matches!(self.purpose, Purpose::Field(_) | Purpose::Capture),
+                        !matches!(
+                            self.purpose,
+                            Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
+                        ),
                         |s| s.child(cancel).child(button),
                     ),
             )

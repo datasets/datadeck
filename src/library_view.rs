@@ -16,11 +16,23 @@ pub fn bind_keys(cx: &mut App) {
     ]);
 }
 
+/// Whether a capture's title, thumbnail and data files are still being fetched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FoundStatus {
+    Ready,
+    Fetching,
+    /// The page could not be read; the capture keeps its link and note.
+    Unavailable,
+}
+
 /// One capture for the Deck's Found column.
 #[derive(Clone)]
 pub struct FoundItem {
     pub id: i64,
+    /// The page title, or `host/path` until it is known.
     pub title: String,
+    pub url: String,
+    pub status: FoundStatus,
     pub host: String,
     /// Milliseconds since the epoch.
     pub captured_at: Option<i64>,
@@ -34,6 +46,10 @@ pub struct FoundItem {
 
 pub enum LibraryEvent {
     OpenData(String),
+    /// A capture was saved (new or repeated); its id.
+    Captured(i64),
+    /// Saving a capture failed; the message says why.
+    CaptureFailed(String),
 }
 
 struct Entry {
@@ -81,10 +97,17 @@ impl Entry {
         entry
     }
 
-    fn found_item(&self) -> FoundItem {
+    fn found_item(&self, status: FoundStatus) -> FoundItem {
+        let title = if self.item.title.is_empty() {
+            crate::deck_view::state::bare_url(&self.item.url)
+        } else {
+            self.item.title.clone()
+        };
         FoundItem {
             id: self.item.id,
-            title: self.title().to_owned(),
+            title,
+            url: self.item.url.clone(),
+            status,
             host: self.host.clone(),
             captured_at: self.item.captured_at,
             files: self.item.files.clone(),
@@ -199,13 +222,37 @@ impl LibraryView {
 
     /// The captures, newest first, as the Deck's Found column shows them.
     pub fn found_items(&self) -> Vec<FoundItem> {
-        self.entries.iter().map(Entry::found_item).collect()
+        self.entries
+            .iter()
+            .map(|entry| {
+                let status = match self.preview_states.get(&entry.item.id) {
+                    Some(PreviewState::Fetching(_)) => FoundStatus::Fetching,
+                    Some(PreviewState::Unavailable) => FoundStatus::Unavailable,
+                    None => FoundStatus::Ready,
+                };
+                entry.found_item(status)
+            })
+            .collect()
     }
 
-    /// Shows one capture's notes, as selecting it in the list does.
-    pub fn open_capture(&mut self, id: i64, cx: &mut Context<Self>) {
+    /// Selects a capture for the Deck's capture panel so its note editor is ready,
+    /// without taking focus (the Deck focuses the editor itself).
+    pub fn open_note(&mut self, id: i64, cx: &mut Context<Self>) {
         self.filter = None;
         self.show(id, cx);
+        self.focus_note = false;
+    }
+
+    /// The note editor of the selected capture, once `open_note` has prepared it.
+    pub fn note_editor(&self, id: i64) -> Option<Entity<crate::notes_editor::NotesEditor>> {
+        (self.selected == Some(id))
+            .then(|| self.notes.get(&id).map(|n| n.editor.clone()))
+            .flatten()
+    }
+
+    /// Fetches a capture's title, thumbnail and data files again.
+    pub fn retry_details(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.enrich(id, cx);
     }
 
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
@@ -312,6 +359,7 @@ impl LibraryView {
         cx.subscribe(&input, |this, _, event, cx| match event {
             UrlEvent::Open(_) => this.save_form(cx),
             UrlEvent::Cancel => this.cancel(cx),
+            UrlEvent::Changed(_) => {}
         })
         .detach();
         input
@@ -429,8 +477,12 @@ impl LibraryView {
                             this.refresh(cx);
                         }
                         this.enrich(id, cx);
+                        cx.emit(LibraryEvent::Captured(id));
                     }
-                    Err(err) => this.message = Some(err),
+                    Err(err) => {
+                        cx.emit(LibraryEvent::CaptureFailed(err.clone()));
+                        this.message = Some(err);
+                    }
                 }
                 cx.notify();
             });
