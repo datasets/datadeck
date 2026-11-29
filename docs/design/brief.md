@@ -114,3 +114,9 @@ Follow-up from Rufus (2026-11-29): "the original demo had this cool animation…
 ## Rufus rereads the original build (2026-11-29, after the reboot)
 
 His words: "the more i look at it the better i think it is actually. 'everything your own or found in one deck'… it's pretty brilliant actually as a first pass… also in the design. super clean the animation… i'm not saying go with it but i'm saying it is actually very good." So the original build is the bar: any new direction is shown side by side with it and has to beat it. Its headline idea ("the data you own and the data you find") is now the narrative's headline ([core-narrative.md](core-narrative.md)).
+
+## Mark and wordmark chosen (2026-11-29)
+
+Rufus on marks round 2 (`marks-2/`): "I love this work… Totally agree with the results… go with your recommendations. They're perfect." Chosen: **the hand** (a fanned hand of thin cards) as the mark, **the solid hand** as the 16 px favicon, and **DATADECK in tracked Iosevka caps** as the wordmark. The fanned-open animation goes with the mark.
+
+He also liked the board page's own look as inspiration for the app and the site: "the writing… the way it's displayed, looks really beautiful… the weighting, the colouring… the black-and-white background for cards… even though the lettering is very small, it's extremely readable… it feels quite data-y." Not to change the main page now; a reference for later.
