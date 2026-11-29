@@ -147,7 +147,6 @@ pub struct DeckView {
     pub today: NaiveDate,
     pub focus: FocusHandle,
     pub mine_scroll: UniformListScrollHandle,
-    pub found_scroll: UniformListScrollHandle,
     pub wall_scroll: UniformListScrollHandle,
     /// Columns in the Wall's last render, for moving up and down the grid.
     pub wall_cols: Cell<usize>,
@@ -220,7 +219,6 @@ impl DeckView {
             today: today(),
             focus: cx.focus_handle(),
             mine_scroll: UniformListScrollHandle::new(),
-            found_scroll: UniformListScrollHandle::new(),
             wall_scroll: UniformListScrollHandle::new(),
             wall_cols: Cell::new(5),
             width: Cell::new(1280.),
@@ -259,6 +257,8 @@ impl DeckView {
             self.load_factory(cx);
         }
         if let Some(id) = self.state.capture {
+            // The Library may have selected another capture meanwhile.
+            self.note_asked = None;
             self.open_capture(id, cx);
         }
     }
@@ -275,11 +275,15 @@ impl DeckView {
         }
     }
 
-    /// Whether the capture panel's note editor is open, so pasted text belongs in it.
-    pub fn capture_note_open(&self, cx: &App) -> bool {
-        self.state
-            .capture
-            .is_some_and(|id| self.library.read(cx).note_editor(id).is_some())
+    /// Whether the capture panel's note editor has focus, so pasted text and images
+    /// belong in it. A capture merely highlighted in the List does not take pastes.
+    pub fn capture_note_focused(&self, window: &Window, cx: &App) -> bool {
+        self.state.capture.is_some_and(|id| {
+            self.library
+                .read(cx)
+                .note_editor(id)
+                .is_some_and(|editor| editor.focus_handle(cx).contains_focused(window, cx))
+        })
     }
 
     /// The view mode remembered from the last session, if any.
@@ -443,9 +447,7 @@ impl DeckView {
 
     /// Pasted text that is not a link: a note for the open capture, else a search.
     pub fn paste_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(id) = self.state.capture
-            && self.library.read(cx).note_editor(id).is_some()
-        {
+        if self.capture_note_focused(window, cx) {
             self.library
                 .update(cx, |library, cx| library.append_note(text, window, cx));
             return;
@@ -480,7 +482,6 @@ impl DeckView {
                 self.state.query.clone_from(text);
                 self.keep_selection();
                 self.mine_scroll.scroll_to_item(0, ScrollStrategy::Top);
-                self.found_scroll.scroll_to_item(0, ScrollStrategy::Top);
             }
             UrlEvent::Open(text) => match state::search_capture(text) {
                 Some(link) => {
@@ -652,13 +653,14 @@ impl DeckView {
                 self.triage_skip(cx)
             };
         }
-        if self.state.post.is_some() && self.state.mode != ViewMode::Triage {
-            let delta = if step == GridMove::Left { -1 } else { 1 };
-            return self.cycle_channel(delta, cx);
+        // The Wall's arrows move around the grid (Tab cycles channels there); the
+        // List has one column, so ← and → cycle the Post panel's channels.
+        if self.state.mode == ViewMode::Wall {
+            return self.wall_step(step, cx);
         }
-        match self.state.mode {
-            ViewMode::Wall => self.wall_step(step, cx),
-            _ => self.switch_column(cx),
+        if self.state.post.is_some() {
+            let delta = if step == GridMove::Left { -1 } else { 1 };
+            self.cycle_channel(delta, cx);
         }
     }
 
@@ -1013,7 +1015,8 @@ impl DeckView {
         cx.notify();
     }
 
-    fn switch_column(&mut self, cx: &mut Context<Self>) {
+    /// Tab: the Post panel's next channel.
+    fn next_channel(&mut self, cx: &mut Context<Self>) {
         if self.state.post.is_some() {
             self.cycle_channel(1, cx);
         }
@@ -1217,6 +1220,9 @@ impl DeckView {
         if self.scroll_pending.take() {
             self.scroll_to_selection();
         }
+        if self.state.capture.is_none() {
+            self.note_asked = None;
+        }
         if let Some(id) = self.state.capture
             && self.note_asked != Some(id)
         {
@@ -1301,7 +1307,7 @@ impl Render for DeckView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.settle_focus(window, cx);
         self.width.set(f32::from(window.viewport_size().width));
-        // The List swaps its Found column for the Post or capture panel; other views
+        // The List draws the Post or capture panel as its right column; other views
         // add the panel at the side.
         let side = (self.state.mode != ViewMode::List)
             .then(|| {
@@ -1337,7 +1343,7 @@ impl Render for DeckView {
             .on_action(cx.listener(|s, _: &ReloadFactory, _, cx| s.load_factory(cx)))
             .on_action(cx.listener(|s, _: &SelectNext, _, cx| s.move_selection(1, cx)))
             .on_action(cx.listener(|s, _: &SelectPrevious, _, cx| s.move_selection(-1, cx)))
-            .on_action(cx.listener(|s, _: &SwitchColumn, _, cx| s.switch_column(cx)))
+            .on_action(cx.listener(|s, _: &SwitchColumn, _, cx| s.next_channel(cx)))
             .on_action(
                 cx.listener(|s, _: &SelectLeft, _, cx| s.select_sideways(GridMove::Left, cx)),
             )

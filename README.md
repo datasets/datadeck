@@ -8,13 +8,13 @@ DataDeck is a native GPUI desktop app for keeping track of your data stories and
 
 ## The Deck
 
-**Mine** lists the stories and datasets in your Factory directory, grouped by what needs you: live stories with copy ready but not posted, stories that are stuck, dataset pages that return 404 on DataHub, and datasets by last push. **Found** lists the links you have captured, newest first, with their thumbnails, data files and notes. One line of counts above both says where things stand.
+**Mine** is the stories and datasets in your Factory directory, grouped by what needs you: **Ready to post** (live, with copy, not yet posted), **Stuck**, **Page broken (404)** on DataHub, and **Datasets** by last push. **Found** is the links you have captured, newest first. One line of counts above says where things stand.
 
-The same items have three views. **List** (⌘1) is the ledger above. **Wall** (⌘2) shows every item with a chart, Mine and Found together, as a contact sheet; press A, M or F to show all, Mine or Found. **Triage** (⌘3) shows one live story with copy ready at a time, with its chart and caption; Enter opens the compose page, C copies the caption, → skips and ← goes back. DataDeck reopens the last view you used.
+The same items have three views. **List** (⌘1) is one ledger, Mine then Found, beside the selected item: a story's chart and draft posts, or a capture's page, data files and note. **Wall** (⌘2) shows every item with a chart as a contact sheet; click one to see it at the side. In both, press A, M or F to show all, Mine or Found. **Triage** (⌘3) shows one live story with copy ready at a time, with its chart and caption; Enter opens the compose page, C copies the caption, → skips and ← goes back. DataDeck reopens the last view you used.
 
-**Search** (⌘K) filters Mine and Found together. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`, `is:404`, `is:live`. Move with the arrow keys or J and K, switch columns with Tab, and press Enter to open an item.
+**Search** (⌘K) filters Mine and Found together. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`, `is:404`, `is:live`. Move with the arrow keys or J and K, and press Enter to open an item (a capture's note, or a story's page).
 
-**Post** (P) opens a panel beside the list for the selected item: its chart, one tab per channel with the caption from the story's `PROMOTION.md` (or a draft from a title or note), the X character count and where each channel stands. **Copy text**, **Copy image**, **Open story** and **Open in X** or **Open in Bluesky** put the caption in your hands. DataDeck never writes to Factory; see [Posting](#posting) for what it can post.
+**Post**, beside the List (or P on the Wall), shows the selected item's chart, one tab per channel with the caption from the story's `PROMOTION.md` (or a draft from a title or note), the X character count and where each channel stands. **Copy text**, **Copy image**, **Open story** and **Open in X** or **Open in Bluesky** put the caption in your hands. DataDeck never writes to Factory; see [Posting](#posting) for what it can post.
 
 **Factory directory.** Mine is read from `~/src/datasets/factory` (`publications.csv`, `inventory/datasets-repos.csv` and `releases/<slug>/PROMOTION.md`). Set `DATADECK_FACTORY_DIR`, or write a path to the `factory-dir` preference file in `~/Library/Application Support/DataDeck/`, to use another directory. Without one, Mine says where it looked. Press ⌘R to read it again.
 

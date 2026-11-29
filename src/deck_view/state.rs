@@ -838,6 +838,12 @@ impl DeckState {
         };
         if follow {
             match self.selected.clone().filter(|s| exists(s)) {
+                // P on a capture shows its Post panel; keep it while it is selected.
+                Some(selected @ ItemId::Found(_))
+                    if self.post.as_ref().map(|p| &p.item) == Some(&selected) =>
+                {
+                    self.capture = None;
+                }
                 Some(ItemId::Found(id)) => {
                     self.post = None;
                     self.capture = Some(id);
@@ -1119,6 +1125,14 @@ mod tests {
         state.settle_panels(|_| true);
         assert!(state.post.is_none());
         assert_eq!(state.capture, Some(4));
+        // P on a capture: its Post panel stays until the selection moves.
+        state.post = Some(PostState::new(ItemId::Found(4)));
+        state.settle_panels(|_| true);
+        assert_eq!(
+            state.post.as_ref().map(|p| &p.item),
+            Some(&ItemId::Found(4))
+        );
+        assert_eq!(state.capture, None);
         // The Wall shows its panel only once asked (a click, P), and Esc hides it.
         let mut wall = DeckState {
             mode: ViewMode::Wall,

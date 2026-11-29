@@ -465,7 +465,7 @@ impl Deck {
             // table included) is typed into the note.
             _ if self.deck_open
                 && web_links::web_url(&text).is_none()
-                && self.deck.read(cx).capture_note_open(cx) =>
+                && self.deck.read(cx).capture_note_focused(window, cx) =>
             {
                 self.deck
                     .update(cx, |deck, cx| deck.paste_text(&text, window, cx));
@@ -506,7 +506,8 @@ impl Deck {
     fn paste_image(&mut self, bytes: Vec<u8>, window: &mut Window, cx: &mut Context<Self>) {
         self.error = None;
         let open_note = self.library.read(cx).open_note_id().filter(|_| {
-            (self.deck_open && self.deck.read(cx).capture_note_open(cx)) || self.library_open
+            (self.deck_open && self.deck.read(cx).capture_note_focused(window, cx))
+                || self.library_open
         });
         if let Some(id) = open_note {
             self.library
