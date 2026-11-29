@@ -54,3 +54,15 @@ Rufus, 2026-11-29, pointing at Eagle (https://en.eagle.cool/): "I've got all thi
 
 1. **App page:** the original build (`site/index.html`), with these words. Rufus on rereading it: "pretty brilliant actually as a first pass… super clean the animation". It is the bar any new look has to beat.
 2. **Feel page:** why people have always kept data and shared what they found (John Snow, Nightingale, Booth, Minard, Du Bois), arriving at today and your own deck. Its own look, linked to and from the app page.
+
+## What "deck" means
+
+Rufus (2026-11-29): "the story of the deck doesn't really come across. What do we mean by a data deck? Do we mean a deck of cards?"
+
+Three readings are available:
+
+- **A deck of cards (recommended).** Every saved thing (a web find, a dataset folder, a repo, a chart) is a card. Your collection is your deck. You shuffle it with search, lay it out on the wall, and deal a card out when you share it. It fits curating and collecting, and it is what the app already shows: cards on a wall.
+- **A ship's or command deck.** Where you see everything and steer. It fits mission control, which is secondary now.
+- **A slide deck.** Presenting. It fits sharing, but suggests slides, which DataDeck doesn't make.
+
+How it should come across: the mark (a deck of thin cards), the hero animation (cards, not rows), and a few card words in the copy ("every find becomes a card", "deal it out to share"), used lightly.
