@@ -251,11 +251,12 @@ pub(super) fn render(
                 .child(field("Handle", sheet.handle.clone()))
                 .child(field("App password", sheet.password.clone()))
                 .child(
+                    // A column, so the help text wraps inside the panel.
                     div()
                         .flex()
-                        .flex_wrap()
-                        .items_center()
-                        .gap(px(8.))
+                        .flex_col()
+                        .items_start()
+                        .gap(px(6.))
                         .child(note(HELP.into(), false))
                         .child(
                             link_action("deck-accounts-help", "Open app passwords ↗")
