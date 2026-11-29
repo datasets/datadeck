@@ -1,6 +1,7 @@
 ---
 title: "Data has always moved the world"
-description: "Data has always moved the world. Start curating your own: data, charts and insights you care about, in one deck."
+description: "Data has always moved the world. Start curating your own: collect data, charts and insights, in one deck."
+image: /img/og-story.jpg
 layout: plain
 showToc: false
 ---
@@ -87,8 +88,8 @@ showToc: false
 <div class="today-words">
 <p class="year year--today">Today</p>
 <h2>Start curating your own.</h2>
-<p class="lede">Data, charts and insights you care about, in one deck.</p>
-<p>Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
+<p class="lede">Collect data, charts and insights, in one deck.</p>
+<p>Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
 <p class="links"><a class="go" href="/">See what DataDeck does →</a> <a class="go go--quiet" href="https://github.com/datasets/datadeck/releases">Download for Mac</a></p>
 </div>
 <figure class="today-figure">

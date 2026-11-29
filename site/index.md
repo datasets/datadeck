@@ -1,6 +1,7 @@
 ---
-title: "DataDeck — data, charts and insights you care about, in one deck"
-description: "Data, charts and insights you care about, in one deck. Curate data from anywhere as cards: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want."
+title: "DataDeck — collect data, charts and insights, in one deck"
+description: "Collect data, charts and insights, in one deck. Curate data and insights from anywhere as cards: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want."
+image: /img/og-home.jpg
 layout: plain
 showToc: false
 scripts:
@@ -30,8 +31,8 @@ scripts:
 </div>
 <div class="words">
 <section class="hero" data-scene="all">
-<h1><span>Data, charts and insights</span><span>you care about,</span><span>in one deck.</span></h1>
-<p class="standfirst">Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
+<h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
+<p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
 <div class="cta">
 <a class="btn" href="https://github.com/datasets/datadeck/releases">Download for Mac</a>
 <span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span>

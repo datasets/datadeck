@@ -174,7 +174,7 @@
   var scenes = {
     overview: async function () {
       reset(); render();
-      say(0, "Everything you care about, in one deck.");
+      say(0, "Everything you collect, in one deck.");
       await wait(1500);
     },
     filter: async function () {

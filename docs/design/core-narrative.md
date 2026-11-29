@@ -4,8 +4,8 @@ Track 1 of the [reboot](reboot.md). Draft 6 (2026-11-29): draft 1's line, the re
 
 ## Summary
 
-- **Headline:** "Data, charts and insights you care about, in one deck." (was "Everything you own and find, in one deck."; "own" was too strong and "everything" too vague. Options in [lines.md](lines.md).)
-- **Hero description:** "Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want."
+- **Headline:** "Collect data, charts and insights, in one deck." (2026-11-30; before that "Data, charts and insights you care about, in one deck.") (was "Everything you own and find, in one deck."; "own" was too strong and "everything" too vague. Options in [lines.md](lines.md).)
+- **Hero description:** "Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want."
 - **Positioning line, not in the hero:** "The deck for people who keep data and share what they find." (draft 1; Rufus dislikes "for people" in the hero, which pigeonholes)
 - **Hook:** "Pinterest for data", used in the body copy, not the headline.
 - **Core:** keep data from anywhere (a web find, a folder on your disk, a GitHub repo, a bucket) as the same kind of card, Eagle-style. Share if you want.

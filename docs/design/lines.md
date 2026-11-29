@@ -2,6 +2,7 @@
 
 ## Decided (2026-11-29)
 
+- **2026-11-30 update (Rufus):** headline "Collect data, charts and insights, in one deck."; subtitle "Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want." These replace the two lines below.
 - **App headline:** "Data, charts and insights you care about, in one deck." (Rufus's own options: this; "Curate data, charts and insights you have or find, in one deck."; "All the data-y stuff you have and find, in one deck." Picked the first because the description already opens with "Curate".)
 - **App description:** "Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want." Rufus: "Share if you want", not "Share what you like"; the difference matters (sharing is optional).
 - **Feel page:** "Data has always moved the world." → "Start curating your own." First stop: an Uruk accounting tablet, "The first writing was a dataset."
