@@ -1,5 +1,12 @@
 # DataDeck: the key lines (options, 2026-11-29)
 
+## Decided (2026-11-29)
+
+- **App headline:** "Data, charts and insights you care about, in one deck." (Rufus's own options: this; "Curate data, charts and insights you have or find, in one deck."; "All the data-y stuff you have and find, in one deck." Picked the first because the description already opens with "Curate".)
+- **App description:** "Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want." Rufus: "Share if you want", not "Share what you like"; the difference matters (sharing is optional).
+- **Feel page:** "Data has always moved the world." → "Start curating your own." First stop: an Uruk accounting tablet, "The first writing was a dataset."
+- The options below are kept for later.
+
 Rufus asked for a few options for each key line, without overthinking. Three lines: the app page's headline and description, and the feel page's opening statement and closing tagline (the "Think different" line). Recommendations first in each list.
 
 ## App page hero
@@ -16,7 +23,7 @@ What the headline has to carry (Rufus): it's about data-y things (datasets, char
 
 **Description** (from the core message; "keep" → "curate", Eagle dropped)
 
-- **Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share what you like.** (Recommended.)
+- **Curate data from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.** (Decided.)
 
 The draft 1 line ("The deck for people who keep data and share what they find") comes out of the hero: Rufus doesn't like "for people", which pigeonholes.
 
