@@ -100,3 +100,11 @@ All three were critiqued by an independent reviewer and fixed. Choices made with
 5. Download buttons point at the GitHub releases page; there is no signed build yet.
 
 Later, if wanted: a dedicated "Data through the ages" page; real photographs for the Babylonian map and Copernicus stops (currently drawn diagrams); a custom domain; bringing `PRODUCT.md` and the app's accent in line with whatever is chosen.
+
+## Rufus on the live preview (2026-11-29): "this is ugly"
+
+His words: "this is ugly… you need to get rid of that ugly wide dashboard. it looks terrible. there is no elegance. i don't think we show that at all and just have pinterest for data and move to top right." "not convinced this picture works [the bridge]. it makes sense for data driving the world forward. i would have rotating images from our list e.g. john snow map, then others. you have discrete annotations of what it is. this would get rid of scroll on right of history which i'm not sure works." He asked what could come back from (a) "the actual app we have built" and (b) "the original saas-y mockup", to see the other options, and "have you studied actual deck feel".
+
+Honest answer recorded: the three builds drew their own imitations of the app from one mockup screenshot and DESIGN.md. The real app has since been built on main (`docs/mockups/shots/app-1..6.png`, `docs/images/deck-list.png`) and is more elegant than any of the invented dashboards. Version 4 uses the real screenshots.
+
+**Version 4 plan:** hero = rotating historic data images (John Snow's cholera map first, then Nightingale, Minard, Du Bois, Playfair, Booth), each with a discreet annotation; "Pinterest for data. The pins update." in a compact block top right; no dashboard in the hero; no bridge; no right-hand history column. Below: the first build's calm two-column layout (words left, picture right, sticky) with the real app's screens as the pictures. Type and accent follow the real app: Plex Mono and Plex Sans, orange.
