@@ -1,0 +1,65 @@
+/* DataDeck site chrome: fonts, colours, the navbar and the footer.
+   Page styles live in their own files, scoped to the page's wrapper:
+   /css/home.css (.dd-home, the home page) and /css/story.css (.dd-story, the story page).
+   Brand rules: docs/brand.md. Wordmark: docs/design/marks-2 (hand mark + DATADECK in Iosevka tracked caps). */
+
+@import url("/css/home.css");
+@import url("/css/story.css");
+
+/* ---------- fonts (all OFL, self-hosted; see /fonts/LICENCES.md) ---------- */
+@font-face { font-family: "Plex Mono"; src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("/fonts/ibm-plex-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("/fonts/ibm-plex-mono-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex Sans"; src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Sans"; src: url("/fonts/ibm-plex-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex Sans"; src: url("/fonts/ibm-plex-sans-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Iosevka"; src: url("/fonts/iosevka-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/bodoni-moda-var.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/fonts/source-serif-4-var.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-italic.woff2") format("woff2"); }
+
+/* ---------- theme tokens ---------- */
+:root {
+  --color-l-background: #ffffff;
+  --color-l-foreground: #2a2a2a;
+  --color-l-accent: #aa4169;
+  --font-heading: "Plex Sans", -apple-system, "Helvetica Neue", sans-serif;
+  --font-body: "Plex Sans", -apple-system, "Helvetica Neue", sans-serif;
+  --radius: 2px;
+  --navbar-height: 3.75rem;
+  --color-cta-bg: #111111;
+  --color-cta-bg-hover: #aa4169;
+  --color-cta-text: #ffffff;
+  --dd-pad: clamp(20px, 4vw, 56px);
+  --dd-rule: #dcdcdc;
+  --dd-mute: #6a6a6a;
+  --dd-mono: "Plex Mono", ui-monospace, Menlo, monospace;
+  --changelog-marker-radius: 0;
+}
+
+/* ---------- navbar: white, a hairline rule, hand + DATADECK, quiet mono links ---------- */
+.site-navbar { background: #ffffff; border-bottom: 1px solid var(--dd-rule); box-shadow: none !important; }
+.site-navbar-inner { max-width: none; padding: 0 var(--dd-pad); }
+.site-navbar-site-title { color: #111111; text-decoration: none; }
+.site-navbar-site-title > * + * { margin-left: 9px; }
+.site-navbar-site-logo { width: 22px; height: 22px; }
+.site-navbar-site-name { font: 500 13px/1 "Iosevka", var(--dd-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #111111; }
+.site-navbar-links-container { justify-content: flex-end; }
+.site-navbar-links-container > * + * { margin-left: 22px; }
+.site-navbar-link { font: 400 13px/1 var(--dd-mono); letter-spacing: 0; color: var(--dd-mute); text-decoration: none; }
+.site-navbar-link:hover, .site-navbar-link[aria-current="page"] { color: #111111; }
+.site-navbar-cta-button { margin-left: 26px; padding: 9px 12px; border-radius: 2px; font: 500 12.5px/1 var(--dd-mono); box-shadow: none; }
+.mobile-nav-cta-button { border-radius: 2px; font-family: var(--dd-mono); box-shadow: none; }
+.mobile-nav-link { font-family: var(--dd-mono); }
+
+/* ---------- footer (content in /_footer.html) ---------- */
+.site-footer--custom { background: #ffffff; }
+.site-footer-custom { font: 400 12.5px/1.5 var(--dd-mono); color: var(--dd-mute); }
+.site-footer-custom .dd-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; border-top: 1px solid var(--dd-rule); padding: 26px 0 40px; }
+.site-footer-custom .dd-foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.site-footer-custom a { color: inherit; text-decoration: none; }
+.site-footer-custom a:hover { color: #111111; text-decoration: underline; text-underline-offset: 4px; }
+.site-footer-custom .dd-foot-name { font: 500 12px/1.5 "Iosevka", var(--dd-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #111111; }
+
+/* ---------- changelog: same type as the pages ---------- */
+.changelog { font-family: var(--font-body); }
