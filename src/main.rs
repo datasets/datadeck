@@ -54,6 +54,8 @@ actions!(
         MonochromeTheme,
         Quit,
         CloseWindow,
+        MinimizeWindow,
+        ZoomWindow,
         Quickstart,
         ShowLibrary,
         ShowDeck,
@@ -842,6 +844,13 @@ impl Deck {
                 div()
                     .id("drag-region")
                     .window_control_area(WindowControlArea::Drag)
+                    // macOS leaves title-bar double-click to the app; this follows
+                    // the system setting (zoom, minimise or nothing).
+                    .on_click(|event: &ClickEvent, w, _| {
+                        if event.click_count() == 2 {
+                            w.titlebar_double_click();
+                        }
+                    })
                     .flex_1()
                     .min_w_0()
                     .h_full()
@@ -1032,6 +1041,8 @@ impl Render for Deck {
             .on_action(cx.listener(|s, _: &SmallerType, _, cx| s.resize_type(s.font_size - 1, cx)))
             .on_action(cx.listener(|s, _: &DefaultType, _, cx| s.resize_type(11, cx)))
             .on_action(|_: &CloseWindow, w, _| w.remove_window())
+            .on_action(|_: &MinimizeWindow, w, _| w.minimize_window())
+            .on_action(|_: &ZoomWindow, w, _| w.zoom_window())
             .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
                 if let Some(path) = paths.paths().first() {
                     this.open_location(path.to_string_lossy().into_owned(), cx);
@@ -1396,6 +1407,7 @@ fn main() {
             KeyBinding::new("secondary-v", PasteData, Some("DataDeck && !DatasetInput")),
             KeyBinding::new("secondary-k", ShowQuery, None),
             KeyBinding::new("secondary-w", CloseWindow, None),
+            KeyBinding::new("secondary-m", MinimizeWindow, None),
             KeyBinding::new("secondary-q", Quit, None),
         ]);
         cx.on_action(|_: &Quit, cx| cx.quit());
@@ -1437,6 +1449,13 @@ fn main() {
                     MenuItem::action("Monochrome Theme", MonochromeTheme),
                     MenuItem::separator(),
                     MenuItem::action("Open Inbox Folder", OpenInboxFolder),
+                ],
+            },
+            Menu {
+                name: "Window".into(),
+                items: vec![
+                    MenuItem::action("Minimize", MinimizeWindow),
+                    MenuItem::action("Zoom", ZoomWindow),
                 ],
             },
             Menu {
