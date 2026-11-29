@@ -1,48 +1,55 @@
-# DataDeck: the core narrative (draft 4)
+# DataDeck: the core narrative (draft 5)
 
-Track 1 of the [reboot](reboot.md). Draft 4, after Rufus's review on 2026-11-29. It goes back to the reader and frame settled in draft 3 ([narrative.md](narrative.md)); the morning's draft drifted from them by following the app's feature list. Published with the version history and every build so far on the status page (link in the Beads task datadeck-m5o).
+Track 1 of the [reboot](reboot.md). Draft 5 builds on draft 1, which Rufus called "kind of perfect" on 2026-11-29, with the reader from draft 3. Critiqued by a subagent against the app as built; overclaims fixed. Version history and every build so far: the review page linked from Beads task datadeck-m5o.
 
-## How the narrative got here
+## In one line
 
-| Version | Line | Reader | Rufus |
-|---|---|---|---|
-| Product direction (28 Nov, `PRODUCT.md`) | "Mission control and social manager for your data": Mine, Found, Post | A person running many datasets and stories | Approved for the app |
-| Draft 1 (28 Nov) | "The deck for people who keep data and share what they find." Big ideas: A mission control, B found → kept → posted, C Lightroom for data; recommended A+B told through C | Four audiences at once | Critic called it the safe middle |
-| Draft 2 (`cb6614e`) | "When your data changes, the post is already written" ("Strava for your data") | Maintainers of 20–100 public datasets | "I don't know a lot of people who maintain data… it's people who are data curators… more like Cosmos or Pinterest… for data people"; wanted A and B together again |
-| Draft 3 (`4c809f8`) | "Pinterest for data. The pins update." One live collection | **Data curators**; inner ring: people who wrangle data in public | Agreed; "The pins update. I like that idea." |
-| Morning draft (`7e18b7f`) | "Pinterest for data, with the post already written" | "Someone who posts a chart a week" | "I don't get with the post already written… I thought we'd done this really well… we're going back over stuff" |
-| **Draft 4 (now)** | **"Pinterest for data."** | **Data curators**, inner ring as in draft 3 | |
+**Description (who it's for and what it does):** The deck for people who keep data and share what they find.
 
-## The line
+**Tagline (the hook):** Pinterest for data.
 
-**Pinterest for data.** Nothing added to it for now.
+## The pitch
 
-## What it is
+You find good data all the time: a chart that explains something, a dataset you'll want again, a story with the numbers behind it. Most of it gets lost in bookmarks, open tabs, screenshots and notes apps. When you want it back, you can't find it. When you want to share it, you're hunting for the chart, taking a screenshot and writing the caption from scratch.
 
-A place to save the **data insights** you find (a chart, a dataset, a data story), keep them together, and share them if you want to. "Data insights" rather than "datasets": what people collect is the insight, with the data behind it.
+DataDeck is Pinterest for data: every find on one wall. Paste or drop a link, or paste an image, and it becomes a card: the title, a preview picture, any data files on the page, and a note you type or dictate. Open the data behind any card and look at it straight away. One search box finds any card as fast as you type, and every card is a plain Markdown file in a folder you own.
 
-Three verbs, in order: **find and save**, **keep**, **share if you want**. Sharing is optional, as on Pinterest; most people collect.
+When something is worth sharing, any card becomes a post: the picture, a caption and the link. Post it to Bluesky from the app, or open it in X with the caption filled in. You check it and you send it; DataDeck never posts on its own. Most of what you keep stays yours.
 
-## The reader
+If you publish data yourself, your own datasets and stories can sit on the same deck, beside what you've found, with where each one stands: live, in progress, ready to post.
 
-**Data curators**: people who collect and keep an eye on data they care about (world GDP, CO₂, a field they work in), the way people collect on Pinterest or Cosmos. Most of them don't publish.
+A native desktop app with no browser inside, so a big deck scrolls and filters instantly. Mac first; Windows and Linux to follow.
 
-**Inner ring: people who wrangle data in public.** Their own datasets and stories sit on the same deck (Mine). This is Rufus's own case and a quiet line on the page, not the headline.
+## Who it's for
 
-## Later, not now
+**Data curators.** People who collect and keep an eye on data they care about, the way others collect on Pinterest or Cosmos. For example:
 
-- "The pins update" (saved items that notice when their data changes): a possible feature, not on the page.
-- Mine for any GitHub repo or folder; Windows and Linux; a signed download. The page's download wording follows whatever exists at launch.
+- a climate newsletter writer keeping the charts and series she comes back to;
+- an economist following GDP, inflation and rates across a dozen sources;
+- a student or researcher collecting the evidence for a project;
+- a data journalist saving sources and good examples of charts.
 
-## Two directions for the front page
+**Inner ring: people who wrangle data in public.** Open-data maintainers and people with a publishing pipeline, for whom the deck is also where their own work lives.
 
-Mixing the two failed every time, so the front page goes one way and the other material lives on its own page.
+## What it does, in short
 
-1. **Sell the app.** A classic app landing page: "Pinterest for data", a picture of the deck full of saved insights, then find and save, keep, share, and download. "Data insights through the ages" is its own page, linked once.
-2. **Sell the feel.** The front page is "data insights through the ages": why people have always collected data insights (John Snow's cholera map, Nightingale, Booth, Minard, Du Bois), each shown as a saved insight, arriving at today and your own deck. Like Apple pages that sell a feeling before a product. The app's details are on a second page, one click away.
+| | |
+|---|---|
+| Save | Paste or drop a link, or paste an image; it becomes a card with title, preview, data files and your note. Open the data behind it. |
+| Keep | One deck, one search box, all your cards on a wall. Plain files you own; no DataDeck account. |
+| Share, if you want | Any card becomes a post with picture, caption and link. Bluesky from the app; X with the caption filled in. You send it. |
+| Your own data | For people who publish: your datasets and stories on the same deck, with where each stands. Reads one publishing pipeline today; any repo or folder later. |
+| Fast | Native, no browser inside. Mac first; Windows and Linux to follow. |
 
-Recommendation: **2, sell the feel.** The complaint about the app-style builds was "no character", and the historic images are what Rufus has liked most all along. The risk is that a visitor can't tell what the app does; one plain sentence near the top and the app page one click away cover that.
+## Secondary, not the core
 
-## Next: style within the chosen direction
+- **The pins update:** a saved card could notice when its data changes. A bonus for later, not the value proposition.
+- **Mission control** for your own datasets is the inner ring's feature, not the headline.
+- The table viewer and cleaning tools exist and stay off the pitch.
 
-Feel phrase, type, colour, pictures, and how much to take from the app. Recommendation: the site can differ from the app; share only the name, the wordmark and maybe the accent colour. Done as a small mood board per direction first (4–6 references, 1–2 anti-references), then one static hero each, then logos.
+## The site: two pages, both built as landing pages
+
+1. **The feel page:** why people have always kept data insights and shared what they found (John Snow, Nightingale, Booth, Minard, Du Bois), arriving at today and your own deck. The page people would send to a friend. Likely the front page.
+2. **The app page:** what DataDeck does, from this pitch: save, keep, share, your own data, fast, download.
+
+Each links to the other. Neither mixes in the other's style.
