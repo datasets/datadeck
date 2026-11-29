@@ -18,7 +18,9 @@ One page, no design. What DataDeck is in a sentence; who it is for; the three or
 
 ## Track 2: design feel
 
-Two directions, each as a small mood board and then ONE static hero specimen. No animation at this stage.
+Rufus's two directions, in his words: "one follow heavily the datopian brand stuff but with some tweaks… and the other the original saas direction or modified in some way". Each gets a small mood board and then ONE static hero specimen. No animation at this stage. The descriptions below are Claude's reading of each, not Rufus's words.
+
+Things he has said that bear on them: the rotating historic images (John Snow's map first, a few only, each with a discreet annotation, headline top right) were meant for the Datopian-style page, replacing the Golden Gate; the historic images "probably can't" be used with the animation page; the original demo "had this cool animation"; the app's look is to be borrowed as "some elements of the style", not copied, and not applied "unchanged with original design".
 
 - **A. Datopian-led, with tweaks.** Black-and-white photographs and historic data graphics, big year numerals with a rule, a serif line, lots of white.
 - **B. The original, refined.** The first build's calm white page and deck animation, with its "middle of the road" problem fixed by sharper type and one strong idea, not by adding a second style.
