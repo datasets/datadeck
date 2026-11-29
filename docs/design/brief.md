@@ -80,3 +80,23 @@ His words: "I'm not so convinced by our direction so far." "The direction is not
 - The original build's animated illustration plus a data story on the right or on its own page felt "much more convincing than the design style we have at the moment".
 
 Instruction: finish the current build, then compare three: (1) **Plates** (the current blend); (2) **Deck**: "more like our original kind of cool animation, but with the updated design energy… fonts, and making it a bit more unconventional"; (3) **Hybrid**: "the main app on the left" and "something scrollable on the right, the story on the right".
+
+## Shipped as a preview (2026-11-29, Rufus offline: "just roll forward… ship things, including getting this site up somewhere")
+
+Live at https://datadeck-rufuspollock.flowershow.me (Flowershow site `datadeck`; publish with `fl --name datadeck --yes site`). Directory URLs do not resolve there, so links use explicit `index.html`.
+
+| Page | Path | What it is |
+|---|---|---|
+| Front page, **Hybrid** | `site/index.html` | Bridge photo behind the headline with a three-card deck looping collect, moved, share; the product on the left in the app's look; "data through the ages" running down the right with the scroll. Built to Rufus's description. |
+| **Deck** | `site/deck/index.html` | The original tilted deck animation reborn; the page as the deck's overnight log; mono-led, app orange. |
+| **Plates** | `site/plates/index.html` | The Datopian manner: Didone years, dated plates stepping down the page, the deck as plate 2027. |
+
+All three were critiqued by an independent reviewer and fixed. Choices made without Rufus, all his to overturn:
+
+1. Hybrid is the front page (closest to what he asked for; strongest app mocks).
+2. On the front page "changed" is split-flap yellow `#ffe600`; orange marks "yours". Deck keeps the app's orange throughout, so both can be compared live.
+3. The pixel elephant pushing a card is used small as the mark and favicon on all three.
+4. The story is frozen to one date, 2 March 2027, and the figures in the mocks (CO₂ 426.9 ppm, GDP +2.1%, Bank Rate) are illustrative launch-day fiction.
+5. Download buttons point at the GitHub releases page; there is no signed build yet.
+
+Later, if wanted: a dedicated "Data through the ages" page; real photographs for the Babylonian map and Copernicus stops (currently drawn diagrams); a custom domain; bringing `PRODUCT.md` and the app's accent in line with whatever is chosen.
