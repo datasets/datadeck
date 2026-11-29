@@ -9,8 +9,21 @@ const BAR_HEIGHT: f32 = 56.;
 /// Room for the macOS traffic lights, which `main.rs` places at (15, 20).
 const TRAFFIC_LIGHT_INSET: f32 = if cfg!(target_os = "macos") { 84. } else { 16. };
 
-pub(super) fn bar(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> Div {
+pub(super) fn bar(
+    view: &DeckView,
+    window: &mut Window,
+    cx: &mut Context<DeckView>,
+) -> Stateful<Div> {
     div()
+        .id("deck-top-bar")
+        // macOS leaves title-bar double-click to the app: follow the system
+        // setting (zoom, minimise or nothing). The controls stop propagation, so
+        // this only fires on the brand and the bar's empty space.
+        .on_click(|event: &ClickEvent, window, _| {
+            if event.click_count() == 2 {
+                window.titlebar_double_click();
+            }
+        })
         .flex_none()
         .h(px(BAR_HEIGHT))
         .flex()
@@ -27,7 +40,10 @@ pub(super) fn bar(view: &DeckView, window: &mut Window, cx: &mut Context<DeckVie
         .child(
             plain_button("deck-open-file", "Open file")
                 .when(!view.is_narrow(), |s| s.child(key_hint("⌘O")))
-                .on_click(cx.listener(|_, _, _, cx| cx.emit(DeckEvent::OpenFile))),
+                .on_click(cx.listener(|_, _, _, cx| {
+                    cx.stop_propagation();
+                    cx.emit(DeckEvent::OpenFile)
+                })),
         )
 }
 
@@ -67,7 +83,10 @@ fn search(view: &DeckView, window: &mut Window, cx: &mut Context<DeckView>) -> i
         .border_color(rgb(if on || typed { INK } else { RULE }))
         .font_family(MONO)
         .cursor_text()
-        .on_click(cx.listener(|this, _, window, cx| this.focus_search(&FocusSearch, window, cx)))
+        .on_click(cx.listener(|this, _, window, cx| {
+            cx.stop_propagation();
+            this.focus_search(&FocusSearch, window, cx)
+        }))
         .child(div().flex_1().min_w_0().child(view.search.clone()))
         .child(key_hint(if typed { "esc" } else { "⌘K" }))
 }
@@ -107,7 +126,10 @@ fn switch(current: ViewMode, hints: bool, cx: &mut Context<DeckView>) -> impl In
                             .child(mode.key_hint()),
                     )
                 })
-                .on_click(cx.listener(move |this, _, _, cx| this.set_mode(mode, cx)))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.set_mode(mode, cx)
+                }))
         }))
 }
 
