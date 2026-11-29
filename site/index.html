@@ -3,507 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DataDeck — Pinterest for data. The pins update.</title>
-<meta name="description" content="A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted. Free, for Mac, Windows and Linux.">
-<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="DataDeck">
-<meta property="og:title" content="DataDeck — Pinterest for data. The pins update.">
-<meta property="og:description" content="A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.">
-<meta property="og:image" content="https://datadeck-rufuspollock.flowershow.me/img/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The DataDeck deck over a 1934 photograph of the Golden Gate Bridge being built: three cards, one pasted in, one whose value moved, one with a post drafted.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DataDeck — Pinterest for data. The pins update.">
-<meta name="twitter:description" content="A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.">
-<meta name="twitter:image" content="https://datadeck-rufuspollock.flowershow.me/img/og.png">
+<title>DataDeck — know what you've got, post what's good</title>
+<meta name="description" content="DataDeck is a native Mac app for the data you own and the data you find. Save any link as a card, see where everything stands, and turn any card into a post.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#collect">Skip to the product</a>
 
-<header class="bar">
-  <a class="brand" href="#top" aria-label="DataDeck, top of page"><img src="img/elephant.svg" width="24" height="18" alt="">DataDeck</a>
-  <nav aria-label="Sections">
-    <a href="#collect">Collect <kbd>1</kbd></a>
-    <a href="#moved">See what moved <kbd>2</kbd></a>
-    <a href="#share">Share <kbd>3</kbd></a>
-    <a href="#fast" class="opt">Fast</a>
-    <a href="#yours" class="opt">Yours</a>
+<header class="top">
+  <a class="wordmark" href="#top" aria-label="DataDeck"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DataDeck</a>
+  <nav>
+    <a href="#mine">Mine</a>
+    <a href="#found">Found</a>
+    <a href="#post">Post</a>
+    <a href="https://github.com/datasets/datadeck">GitHub</a>
   </nav>
-  <button type="button" class="motion" id="motion" aria-pressed="false"><i aria-hidden="true"></i><span>Pause</span><span class="vh"> motion</span></button>
-  <a class="bar-dl" href="https://github.com/datasets/datadeck/releases">Download</a>
 </header>
 
-<!-- ============ HERO ============ -->
-<section class="hero" id="top">
-  <img class="hero-bg" src="img/golden-gate-1934.jpg" width="2000" height="1120" alt="The Golden Gate Bridge under construction in 1934. One steel tower stands alone on the far shore; on the near shore a pier reaches into the strait. Nothing yet spans the water.">
+<main class="page" id="top">
 
-  <div class="stage">
-    <div class="slab">
-      <p class="slab-tag"><span>A desktop app</span><span>Mac · Windows · Linux</span></p>
-      <h1><span class="l1">Pinterest for data.</span> <span class="l2">The pins <span class="flap word" id="heroWord" data-to="update.">update.</span></span></h1>
-      <p class="standfirst">A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.</p>
-      <p class="cta">
-        <a class="btn" href="https://github.com/datasets/datadeck/releases" data-dl>Download for <span data-os>Mac</span></a>
-        <span class="cta-note" data-os-note>Also for Windows and Linux. Free.</span>
-      </p>
-    </div>
-
-    <div class="hdeck app demo" id="demoHero" role="group" aria-label="Animation of DataDeck in three steps. A pasted link becomes a card. A card's value flips from 426.5 to 426.9 parts per million. A drafted post opens and is sent.">
-      <div class="app-bar">
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="app-name">DataDeck</span>
-        <div class="field"><span class="ph">Search everything, or paste a link to capture it</span><span class="typed"></span><i class="caret"></i></div>
-        <span class="seg" aria-hidden="true"><span>List</span><span class="on">Wall</span></span>
-      </div>
-      <div class="wall w3">
-        <div class="slot filled">
-          <article class="card is-new">
-            <div class="th"><svg data-chart="temp" role="img" aria-label="Line chart: global temperature anomaly since 1880, noisy and rising."></svg></div>
-            <h2 class="ct">Global temperature anomaly</h2>
-            <p class="meta"><span>tracked data.giss.nasa.gov</span><span><mark>new</mark></span></p>
-            <p class="files">GLB.Ts+dSST.csv · 96 KB</p>
-            <p class="same">pinned 23:58 · checks daily</p>
-          </article>
-          <div class="vacant" aria-hidden="true"><span>vacant</span><span>paste a link to pin</span></div>
+  <div class="stage-wrap">
+    <div class="stage" id="stage" role="img" aria-label="Animation: a deck of 136 datasets. A search for co2 brings three to the front and one changes state to live. A pasted link becomes a new card, and that card opens into a draft post with a chart.">
+      <div class="cap" aria-hidden="true"><div class="rail" id="rail"><span>Mine</span><span>Found</span><span>Post</span></div><p class="cap-line" id="capLine"></p></div>
+      <div class="bar" aria-hidden="true"><span class="bar-label" id="barLabel">Search</span><span class="bar-text" id="barText"></span><span class="caret"></span><span class="bar-count" id="barCount"></span></div>
+      <div class="world" aria-hidden="true"><div class="plane" id="plane"></div></div>
+      <div class="post" id="postCard" aria-hidden="true">
+        <div class="post-head"><b>Draft post</b><span>from Trends in atmospheric CO₂</span></div>
+        <div class="chart-wrap">
+          <svg class="chart" viewBox="0 0 520 150" preserveAspectRatio="none"><line class="axis" x1="14" y1="132" x2="506" y2="132"/><path class="line" id="chartLine" d=""/></svg>
+          <span class="lbl" style="left:14px;top:86px">317 ppm</span>
+          <span class="lbl sub" style="left:14px;top:134px">1960</span>
+          <span class="lbl" style="right:34px;top:2px">425 ppm</span>
+          <span class="lbl sub" style="right:14px;top:134px">2024</span>
         </div>
-        <article class="card on c-moved">
-          <div class="th"><svg data-chart="co2" role="img" aria-label="Line chart: carbon dioxide at Mauna Loa, 2018 to 2027, rising with a gentle yearly wave."></svg></div>
-          <h2 class="ct">CO<sub>2</sub> at Mauna Loa</h2>
-          <p class="meta"><span>tracked gml.noaa.gov</span><span>monthly</span></p>
-          <p class="val"><span class="flap" data-from="426.5" data-to="426.9">426.9</span><span class="unit">ppm</span></p>
-          <p class="chg"><mark>moved 06:14 · new reading</mark></p>
-        </article>
-        <article class="card on c-share drafted open">
-          <div class="th"><svg data-chart="gdp" role="img" aria-label="Bar chart: world GDP growth by year; the newest bar, 2026, is highlighted."></svg></div>
-          <h2 class="ct">World GDP growth</h2>
-          <p class="meta"><span>tracked data.worldbank.org</span><span>annual</span></p>
-          <p class="val"><span class="flap" data-to="+2.1">+2.1</span><span class="unit">% · 2026</span></p>
-          <p class="chg"><mark>moved 02:30</mark> <span class="pd">post drafted</span></p>
-          <div class="slip">
-            <p class="slip-h"><b>Draft post</b><span>to X · Bluesky</span></p>
-            <p class="slip-t">World GDP grew 2.1% in 2026, down from 2.6% the year before.</p>
-            <p class="slip-f"><span class="slip-s"><span class="s-wait">waits for you</span><mark class="s-sent">posted 06:42</mark></span><span class="slip-k"><i class="sym">⏎</i> send</span></p>
-          </div>
-        </article>
+        <p class="post-cap" id="postCap"></p>
+        <div class="post-foot"><span>to X · DataHub</span><span class="state">○ draft</span></div>
       </div>
-      <ol class="hlog" aria-label="What just happened on this deck">
-        <li class="done" data-s="collect"><time>23:58</time><b>collect</b><span>a link becomes a card</span></li>
-        <li class="done" data-s="moved"><time>06:14</time><b>moved</b><span>426.5 → 426.9 ppm</span></li>
-        <li class="done" data-s="share"><time>06:42</time><b>share</b><span>the post is drafted. you send it.</span></li>
-      </ol>
     </div>
   </div>
 
-  <p class="hero-cap"><b>1934</b> The Golden Gate, 16 July. One tower up, no span yet. Still being built. <span>Photo: Chas. M. Hiller, Library of Congress.</span></p>
-</section>
+  <div class="words">
 
-<!-- ============ TWO COLUMNS ============ -->
-<main class="cols" id="main">
-  <div class="spine" aria-hidden="true"><i></i></div>
-  <div class="yearbar" aria-hidden="true"><span>Data through the ages</span><span class="yb-now"><b id="ybYear">c. 600 BCE</b><span id="ybName">Babylon</span></span></div>
+    <section class="hero" data-scene="all">
+      <h1><span>Know what you've got.</span><span>Post what's good.</span></h1>
+      <p class="standfirst">A native Mac app for the data you own and the data you find. Today it saves any link as a card. Next: one deck that shows where everything stands, and a post from any card.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/datasets/datadeck#install-locally-on-macos">Build the preview from source</a>
+        <span class="fine">On GitHub. Signed download coming.<br>macOS 15 or later.</span>
+      </div>
+    </section>
 
-  <!-- ---- 01 Collect ---- -->
-  <section class="prod" id="collect" style="--r:1">
-    <div class="inner">
-      <p class="tag"><span class="n">01</span>Collect<kbd>paste</kbd></p>
+    <section class="job" id="mine" data-scene="mine">
+      <div class="job-head"><span>Mine</span><span class="state">◐ being built</span></div>
+      <h2>Where does everything stand?</h2>
+      <p>AI does most of the wrangling now. What's left for you is knowing what you have. DataDeck will read your GitHub repos, your publishing pipeline and your folders, and put every dataset and story on one deck. One box finds any of them.</p>
+      <ul>
+        <li><b>Changed</b><span>when it was last touched</span></li>
+        <li><b>State</b><span>○ draft, ◐ review or ● live</span></li>
+        <li><b>Link</b><span>the live URL, if it has one</span></li>
+        <li><b>Tasks</b><span>what is still open</span></li>
+      </ul>
+      <p>It reads the state your repos already keep. There is no new database to feed.</p>
+    </section>
+
+    <section class="job" id="found" data-scene="found">
+      <div class="job-head"><span>Found</span><span class="state live">● works today</span></div>
       <h2>Paste a link. It becomes a card.</h2>
-      <p class="lede">Paste a link or drop a file and DataDeck makes a card: title, chart, the data files on the page and your note. Point it at your GitHub repos and your own datasets join the same deck, marked as yours.</p>
-      <p class="anc"><b>Ancestor</b> Charles Booth, 1889, whose team took London street by street to colour in his map. <a href="#pl6">See plate 6</a></p>
-
-      <div class="app demo" id="demoCollect" role="group" aria-label="Animation: a link is pasted into DataDeck's search field and becomes a new card on the deck.">
-        <div class="app-bar">
-          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="app-name">DataDeck</span>
-          <div class="field"><span class="ph">Search everything, or paste a link to capture it</span><span class="typed"></span><i class="caret"></i></div>
-          <kbd class="enter"><i class="sym">⏎</i></kbd>
-          <span class="seg" aria-hidden="true"><span>List</span><span class="on">Wall</span><span>Triage</span></span>
-        </div>
-        <p class="app-stats"><span><b data-count>15</b> cards</span><span><b data-tracked>10</b> tracked</span><span class="yours"><b>5</b> yours</span><span class="right">~/deck</span></p>
-        <div class="wall w3">
-          <article class="card is-yours">
-            <div class="th"><svg data-chart="pop" role="img" aria-label="Line chart: world population rising from 2.5 billion in 1950, projected to level off near 10 billion."></svg></div>
-            <h3 class="ct">un-population</h3>
-            <p class="meta"><span class="ym"><i></i>yours · github.com</span><span>2.1.0</span></p>
-            <p class="files">population.csv · 1.2 MB</p>
-            <p class="cnote">Medium variant. Post when the July figures land.</p>
-          </article>
-          <article class="card">
-            <div class="th"><svg data-chart="gdp" role="img" aria-label="Bar chart: world GDP growth by year, with a dip below zero in 2020."></svg></div>
-            <h3 class="ct">World GDP growth</h3>
-            <p class="meta"><span>tracked data.worldbank.org</span><span>3d</span></p>
-            <p class="files">API_NY.GDP.csv · 248 KB</p>
-            <p class="cnote">Annual %. Watch for the April release.</p>
-          </article>
-          <div class="slot filled wide-m">
-            <article class="card is-new">
-              <div class="th"><svg data-chart="temp" role="img" aria-label="Line chart: global temperature anomaly since 1880, noisy and rising to above one degree."></svg></div>
-              <h3 class="ct">Global temperature anomaly</h3>
-              <p class="meta"><span>tracked data.giss.nasa.gov</span><span><mark>new</mark></span></p>
-              <p class="files">GLB.Ts+dSST.csv · 96 KB<br>ZonAnn.Ts+dSST.csv · 41 KB</p>
-              <p class="cnote">Base period 1951–1980. <span class="add">Add a note</span></p>
-            </article>
-            <div class="vacant" aria-hidden="true"><span>vacant</span><span>paste a link to pin</span></div>
-          </div>
-        </div>
-      </div>
-      <p class="note">Any URL, a CSV, a GitHub repo, the main data portals. Where DataDeck can read the data it draws the chart itself.</p>
-    </div>
-  </section>
-
-  <aside class="ages" style="--r:1" aria-label="Data through the ages: 600 BCE to 1786">
-    <div class="inner">
-      <div class="ages-head">
-        <p class="ages-tag">A second story, running down the page</p>
-        <p class="ages-title">Data has been moving the world forward for centuries.</p>
-      </div>
-
-      <article class="stop mini" id="pl1" data-year="c. 600 BCE" data-name="Babylon">
-        <header class="yr"><span class="num"><small>c.</small>600<small>BCE</small></span><i></i><span class="pl">Pl. 1</span></header>
-        <div class="mini-row">
-          <p class="say">A Babylonian scribe presses the known world into a clay tablet: a dataset you can hold in one hand.</p>
-          <figure class="diagram">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Diagram after the Babylonian Map of the World: a disc of land crossed by a river, ringed by an ocean, with triangular regions beyond it.">
-              <g fill="none" stroke="#111" stroke-width="1">
-                <circle cx="60" cy="60" r="38"/><circle cx="60" cy="60" r="29"/>
-                <path d="M55 33 L52 86 M62 32.500 L60 80"/>
-                <rect x="46" y="46" width="24" height="7"/>
-                <circle cx="44" cy="62" r="2.500"/><circle cx="74" cy="60" r="2.500"/><circle cx="70" cy="72" r="2.500"/><circle cx="46" cy="74" r="2.500"/>
-                <circle cx="60" cy="60" r="1" fill="#111"/>
-                <path d="M54 22 L60 4 L66 22 M92 34 L108 22 L98 44 M98 76 L114 84 L94 90 M66 98 L60 116 L54 98 M26 90 L8 98 L22 76 M22 44 L6 28 L28 34"/>
-              </g>
-            </svg>
-            <figcaption>After tablet BM 92687.</figcaption>
-          </figure>
-        </div>
-      </article>
-
-      <article class="stop mini" id="pl2" data-year="1514" data-name="Copernicus">
-        <header class="yr"><span class="num">1514</span><i></i><span class="pl">Pl. 2</span></header>
-        <div class="mini-row">
-          <p class="say">Copernicus passes a few handwritten pages to friends. Decades of other people&rsquo;s observations, rearranged, put the Sun in the middle.</p>
-          <figure class="diagram">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Diagram after Copernicus: concentric circular orbits around a central Sun.">
-              <g fill="none" stroke="#111" stroke-width="1">
-                <circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="47"/><circle cx="60" cy="60" r="38"/><circle cx="60" cy="60" r="29"/><circle cx="60" cy="60" r="20"/><circle cx="60" cy="60" r="11"/>
-              </g>
-              <circle cx="60" cy="60" r="4" fill="#111"/>
-              <g fill="#111"><circle cx="71" cy="60" r="1.600"/><circle cx="50" cy="42.700" r="1.600"/><circle cx="39.500" cy="80.500" r="2.200"/><circle cx="92.900" cy="79" r="1.600"/><circle cx="26.800" cy="26.800" r="1.600"/></g>
-              <circle cx="43" cy="84" r="4.500" fill="none" stroke="#111" stroke-width=".7"/>
-            </svg>
-            <figcaption>After De revolutionibus.</figcaption>
-          </figure>
-        </div>
-      </article>
-
-      <article class="stop" id="pl3" data-year="1786" data-name="Playfair">
-        <header class="yr"><span class="num">1786</span><i></i><span class="pl">Pl. 3</span></header>
-        <p class="say">William Playfair draws a nation&rsquo;s trade as a line through time. Nobody had seen money move before.</p>
-        <figure class="plate"><img src="img/playfair.jpg" width="1100" height="663" loading="lazy" alt="Playfair's engraved chart of trade between England and America, 1700 to 1780: a ruled grid, a thin red band that widens into a tall grey peak, and an oval title plate.">
-          <figcaption>W. Playfair, exports and imports, England and America. From the French edition, 1789. Rumsey Collection.</figcaption></figure>
-      </article>
-    </div>
-  </aside>
-
-  <!-- ---- 02 See what moved ---- -->
-  <section class="prod" id="moved" style="--r:2">
-    <div class="inner">
-      <p class="tag"><span class="n">02</span>See what moved<kbd>overnight</kbd></p>
-      <h2>Every card <span class="nb">re-checks</span> its source.</h2>
-      <p class="lede">When the data changes, the card shows what moved: a new year, a new row, a new release. If DataDeck can&rsquo;t read the data, it tells you the page changed.</p>
-      <p class="anc"><b>Ancestor</b> Charles Minard, 1869, whose one line shows an army thinning as it moves. <a href="#pl5">See plate 5</a></p>
-
-      <div class="app demo" id="demoMoved" role="group" aria-label="Animation: overnight, three cards on the deck flip to new values and a fourth reports that its page changed.">
-        <div class="app-bar">
-          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="app-name">DataDeck</span>
-          <div class="field"><span class="ph">Search everything, or paste a link to capture it</span></div>
-          <span class="seg" aria-hidden="true"><span>List</span><span class="on">Wall</span><span>Triage</span></span>
-        </div>
-        <p class="app-stats"><span><b>15</b> cards</span><span><b>12</b> live</span><span class="mv"><mark><b data-mv>3</b> moved overnight</mark></span><span><b data-pc>1</b> page changed</span><span class="right">Tue 2 Mar 2027 · 09:14</span></p>
-        <div class="wall w3">
-          <article class="card on" data-step="1">
-            <div class="th"><svg data-chart="co2" role="img" aria-label="Line chart: carbon dioxide at Mauna Loa, rising with a yearly wiggle."></svg></div>
-            <h3 class="ct">CO<sub>2</sub> at Mauna Loa</h3>
-            <p class="meta"><span>tracked gml.noaa.gov</span><span>3h</span></p>
-            <p class="val"><span class="flap" data-from="426.5" data-to="426.9">426.9</span><span class="unit">ppm</span></p>
-            <p class="chg"><mark>moved 06:14</mark> new reading</p>
-          </article>
-          <article class="card on" data-step="2">
-            <div class="th"><svg data-chart="gdp" role="img" aria-label="Bar chart: world GDP growth by year; the newest bar, 2026, is highlighted."></svg></div>
-            <h3 class="ct">World GDP growth</h3>
-            <p class="meta"><span>tracked data.worldbank.org</span><span>7h</span></p>
-            <p class="val"><span class="flap" data-from="2025" data-to="2026">2026</span><span class="flap" data-from="+2.6" data-to="+2.1">+2.1</span><span class="unit">%</span></p>
-            <p class="chg"><mark>moved 02:30</mark> new year</p>
-          </article>
-          <article class="card is-yours on" data-step="3">
-            <div class="th"><svg data-chart="pop" role="img" aria-label="Line chart: world population, with the projection dashed."></svg></div>
-            <h3 class="ct">un-population</h3>
-            <p class="meta"><span class="ym"><i></i>yours · github.com</span><span>9h</span></p>
-            <p class="val"><span class="flap" data-from="2.0.3" data-to="2.1.0">2.1.0</span><span class="unit">release</span></p>
-            <p class="chg"><mark>moved 23:48</mark> new release</p>
-          </article>
-          <article class="card on is-page" data-step="4">
-            <div class="th"><svg data-chart="ice" role="img" aria-label="Line chart: Arctic sea ice extent, noisy and declining."></svg></div>
-            <h3 class="ct">Arctic sea ice extent</h3>
-            <p class="meta"><span>tracked nsidc.org</span><span>11h</span></p>
-            <p class="chg"><mark class="outline">page changed 22:05</mark> couldn&rsquo;t read the data</p>
-          </article>
-          <article class="card">
-            <div class="th"><svg data-chart="temp" role="img" aria-label="Line chart: global temperature anomaly since 1880."></svg></div>
-            <h3 class="ct">Global temperature anomaly</h3>
-            <p class="meta"><span>tracked data.giss.nasa.gov</span><span>3h</span></p>
-            <p class="same">no change · checked 06:14</p>
-          </article>
-          <article class="card is-yours">
-            <div class="th"><svg data-chart="steps" role="img" aria-label="Step chart: a series that rises in steps."></svg></div>
-            <h3 class="ct">country-codes</h3>
-            <p class="meta"><span class="ym"><i></i>yours · github.com</span><span>3h</span></p>
-            <p class="same">no change · checked 06:14</p>
-          </article>
-        </div>
-        <div class="overnight">
-          <p class="on-head"><span>Moved overnight</span><span>newest first</span></p>
-          <ol>
-            <li class="on" data-step="1"><time>06:14</time><b>CO<sub>2</sub> at Mauna Loa</b><span class="what"><mark>new reading</mark> 426.5 → 426.9 ppm</span><a href="#share" class="draft">post drafted</a></li>
-            <li class="on" data-step="2"><time>02:30</time><b>World GDP growth</b><span class="what"><mark>new year</mark> 2026: +2.1%</span><a href="#share" class="draft">post drafted</a></li>
-            <li class="on" data-step="3"><time>23:48</time><b><i class="ymk"></i>un-population</b><span class="what"><mark>new release</mark> 2.0.3 → 2.1.0</span><a href="#share" class="draft">post drafted</a></li>
-            <li class="on" data-step="4"><time>22:05</time><b>Arctic sea ice extent</b><span class="what"><mark class="outline">page changed</mark> couldn&rsquo;t read the data</span><span class="draft none">open page</span></li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <aside class="ages" style="--r:2" aria-label="Data through the ages: 1858 to 1869">
-    <div class="inner">
-      <p class="ages-tag m-only">Meanwhile, data through the ages</p>
-      <article class="stop" id="pl4" data-year="1858" data-name="Nightingale">
-        <header class="yr"><span class="num">1858</span><i></i><span class="pl">Pl. 4</span></header>
-        <p class="say">Florence Nightingale&rsquo;s rose shows Parliament what killed the army in the East: not wounds, but the hospitals.</p>
-        <p class="tie"><span aria-hidden="true">→</span> in DataDeck: <a href="#share">Share</a></p>
-        <figure class="plate tall"><img src="img/nightingale.jpg" width="1100" height="1041" loading="lazy" alt="Detail of Nightingale's diagram of the causes of mortality: pale blue wedges of very different sizes fanning from one point, with small pink and grey wedges at the centre.">
-          <figcaption>F. Nightingale, Diagram of the Causes of Mortality in the Army in the East. Rumsey Collection.</figcaption></figure>
-      </article>
-      <article class="stop" id="pl5" data-year="1869" data-name="Minard">
-        <header class="yr"><span class="num">1869</span><i></i><span class="pl">Pl. 5</span></header>
-        <p class="say">Charles Minard puts an army on one sheet: 422,000 men walk into Russia, 10,000 walk out.</p>
-        <p class="tie"><span aria-hidden="true">→</span> in DataDeck: <a href="#moved">See what moved</a></p>
-        <figure class="plate"><img src="img/minard.jpg" width="1100" height="805" loading="lazy" alt="Detail of Minard's map of Napoleon's Russian campaign: a wide band reaching Moscow, a thin black band returning, troop numbers written along both.">
-          <figcaption>C. J. Minard, Carte figurative… campagne de Russie 1812–13, detail. Public domain.</figcaption></figure>
-      </article>
-    </div>
-  </aside>
-
-  <!-- ---- 03 Share ---- -->
-  <section class="prod" id="share" style="--r:3">
-    <div class="inner">
-      <p class="tag"><span class="n">03</span>Share<kbd><i class="sym">⏎</i> send</kbd></p>
-      <h2>When your data changes, the post is already written.</h2>
-      <p class="lede">The chart drawn from the new data, the change in plain words, the link. You edit it and you send it, to X, Bluesky or DataHub. DataDeck never posts on its own.</p>
-      <p class="anc"><b>Ancestor</b> Florence Nightingale, 1858, who drew her rose to put in front of Parliament. <a href="#pl4">See plate 4</a></p>
-
-      <form class="post" id="post" aria-label="A drafted post. This is a demonstration: nothing is sent." onsubmit="return false">
-        <p class="post-head"><span>Draft post</span><span>from <b>World GDP growth</b> · moved 02:30</span></p>
-        <div class="post-chart"><svg data-chart="gdpbig" role="img" aria-label="Bar chart: world GDP growth, 2012 to 2026. The 2026 bar, +2.1%, is highlighted."></svg></div>
-        <label class="vh" for="caption">Caption</label>
-        <textarea id="caption" rows="2" spellcheck="false">World GDP grew 2.1% in 2026, down from 2.6% the year before. The new year landed in the World Bank series overnight.</textarea>
-        <p class="post-link"><span>link</span>data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG</p>
-        <div class="post-foot">
-          <fieldset>
-            <legend>to</legend>
-            <label><input type="checkbox" checked><span>X</span></label>
-            <label><input type="checkbox" checked><span>Bluesky</span></label>
-            <label><input type="checkbox"><span>DataHub</span></label>
-          </fieldset>
-          <span class="post-state" role="status" id="postState">draft · waits for you</span>
-          <button type="button" class="btn send" id="send"><kbd><i class="sym">⏎</i></kbd> send</button>
-        </div>
-      </form>
-      <p class="note">No DataDeck account. You connect your own social accounts, and the other two drafts wait until you get to them.</p>
-    </div>
-  </section>
-
-  <aside class="ages" style="--r:3" aria-label="Data through the ages: 1889 to 1900">
-    <div class="inner">
-      <p class="ages-tag m-only">Meanwhile, data through the ages</p>
-      <article class="stop" id="pl6" data-year="1889" data-name="Booth">
-        <header class="yr"><span class="num">1889</span><i></i><span class="pl">Pl. 6</span></header>
-        <p class="say">Charles Booth and his investigators walk every street in London and colour each one by what they find.</p>
-        <p class="tie"><span aria-hidden="true">→</span> in DataDeck: <a href="#collect">Collect</a></p>
-        <figure class="plate"><img src="img/booth.jpg" width="1100" height="696" loading="lazy" alt="Detail of Booth's poverty map of central London: every street block filled in red, pink, yellow, pale blue, dark blue or black over a fine engraved street plan.">
-          <figcaption>C. Booth, Descriptive Map of London Poverty, detail. Wellcome Collection, CC BY 4.0.</figcaption></figure>
-      </article>
-      <article class="stop" id="pl7" data-year="1900" data-name="Du Bois">
-        <header class="yr"><span class="num">1900</span><i></i><span class="pl">Pl. 7</span></header>
-        <p class="say">W. E. B. Du Bois and his students carry Black America&rsquo;s data to the Paris Exposition, drawn by hand, chart by chart.</p>
-        <figure class="plate portrait"><img src="img/dubois-spiral.jpg" width="1100" height="1425" loading="lazy" alt="Hand-drawn chart titled City and Rural Population 1890: short coloured diagonals, then a long red line that coils into a spiral.">
-          <figcaption>W. E. B. Du Bois, The Georgia Negro: City and Rural Population. Library of Congress.</figcaption></figure>
-      </article>
-    </div>
-  </aside>
-
-  <!-- ---- 04 Fast ---- -->
-  <section class="prod" id="fast" style="--r:4">
-    <div class="inner">
-      <p class="tag"><span class="n">04</span>Fast<kbd>native</kbd></p>
-      <h2>Thousands of cards, filtered as fast as you type.</h2>
-      <p class="lede">DataDeck is a real native app with no browser inside. It&rsquo;s built on GPUI, the GPU framework behind the Zed editor, and runs on Mac, Windows and Linux. Try the search box.</p>
-
-      <div class="app fastapp" id="fastApp">
-        <div class="app-bar">
-          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <label class="vh" for="q">Filter the cards</label>
-          <input id="q" class="field real" type="search" placeholder="Search everything" autocomplete="off" spellcheck="false">
-          <span class="fast-count" role="status" aria-live="polite"><b id="qn">150</b> of 150<span id="qms"></span></span>
-        </div>
-        <p class="chips" aria-label="Try a filter"><span>try</span><button type="button" data-q="co2">co2</button><button type="button" data-q="gdp india">gdp india</button><button type="button" data-q="yours">yours</button><button type="button" data-q="moved">moved</button><button type="button" data-q="worldbank">worldbank</button><button type="button" data-q="" class="clr">clear</button></p>
-        <div class="tiny" id="tiny" tabindex="0" aria-label="A wall of 150 small cards"></div>
-        <noscript><p class="app-stats">The wall of 150 cards needs JavaScript.</p></noscript>
-      </div>
-      <p class="note">The app does this with thousands, on the GPU. Type <kbd>yours</kbd> to see only your own.</p>
-    </div>
-  </section>
-
-  <aside class="ages" style="--r:4" aria-label="Data through the ages: around 1920">
-    <div class="inner">
-      <p class="ages-tag m-only">Meanwhile, data through the ages</p>
-      <article class="stop" id="pl8" data-year="c. 1920" data-name="Hollerith punch">
-        <header class="yr"><span class="num"><small>c.</small>1920</span><i></i><span class="pl">Pl. 8</span></header>
-        <p class="say">Keeping the figures current once took a room of clerks, one punched card at a time.</p>
-        <figure class="plate"><img src="img/hollerith.jpg" width="1100" height="783" loading="lazy" alt="Black-and-white photograph of a woman at a desk by a window, guiding the stylus of a Hollerith card punch with one hand while the other rests on an open ledger.">
-          <figcaption>Hollerith pantograph punch, Washington, c. 1915–23. Harris &amp; Ewing, Library of Congress.</figcaption></figure>
-      </article>
-    </div>
-  </aside>
-
-  <!-- ---- 05 Yours ---- -->
-  <section class="prod" id="yours" style="--r:5">
-    <div class="inner">
-      <p class="tag"><span class="n">05</span>Yours<kbd>~/deck</kbd></p>
-      <h2>Every card is a Markdown file in a folder you own.</h2>
-      <p class="lede">No DataDeck account. Free. Your own data stays in your own repos, so you can leave whenever you like and take every card with you.</p>
-
-      <div class="pair">
-        <div class="pair-l">
-          <p class="pane-head"><span>the card</span></p>
-          <article class="card is-yours">
-            <div class="th"><svg data-chart="pop" role="img" aria-label="Line chart: world population, with the projection dashed."></svg></div>
-            <h3 class="ct">un-population</h3>
-            <p class="meta"><span class="ym"><i></i>yours · github.com</span><span>2.1.0</span></p>
-            <p class="files">population.csv · 1.2 MB</p>
-            <p class="cnote">Medium variant. Post when the July figures land.</p>
-          </article>
-        </div>
-        <div class="pair-r">
-          <p class="pane-head"><span>the file</span><span>~/deck/un-population.md</span></p>
-<pre class="md" tabindex="0" aria-label="The Markdown file behind the card"><span class="k">---</span>
-<span class="k">title:</span> un-population
-<span class="k">source:</span> https://github.com/you/un-population
-<span class="k">kind:</span> <span class="y">yours</span>
-<span class="k">release:</span> 2.1.0
-<span class="k">checked:</span> 2027-03-02T06:14
-<span class="k">files:</span>
-  - data/population.csv
+      <p>You find good data every week and lose most of it. Paste or drop a link and DataDeck keeps it: the title, a thumbnail of the chart, the data files it can find on the page, and a note you type while it fetches.</p>
+      <p>Think Pinterest for data, stored as files you own.</p>
+      <pre class="file"><span class="k">---</span>
+<span class="k">title:</span> Trends in atmospheric CO₂
+<span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
+<span class="k">captured:</span> 2026-11-28T09:14
 <span class="k">---</span>
-Medium variant. Post when the July
-figures land.</pre>
-        </div>
+Monthly mean back to 1958. Good for
+the baseline chart.</pre>
+      <p class="fine">Each capture is one Markdown file. Open it in any editor. Copy the folder and it still works.</p>
+    </section>
+
+    <section class="job" id="post" data-scene="post">
+      <div class="job-head"><span>Post</span><span class="state">○ next</span></div>
+      <h2>Any card can become a post.</h2>
+      <p>Looking at your own data is what makes you want to share it. From any card, yours or found, DataDeck will draft the post: chart image, link and caption. You send it to X and other networks, or publish it on DataHub as a story or a collection.</p>
+      <p>The aim is a social media manager for your data that works in the background.</p>
+    </section>
+
+    <section id="speed">
+      <div class="job-head"><span>Native</span><span class="state">GPUI</span></div>
+      <h2>No browser inside.</h2>
+      <p>DataDeck is built on GPUI, the framework behind the Zed editor. It is a real Mac app with no browser inside. Every frame is drawn by your graphics card, so lists and tables answer as you type.</p>
+      <p>When you need to look inside a file, a table viewer with column profiles and SQL is one click away.</p>
+      <figure class="shot">
+        <img src="img/saved.png" width="2280" height="1442" alt="DataDeck's Saved view: a list of six captured data links with notes and dates, and a Paste a link field." loading="lazy">
+        <figcaption>The app today: saved links, newest first.</figcaption>
+      </figure>
+    </section>
+
+    <section id="get">
+      <h2>Try the preview.</h2>
+      <p>DataDeck is early, and the source is on GitHub. Capture works now; the status deck and posting are on the way. Build it from source in a few minutes, or watch the repository for the first signed download.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/datasets/datadeck#install-locally-on-macos">Build the preview from source</a>
+        <a class="fine" href="https://github.com/datasets/datadeck/releases">Watch releases</a>
       </div>
-      <p class="note">Open the folder in any editor. Put it in Git. Sync it however you sync files.</p>
-    </div>
-  </section>
+    </section>
 
-  <aside class="ages" style="--r:5" aria-label="Data through the ages: 1934">
-    <div class="inner">
-      <p class="ages-tag m-only">Meanwhile, data through the ages</p>
-      <article class="stop" id="pl9" data-year="1934" data-name="The Golden Gate">
-        <header class="yr"><span class="num">1934</span><i></i><span class="pl">Pl. 9</span></header>
-        <p class="say">Surveys, soundings and load tables become a pier in the strait. The bridge everyone will cross is still being built.</p>
-        <figure class="plate"><img src="img/golden-gate-pier.jpg" width="960" height="600" loading="lazy" alt="Detail of the 1934 photograph: the south pier of the Golden Gate Bridge under construction at the water's edge, cranes and scaffolding around it.">
-          <figcaption>The south pier, 16 July 1934, detail of the plate at the top of this page. Library of Congress.</figcaption></figure>
-      </article>
-    </div>
-  </aside>
-
-  <!-- ---- 06 Download ---- -->
-  <section class="prod last" id="download" style="--r:6">
-    <div class="inner">
-      <p class="tag"><span class="n">06</span>Download<kbd>free</kbd></p>
-      <h2>Start your deck.</h2>
-      <p class="lede">One deck for all the data you care about, which notices when it changes. Free, for Mac, Windows and Linux.</p>
-      <p class="dl">
-        <a class="btn" data-plat="mac" href="https://github.com/datasets/datadeck/releases">Download for Mac</a>
-        <a class="btn" data-plat="win" href="https://github.com/datasets/datadeck/releases">Windows</a>
-        <a class="btn" data-plat="linux" href="https://github.com/datasets/datadeck/releases">Linux</a>
-      </p>
-      <p class="note">Native, built on GPUI. No account. Source on <a href="https://github.com/datasets/datadeck">GitHub</a>.</p>
-    </div>
-  </section>
-
-  <aside class="ages last" style="--r:6" aria-label="Data through the ages: today, 2 March 2027">
-    <div class="inner">
-      <article class="stop today" id="pl10" data-year="Today · 2027" data-name="Your deck">
-        <header class="yr"><span class="num">Today</span><i></i><span class="pl">Pl. 10</span></header>
-        <p class="say big">Your deck.</p>
-        <p class="say">The job hasn&rsquo;t changed: collect it, see what it says, show someone. Still being built. Your turn.</p>
-        <div class="vacant-plate"><span class="flap" id="todayFlap" data-to="02 MAR 2027">02 MAR 2027</span><span class="vp-note">Pl. 10 · vacant · paste a link</span></div>
-      </article>
-    </div>
-  </aside>
+  </div>
 </main>
 
-<footer class="foot">
-  <div class="foot-l">
-    <p class="brand"><img src="img/elephant.svg" width="32" height="24" alt="">DataDeck</p>
-    <p class="foot-line">Pinterest for data. The pins update.</p>
-    <div class="foot-cols">
-      <div>
-        <p class="foot-h">The app</p>
-        <ul>
-          <li><a href="#collect">Collect</a></li>
-          <li><a href="#moved">See what moved</a></li>
-          <li><a href="#share">Share</a></li>
-          <li><a href="#fast">Fast</a></li>
-          <li><a href="#yours">Yours</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="foot-h">Get it</p>
-        <ul>
-          <li><a href="https://github.com/datasets/datadeck/releases">Download for Mac, Windows or Linux</a></li>
-          <li><a href="https://github.com/datasets/datadeck">Source on GitHub</a></li>
-          <li>Free. No account.</li>
-        </ul>
-      </div>
-      <div>
-        <p class="foot-h">This page</p>
-        <ul>
-          <li>The deck shown here is a demonstration, stopped at 09:14 on Tuesday 2 March 2027. Charts on cards are illustrative.</li>
-          <li>Other versions of this page: <a href="deck/index.html">Deck</a> · <a href="plates/index.html">Plates</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <div class="foot-r">
-    <p class="foot-h">Plates</p>
-    <ol>
-      <li>Babylonian world map, c. 600 BCE. Diagram drawn for this page, after British Museum tablet 92687.</li>
-      <li>Copernicus. Diagram drawn for this page, after De revolutionibus, 1543.</li>
-      <li>William Playfair, trade chart, French edition 1789. David Rumsey Map Collection. Public domain.</li>
-      <li>Florence Nightingale, Causes of Mortality in the Army in the East, 1858. David Rumsey Map Collection. Public domain.</li>
-      <li>Charles Minard, Carte figurative, 1869. Public domain.</li>
-      <li>Charles Booth, Descriptive Map of London Poverty, 1889. Wellcome Collection. CC BY 4.0.</li>
-      <li>W. E. B. Du Bois, The Georgia Negro, 1900. Library of Congress. Public domain.</li>
-      <li>Hollerith card punch, c. 1915–23. Harris &amp; Ewing, Library of Congress. Public domain.</li>
-      <li>Golden Gate Bridge under construction, 16 July 1934. Chas. M. Hiller, Associated Oil Company. Library of Congress. Public domain.</li>
-    </ol>
-    <p class="foot-n">Fonts: IBM Plex and Bodoni Moda, SIL Open Font License.</p>
-  </div>
+<footer>
+  <span>DataDeck</span>
+  <span><a href="https://github.com/datasets/datadeck">github.com/datasets/datadeck</a></span>
 </footer>
 
-<script src="script.js"></script>
+<script src="deck.js"></script>
 </body>
 </html>

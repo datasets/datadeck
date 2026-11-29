@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck — Pinterest for data. The pins update.</title>
+<meta name="description" content="A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted. Free, for Mac, Windows and Linux.">
+<meta property="og:title" content="DataDeck — Pinterest for data. The pins update.">
+<meta property="og:description" content="A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://datadeck-rufuspollock.flowershow.me/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" id="top"><img src="img/elephant.svg" width="24" height="18" alt="">DataDeck</a>
+  <nav aria-label="Sections">
+    <a href="#collect">Collect</a>
+    <a href="#moved">See what moved</a>
+    <a href="#share">Share</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="hero" aria-label="DataDeck">
+  <div class="lede">
+    <h1><span>Pinterest for data.</span> <span>The pins update.</span></h1>
+    <p class="standfirst">A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.</p>
+    <p class="cta">
+      <a class="btn" href="https://github.com/datasets/datadeck/releases">Download for <span id="os">Mac</span></a>
+      <span class="fine" id="also">Also for Windows and Linux. Free.</span>
+    </p>
+  </div>
+
+  <div class="plate" id="plate">
+    <img class="on" src="img/snow.webp" width="2000" height="1600" alt="John Snow's 1854 map of Soho, with a black bar for each cholera death, clustered around the Broad Street pump." style="object-position: 50% 45%" fetchpriority="high">
+    <img src="img/nightingale.webp" width="2000" height="1600" alt="Florence Nightingale's 1858 rose diagram: blue wedges for deaths from disease dwarf those from wounds." style="object-position: 50% 50%" loading="lazy">
+    <img src="img/minard.webp" width="2000" height="1600" alt="Charles Minard's 1869 chart of Napoleon's Russian campaign: a wide band reaching Moscow and a thin black line returning." style="object-position: 100% 35%" loading="lazy">
+    <img src="img/dubois.webp" width="2000" height="1600" alt="W. E. B. Du Bois's 1900 chart of city and rural population, a red line winding into a spiral." style="object-position: 50% 60%" loading="lazy">
+  </div>
+
+  <div class="note">
+    <ol class="caps" id="caps" aria-live="off">
+      <li class="on"><b>1854 · John Snow</b> Cholera deaths in Soho, mapped house by house. The pump handle came off.</li>
+      <li><b>1858 · Florence Nightingale</b> Soldiers’ deaths in the Crimea, month by month, most of them from disease. The army rebuilt its hospitals.</li>
+      <li><b>1869 · Charles Minard</b> Napoleon’s army to Moscow and back, on one sheet. 422,000 set out; 10,000 returned.</li>
+      <li><b>1900 · W. E. B. Du Bois</b> Black Georgians in city and country, drawn by hand for the Paris Exposition.</li>
+    </ol>
+    <div class="ticks" id="ticks" role="group" aria-label="Choose an image">
+      <button type="button" aria-label="1 of 4: John Snow, 1854" aria-current="true"></button>
+      <button type="button" aria-label="2 of 4: Florence Nightingale, 1858"></button>
+      <button type="button" aria-label="3 of 4: Charles Minard, 1869"></button>
+      <button type="button" aria-label="4 of 4: W. E. B. Du Bois, 1900"></button>
+    </div>
+  </div>
+</section>
+
+<p class="link">People have been pinning data to the wall for centuries. <span>DataDeck is where you keep yours.</span></p>
+
+<div class="product">
+
+  <section class="row" id="collect">
+    <div class="words">
+      <p class="tag"><i>01</i> Collect</p>
+      <h2>Paste a link. It becomes a card.</h2>
+      <p>Paste a link or drop a file and DataDeck makes a card: title, chart, the data files on the page and your note. Point it at your GitHub repos or folders and your own datasets join the same deck.</p>
+      <p>Two kinds of card, tracked and yours, on one deck.</p>
+    </div>
+    <div class="fig collect empty" id="figCollect" role="img" aria-label="A link to gml.noaa.gov is pasted into DataDeck's search field and becomes a new card at the top of the list: CO2 at Mauna Loa, with its chart and two data files.">
+      <div class="f-bar"><div class="field"><span class="ph">Search everything, or paste a link to capture it</span><span class="typed"></span><i class="caret"></i></div><span class="hint">↵ capture</span></div>
+      <ol class="found">
+        <li class="new">
+          <span class="th"><svg data-c="co2"></svg></span>
+          <div><h3>CO<sub>2</sub> at Mauna Loa</h3><p class="ml">tracked · gml.noaa.gov · <b>now</b></p><p class="files"><u>co2_mm_mlo.csv</u> <u>co2_annmean_mlo.csv</u></p><p class="nt">Monthly means since 1958.</p></div>
+        </li>
+        <li>
+          <span class="th"><svg data-c="temp"></svg></span>
+          <div><h3>Global temperature anomaly</h3><p class="ml">tracked · data.giss.nasa.gov · 4d</p><p class="files"><u>GLB.Ts+dSST.csv</u></p><p class="nt">Base period 1951–1980.</p></div>
+        </li>
+        <li>
+          <span class="th"><svg data-c="pop"></svg></span>
+          <div><h3>un-population</h3><p class="ml"><b>yours</b> · github.com · 9h</p><p class="files"><u>population.csv</u></p><p class="nt">Medium variant.</p></div>
+        </li>
+        <li>
+          <span class="th"><svg data-c="gdp"></svg></span>
+          <div><h3>World GDP growth</h3><p class="ml">tracked · data.worldbank.org · 3d</p><p class="files"><u>API_NY.GDP.csv</u></p><p class="nt">Annual %.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="row" id="moved">
+    <div class="words">
+      <p class="tag"><i>02</i> See what moved</p>
+      <h2>Every card re-checks its source.</h2>
+      <p>When DataDeck can read the data, the card shows what moved: a new year, a new reading, a new release. When it can’t, it tells you the page changed.</p>
+    </div>
+    <div class="fig moved" id="figMoved" role="img" aria-label="Six cards on the Wall. Three moved overnight: CO2 at Mauna Loa went from 426.5 to 426.9 parts per million, World GDP growth has a new year, and un-population has a new release. A fourth says its page changed.">
+      <p class="tally"><span><b>15</b> cards</span><span class="mv"><b>3</b> moved overnight</span><span><b>1</b> page changed</span><span class="r">checked 06:14</span></p>
+      <div class="wall">
+        <article class="cell mvd" style="--d:0">
+          <span class="th"><svg data-c="co2" data-end></svg></span>
+          <h3>CO<sub>2</sub> at Mauna Loa</h3><p class="ml">tracked · gml.noaa.gov</p>
+          <p class="chg"><b class="val" id="val" data-from="426.5" data-to="426.9">426.9</b> ppm <span>moved 06:14</span></p>
+        </article>
+        <article class="cell mvd" style="--d:1">
+          <span class="th"><svg data-c="gdp" data-end></svg></span>
+          <h3>World GDP growth</h3><p class="ml">tracked · worldbank.org</p>
+          <p class="chg"><b>2026: +2.1%</b> <span>moved 02:30</span></p>
+        </article>
+        <article class="cell mvd" style="--d:2">
+          <span class="th"><svg data-c="pop" data-end></svg></span>
+          <h3>un-population</h3><p class="ml"><b>yours</b> · github.com</p>
+          <p class="chg"><b>2.1.0</b> <span>moved 23:48</span></p>
+        </article>
+        <article class="cell">
+          <span class="th"><svg data-c="ice"></svg></span>
+          <h3>Arctic sea ice extent</h3><p class="ml">tracked · nsidc.org</p>
+          <p class="chg q"><span>page changed 22:05</span></p>
+        </article>
+        <article class="cell">
+          <span class="th"><svg data-c="temp"></svg></span>
+          <h3>Global temperature</h3><p class="ml">tracked · giss.nasa.gov</p>
+          <p class="chg same">no change</p>
+        </article>
+        <article class="cell">
+          <span class="th"><svg data-c="steps"></svg></span>
+          <h3>country-codes</h3><p class="ml"><b>yours</b> · github.com</p>
+          <p class="chg same">no change</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" id="share">
+    <div class="words">
+      <p class="tag"><i>03</i> Share</p>
+      <h2>When your data changes, the post is already written.</h2>
+      <p>Each card that moved has a draft ready: the chart, the change in plain words, the link. You edit it and you send it, to X, Bluesky or DataHub.</p>
+      <p>DataDeck never posts on its own.</p>
+    </div>
+    <div class="fig post" role="img" aria-label="A drafted post for CO2 at Mauna Loa: a chart rising from 317 parts per million in 1960 to 426.9 in February 2027, a caption, a link, and a Send button.">
+      <p class="f-head"><b>Post</b><span>co2-at-mauna-loa</span><span class="r">moved 06:14</span></p>
+      <div class="chart"><svg data-c="co2big" viewBox="0 0 520 170" preserveAspectRatio="none"></svg><span class="lbl l1">317 ppm<br><i>1960</i></span><span class="lbl l2"><b>426.9 ppm</b><br><i>Feb 2027</i></span></div>
+      <p class="tabs"><span class="on">X</span><span>Bluesky</span><span>DataHub</span></p>
+      <p class="cap">CO<sub>2</sub> at Mauna Loa: 426.9 ppm in February, up from 426.5 in January. It was 317 in 1960. <span>gml.noaa.gov/ccgg/trends</span></p>
+      <p class="f-foot"><span>X · 96 / 280 · draft ready</span><span class="send">Send <i>↵</i></span></p>
+    </div>
+  </section>
+
+  <section class="row" id="fast">
+    <div class="words">
+      <p class="tag"><i>04</i> Fast</p>
+      <h2>Thousands of cards, as fast as you type.</h2>
+      <p>One box finds anything, yours or tracked. DataDeck is a native app with no browser inside, built on GPUI, the GPU framework behind the Zed editor. It runs on Mac, Windows and Linux.</p>
+      <p class="aside">Try the box: <span>co2</span>, <span>uk</span>, <span>yours</span>.</p>
+    </div>
+    <div class="fig fast" id="figFast">
+      <div class="f-bar"><label class="vh" for="q">Filter the cards</label><input class="field" id="q" type="text" value="price" placeholder="Search everything" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="hint" role="status"><b id="qn">9</b> of <span id="qt">42</span></span></div>
+      <ol class="rows" id="rows"></ol>
+    </div>
+  </section>
+
+  <section class="row" id="yours">
+    <div class="words">
+      <p class="tag"><i>05</i> Yours</p>
+      <h2>Plain files in a folder you own.</h2>
+      <p>Each card is a Markdown file. Your own data stays in your own repos. There’s no DataDeck account, and you can leave whenever you like.</p>
+    </div>
+    <div class="fig pair" role="img" aria-label="A card, un-population, beside the Markdown file that holds it: title, source, kind, release, the date it was last checked, and a note.">
+      <article class="cell">
+        <span class="th"><svg data-c="pop"></svg></span>
+        <h3>un-population</h3><p class="ml"><b>yours</b> · github.com</p>
+        <p class="chg"><b>2.1.0</b></p>
+      </article>
+<pre><span class="fn">~/DataDeck/un-population.md</span>
+<i>---</i>
+<i>title:</i> un-population
+<i>source:</i> github.com/you/un-population
+<i>kind:</i> yours
+<i>release:</i> 2.1.0
+<i>checked:</i> 2027-03-02 06:14
+<i>---</i>
+Medium variant. Post when the
+July figures land.</pre>
+    </div>
+  </section>
+
+</div>
+
+<section class="close" id="download">
+  <figure>
+    <img src="img/hollerith.webp" width="1600" height="1120" alt="A woman at a desk punching a card on a Hollerith pantograph punch, about 1920." loading="lazy">
+    <figcaption><b>c. 1920 · Washington</b> Punching cards on a Hollerith machine. Data has lived on cards for a while.</figcaption>
+  </figure>
+  <div class="get">
+    <h2>Download DataDeck</h2>
+    <ul class="dl">
+      <li><a href="https://github.com/datasets/datadeck/releases"><b>Mac</b><span></span><i>↓</i></a></li>
+      <li><a href="https://github.com/datasets/datadeck/releases"><b>Windows</b><span></span><i>↓</i></a></li>
+      <li><a href="https://github.com/datasets/datadeck/releases"><b>Linux</b><span></span><i>↓</i></a></li>
+    </ul>
+    <p class="fine">Free. No account.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><a href="https://github.com/datasets/datadeck">GitHub</a><a href="img/CREDITS.md">Image credits</a></p>
+  <p>Other versions: <a href="../hybrid/index.html">Hybrid</a><a href="../deck/index.html">Deck</a><a href="../plates/index.html">Plates</a></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
