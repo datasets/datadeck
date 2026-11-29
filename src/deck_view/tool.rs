@@ -338,6 +338,7 @@ pub(super) fn render(
     }
     let block = div()
         .flex_none()
+        .w_full()
         .flex()
         .flex_col()
         .gap(px(6.))
@@ -372,7 +373,8 @@ pub(super) fn render(
                     gates
                         .reasons
                         .iter()
-                        .map(|reason| line(&format!("· {reason}"), MID)),
+                        .flat_map(|reason| sentences(reason))
+                        .map(|sentence| line(&sentence, MID)),
                 )
             };
             block.children(
@@ -567,4 +569,35 @@ fn mono(text: String) -> Div {
         .line_height(px(15.))
         .text_color(rgb(MID))
         .child(text)
+}
+
+/// A gate reason split into sentences, one line each, so a long reason from
+/// the post tool stays readable in the narrow panel.
+fn sentences(reason: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = reason.trim();
+    while let Some(end) = rest.find(". ") {
+        out.push(format!("· {}", &rest[..=end]));
+        rest = rest[end + 2..].trim_start();
+    }
+    if !rest.is_empty() {
+        out.push(format!("· {rest}"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod sentence_tests {
+    #[test]
+    fn reasons_split_into_one_line_per_sentence() {
+        assert_eq!(
+            super::sentences("Not cleared. Rufus can approve it. Or fact check"),
+            vec![
+                "· Not cleared.",
+                "· Rufus can approve it.",
+                "· Or fact check"
+            ]
+        );
+        assert_eq!(super::sentences("One"), vec!["· One"]);
+    }
 }
