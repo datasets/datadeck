@@ -20,6 +20,8 @@ pub struct AccountSheet {
     /// The last result: (message, is an error).
     status: Option<(String, bool)>,
     busy: bool,
+    /// "Remove" was pressed once; the second press removes.
+    confirm_remove: bool,
 }
 
 impl DeckView {
@@ -54,6 +56,7 @@ impl DeckView {
             password,
             status: None,
             busy: false,
+            confirm_remove: false,
         });
         cx.notify();
     }
@@ -130,12 +133,36 @@ impl DeckView {
         cx.notify();
     }
 
+    /// The first press asks; the second removes. Not while saving, removing or
+    /// posting.
     fn remove_account(&mut self, cx: &mut Context<Self>) {
+        let sending = self
+            .state
+            .send
+            .as_ref()
+            .is_some_and(|s| s.step == super::state::SendStep::Sending);
+        let Some(sheet) = self.accounts.as_mut() else {
+            return;
+        };
+        if sheet.busy {
+            return;
+        }
+        if sending {
+            sheet.status = Some(("Wait for the post on its way.".into(), true));
+            return cx.notify();
+        }
+        if !sheet.confirm_remove {
+            sheet.confirm_remove = true;
+            return cx.notify();
+        }
+        sheet.confirm_remove = false;
+        sheet.busy = true;
         let job = cx.background_executor().spawn(async { account::remove() });
         cx.spawn(async move |this, cx| {
             let result = job.await;
             this.update(cx, |this, cx| {
                 if let Some(sheet) = this.accounts.as_mut() {
+                    sheet.busy = false;
                     sheet.status = Some(match result {
                         Ok(Some(handle)) => (format!("Removed @{handle}"), false),
                         Ok(None) => ("No account was saved.".into(), false),
@@ -153,6 +180,7 @@ impl DeckView {
             .ok();
         })
         .detach();
+        cx.notify();
     }
 }
 
@@ -245,8 +273,11 @@ pub(super) fn render(
                                 .on_click(cx.listener(|this, _, _, cx| this.save_account(cx))),
                         )
                         .child(
-                            plain_button("deck-accounts-remove", "Remove")
-                                .on_click(cx.listener(|this, _, _, cx| this.remove_account(cx))),
+                            plain_button(
+                                "deck-accounts-remove",
+                                if sheet.confirm_remove { "Remove: are you sure?" } else { "Remove" },
+                            )
+                            .on_click(cx.listener(|this, _, _, cx| this.remove_account(cx))),
                         )
                         .child(
                             plain_button("deck-accounts-cancel", "Cancel")

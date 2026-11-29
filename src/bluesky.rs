@@ -92,6 +92,8 @@ pub struct Posted {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PostError {
     TooLong(usize),
+    /// Within 300 characters but over Bluesky's 3000-byte limit.
+    TooManyBytes(usize),
     Empty,
     /// The service URL is not https (plain http is allowed only for a local stub).
     Service(String),
@@ -102,6 +104,16 @@ pub enum PostError {
         status: u16,
         message: String,
     },
+    /// The post request went out but its result is unknown (a timeout, a lost or
+    /// unreadable reply, a server error, an unexpected URI): it may be on Bluesky.
+    Uncertain(String),
+}
+
+impl PostError {
+    /// Whether the post may have been published despite the error.
+    pub fn may_have_posted(&self) -> bool {
+        matches!(self, Self::Uncertain(_))
+    }
 }
 
 impl fmt::Display for PostError {
@@ -111,6 +123,10 @@ impl fmt::Display for PostError {
                 f,
                 "The post is {n} characters; Bluesky allows {MAX_GRAPHEMES}."
             ),
+            Self::TooManyBytes(n) => write!(
+                f,
+                "The post is {n} bytes; Bluesky allows {MAX_TEXT_BYTES}. Shorten it."
+            ),
             Self::Empty => write!(f, "The post has no text."),
             Self::Service(why) => write!(f, "{why}"),
             Self::Network(why) => write!(f, "Could not reach Bluesky: {why}"),
@@ -118,7 +134,19 @@ impl fmt::Display for PostError {
                 step,
                 status,
                 message,
+            } if *step == "login" && (*status == 400 || *status == 401) => write!(
+                f,
+                "Bluesky refused the login (HTTP {status}): {message}. Check the handle and app password; an account hosted elsewhere than bsky.social logs in at its own service ({SERVICE_ENV})."
+            ),
+            Self::Refused {
+                step,
+                status,
+                message,
             } => write!(f, "Bluesky refused the {step} (HTTP {status}): {message}"),
+            Self::Uncertain(why) => write!(
+                f,
+                "The post may have been published: {why}. Check your Bluesky profile before posting again."
+            ),
         }
     }
 }
@@ -133,8 +161,11 @@ pub fn validate_text(text: &str) -> Result<(), PostError> {
         return Err(PostError::Empty);
     }
     let n = grapheme_len(text);
-    if n > MAX_GRAPHEMES || text.len() > MAX_TEXT_BYTES {
+    if n > MAX_GRAPHEMES {
         return Err(PostError::TooLong(n));
+    }
+    if text.len() > MAX_TEXT_BYTES {
+        return Err(PostError::TooManyBytes(text.len()));
     }
     Ok(())
 }
@@ -285,13 +316,12 @@ pub fn worth_attaching(width: u32, height: u32) -> bool {
     width >= MIN_IMAGE.0 && height >= MIN_IMAGE.1
 }
 
-/// `DATADECK_BLUESKY_SERVICE`, else `https://bsky.social`.
-pub fn service_url() -> String {
+/// `DATADECK_BLUESKY_SERVICE` when set: it then pins every request to that service.
+pub fn service_override() -> Option<String> {
     std::env::var(SERVICE_ENV)
         .ok()
         .map(|s| s.trim().trim_end_matches('/').to_owned())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| DEFAULT_SERVICE.to_owned())
 }
 
 /// Plain http only for a stub on this machine, so a password never crosses a network
@@ -309,20 +339,69 @@ fn check_service(service: &str) -> Result<(), PostError> {
     }
 }
 
+/// The account's PDS from the `didDoc` that `createSession` may return: the
+/// `service` entry with id `#atproto_pds` (or `<did>#atproto_pds`) and type
+/// `AtprotoPersonalDataServer`, as `@atproto/api` reads it. `None` when absent or
+/// not a usable URL (https, or http on this machine).
+pub fn pds_from_did_doc(did_doc: &Value, did: &str) -> Option<String> {
+    let services = did_doc.get("service")?.as_array()?;
+    let full_id = format!("{did}#atproto_pds");
+    let service = services.iter().find(|s| {
+        s["id"]
+            .as_str()
+            .is_some_and(|id| id == "#atproto_pds" || id == full_id)
+    })?;
+    if service["type"].as_str() != Some("AtprotoPersonalDataServer") {
+        return None;
+    }
+    let endpoint = service["serviceEndpoint"]
+        .as_str()?
+        .trim()
+        .trim_end_matches('/');
+    check_service(endpoint).ok()?;
+    Some(endpoint.to_owned())
+}
+
 /// The current time as `createdAt` wants it: RFC 3339, milliseconds, `Z`.
 pub fn now() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
 }
 
-/// Posts `draft` as `creds` to [`service_url`].
+/// Where the repo requests (`uploadBlob`, `createRecord`) go.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Repo {
+    /// The PDS named in the session's `didDoc`, else the login service.
+    FromSession,
+    /// Always the login service (`DATADECK_BLUESKY_SERVICE` is set).
+    Pinned,
+}
+
+/// Posts `draft` as `creds`: to `DATADECK_BLUESKY_SERVICE` when set, else logs in at
+/// `https://bsky.social` and posts to the account's own PDS.
 pub fn post(creds: &Credentials, draft: &PostDraft) -> Result<Posted, PostError> {
-    post_to(&service_url(), creds, draft, &now())
+    match service_override() {
+        Some(service) => post_with(&service, Repo::Pinned, creds, draft, &now()),
+        None => post_with(DEFAULT_SERVICE, Repo::FromSession, creds, draft, &now()),
+    }
+}
+
+/// [`post_with`], resolving the PDS from the session.
+#[cfg(test)]
+pub fn post_to(
+    service: &str,
+    creds: &Credentials,
+    draft: &PostDraft,
+    created_at: &str,
+) -> Result<Posted, PostError> {
+    post_with(service, Repo::FromSession, creds, draft, created_at)
 }
 
 /// Session, optional blob upload, then the record. Every error message is scrubbed
-/// of the password and tokens.
-pub fn post_to(
+/// of the password and tokens. A failure once `createRecord` may have reached the
+/// server is [`PostError::Uncertain`], never a plain refusal.
+pub fn post_with(
     service: &str,
+    repo: Repo,
     creds: &Credentials,
     draft: &PostDraft,
     created_at: &str,
@@ -349,7 +428,8 @@ pub fn post_to(
             json!({ "identifier": creds.handle, "password": creds.password })
                 .to_string()
                 .into_bytes(),
-        )?;
+        )
+        .map_err(|f| f.error)?;
         let token = text_field(&session, "accessJwt", "login")?;
         secrets.push(token.clone());
         if let Some(refresh) = session["refreshJwt"].as_str() {
@@ -359,17 +439,24 @@ pub fn post_to(
         let handle = session["handle"]
             .as_str()
             .map_or_else(|| creds.handle.clone(), str::to_owned);
+        let pds = match repo {
+            Repo::Pinned => service.to_owned(),
+            Repo::FromSession => {
+                pds_from_did_doc(&session["didDoc"], &did).unwrap_or_else(|| service.to_owned())
+            }
+        };
         let image = match &draft.image {
             Some(image) => {
                 let uploaded = call(
                     &agent,
-                    service,
+                    &pds,
                     "com.atproto.repo.uploadBlob",
                     "image upload",
                     Some(&token),
                     image.mime,
                     image.bytes.clone(),
-                )?;
+                )
+                .map_err(|f| f.error)?;
                 if !uploaded["blob"].is_object() {
                     return Err(PostError::Refused {
                         step: "image upload",
@@ -388,7 +475,7 @@ pub fn post_to(
         let record = build_post(&draft.text, None, image.as_ref(), &draft.alt, created_at)?;
         let created = call(
             &agent,
-            service,
+            &pds,
             "com.atproto.repo.createRecord",
             "post",
             Some(&token),
@@ -396,16 +483,31 @@ pub fn post_to(
             json!({ "repo": did, "collection": "app.bsky.feed.post", "record": record })
                 .to_string()
                 .into_bytes(),
-        )?;
-        let uri = text_field(&created, "uri", "post")?;
-        let url = post_web_url(&handle, &uri).ok_or_else(|| PostError::Refused {
-            step: "post",
-            status: 200,
-            message: format!("unexpected post URI {uri}"),
+        )
+        .map_err(|f| {
+            if f.maybe_sent {
+                PostError::Uncertain(f.error.to_string())
+            } else {
+                f.error
+            }
+        })?;
+        let uri = created["uri"].as_str().map(str::to_owned).ok_or_else(|| {
+            PostError::Uncertain("Bluesky's reply to the post has no post URI".into())
+        })?;
+        let url = post_web_url(&handle, &uri).ok_or_else(|| {
+            PostError::Uncertain(format!(
+                "Bluesky answered with an unexpected post URI {uri}"
+            ))
         })?;
         Ok(Posted { uri, url })
     })();
     result.map_err(|error| scrub(error, &secrets))
+}
+
+/// A failed request, and whether it may have reached the server and been acted on.
+struct Failure {
+    error: PostError,
+    maybe_sent: bool,
 }
 
 fn call(
@@ -416,7 +518,7 @@ fn call(
     token: Option<&str>,
     content_type: &str,
     body: Vec<u8>,
-) -> Result<Value, PostError> {
+) -> Result<Value, Failure> {
     let mut request = agent
         .post(format!("{service}/xrpc/{method}"))
         .header("Content-Type", content_type)
@@ -424,14 +526,17 @@ fn call(
     if let Some(token) = token {
         request = request.header("Authorization", format!("Bearer {token}"));
     }
-    let mut response = request
-        .send(&body[..])
-        .map_err(|e| PostError::Network(e.to_string()))?;
+    let mut response = request.send(&body[..]).map_err(|e| Failure {
+        // No connection was made for these two; anything else (a timeout, a reset)
+        // may have come after the request was sent.
+        maybe_sent: !matches!(e, ureq::Error::HostNotFound | ureq::Error::ConnectionFailed),
+        error: PostError::Network(e.to_string()),
+    })?;
     let status = response.status().as_u16();
-    let text = response
-        .body_mut()
-        .read_to_string()
-        .map_err(|e| PostError::Network(e.to_string()))?;
+    let text = response.body_mut().read_to_string().map_err(|e| Failure {
+        error: PostError::Network(e.to_string()),
+        maybe_sent: true,
+    })?;
     let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     if !(200..300).contains(&status) {
         let message = match (value["error"].as_str(), value["message"].as_str()) {
@@ -440,10 +545,14 @@ fn call(
             (None, Some(message)) => message.to_owned(),
             (None, None) => "no explanation given".to_owned(),
         };
-        return Err(PostError::Refused {
-            step,
-            status,
-            message,
+        return Err(Failure {
+            error: PostError::Refused {
+                step,
+                status,
+                message,
+            },
+            // A server error (or a gateway in front of it) may come after the work.
+            maybe_sent: status >= 500,
         });
     }
     Ok(value)
@@ -480,6 +589,7 @@ fn scrub(error: PostError, secrets: &[String]) -> PostError {
         },
         PostError::Network(m) => PostError::Network(clean(m)),
         PostError::Service(m) => PostError::Service(clean(m)),
+        PostError::Uncertain(m) => PostError::Uncertain(clean(m)),
         other => other,
     }
 }

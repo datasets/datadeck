@@ -357,13 +357,24 @@ pub fn channel_link(url: &str, channel: &str, campaign: &str) -> String {
     parsed.into()
 }
 
-/// Byte ranges of the links in `text`, without trailing sentence punctuation.
+/// Byte ranges of the links in `text`, without trailing sentence punctuation. A
+/// closing parenthesis is dropped only when the link has no opening one, as
+/// `@atproto/api`'s `RichText` does, so `…/Bridge_(game)` keeps its `)`.
 pub fn link_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
     URL.find_iter(text)
         .map(|link| {
-            let url = link
-                .as_str()
-                .trim_end_matches(['.', ',', ';', ':', '!', '?', ')', '"', '\'']);
+            let mut url = link.as_str();
+            loop {
+                let trimmed = url.trim_end_matches(['.', ',', ';', ':', '!', '?', '"', '\'']);
+                let trimmed = match trimmed.strip_suffix(')') {
+                    Some(rest) if !trimmed.contains('(') => rest,
+                    _ => trimmed,
+                };
+                if trimmed.len() == url.len() {
+                    break;
+                }
+                url = trimmed;
+            }
             link.start()..link.start() + url.len()
         })
         .collect()

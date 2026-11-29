@@ -4,6 +4,7 @@
 
 mod accounts;
 mod capture;
+mod flow;
 mod list;
 mod post;
 mod send;
@@ -178,7 +179,7 @@ pub struct DeckView {
     /// The owner's post tool, when it and `node` are on this Mac.
     pub tool_config: Option<crate::post_tool::ToolConfig>,
     /// The post tool's last dry run or post, for one story and channel.
-    pub tool: Option<tool::ToolRun>,
+    pub tool: Option<flow::ToolRun>,
     tool_task: Option<Task<()>>,
 }
 

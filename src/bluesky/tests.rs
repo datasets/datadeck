@@ -86,6 +86,12 @@ fn counts_graphemes_and_refuses_over_300() {
     );
     assert_eq!(build_post("  ", None, None, "", NOW), Err(PostError::Empty));
     assert!(PostError::TooLong(301).to_string().contains("allows 300"));
+    // Within 300 characters but over 3000 bytes: the reason says bytes.
+    let wide = "\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}".repeat(150);
+    assert_eq!(grapheme_len(&wide), 150);
+    let error = validate_text(&wide).unwrap_err();
+    assert!(matches!(error, PostError::TooManyBytes(_)), "{error:?}");
+    assert!(error.to_string().contains("3000"));
 }
 
 #[test]
@@ -164,7 +170,8 @@ struct Seen {
     body: Vec<u8>,
 }
 
-/// Answers one request per canned reply, in order, then stops.
+/// Answers one request per canned reply, in order, then stops. Status 0 reads the
+/// request and closes the connection without a reply.
 fn stub(replies: Vec<(u16, String)>) -> (String, thread::JoinHandle<Vec<Seen>>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -196,6 +203,9 @@ fn stub(replies: Vec<(u16, String)>) -> (String, thread::JoinHandle<Vec<Seen>>) 
                 headers,
                 body: request_body,
             });
+            if status == 0 {
+                continue;
+            }
             let reply = format!(
                 "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
                 body.len()
@@ -459,6 +469,7 @@ fn post_records_append_and_read_back() {
         url: "https://bsky.app/profile/a.test/post/1".into(),
         time: NOW.into(),
         handle: "a.test".into(),
+        status: record::Status::Posted,
     };
     record::append(&path, &first).unwrap();
     std::fs::OpenOptions::new()
@@ -591,4 +602,200 @@ fn an_upload_reply_without_a_blob_stops_before_the_post() {
         .to_string();
     assert_eq!(server.join().unwrap().len(), 2);
     assert!(message.contains("no blob"), "{message}");
+}
+
+fn hi() -> PostDraft {
+    PostDraft {
+        text: "Hi".into(),
+        image: None,
+        alt: String::new(),
+    }
+}
+
+#[test]
+fn posts_to_the_pds_named_in_the_session_did_doc() {
+    let (pds, pds_server) = stub(vec![(
+        200,
+        json!({"uri": "at://did:plc:test/app.bsky.feed.post/3pds", "cid": "c"}).to_string(),
+    )]);
+    let did_doc = json!({
+        "id": "did:plc:test",
+        "service": [
+            {"id": "#other", "type": "Other", "serviceEndpoint": "https://wrong.invalid"},
+            {"id": "#atproto_pds", "type": "AtprotoPersonalDataServer", "serviceEndpoint": format!("{pds}/")}
+        ]
+    });
+    let (entryway, login_server) = stub(vec![(
+        200,
+        json!({"accessJwt": TOKEN, "did": "did:plc:test", "handle": "datadeck-test.invalid", "didDoc": did_doc}).to_string(),
+    )]);
+    let posted = post_to(&entryway, &creds(), &hi(), NOW).unwrap();
+    assert!(posted.url.ends_with("/post/3pds"));
+    let login = login_server.join().unwrap();
+    assert_eq!(login.len(), 1);
+    assert!(login[0].line.contains("createSession"));
+    let repo = pds_server.join().unwrap();
+    assert!(repo[0].line.contains("createRecord"));
+    assert_eq!(repo[0].headers["authorization"], format!("Bearer {TOKEN}"));
+}
+
+#[test]
+fn a_pinned_service_ignores_the_did_doc() {
+    let did_doc = json!({"service": [{"id": "#atproto_pds", "type": "AtprotoPersonalDataServer", "serviceEndpoint": "https://elsewhere.invalid"}]});
+    let (base, server) = stub(vec![
+        (
+            200,
+            json!({"accessJwt": TOKEN, "did": "did:plc:test", "didDoc": did_doc}).to_string(),
+        ),
+        (
+            200,
+            json!({"uri": "at://did:plc:test/app.bsky.feed.post/3x"}).to_string(),
+        ),
+    ]);
+    post_with(&base, Repo::Pinned, &creds(), &hi(), NOW).unwrap();
+    assert_eq!(server.join().unwrap().len(), 2);
+}
+
+#[test]
+fn reads_the_pds_from_a_did_doc() {
+    let doc = |id: &str, kind: &str, endpoint: &str| json!({"service": [{"id": id, "type": kind, "serviceEndpoint": endpoint}]});
+    let did = "did:plc:abc";
+    assert_eq!(
+        pds_from_did_doc(
+            &doc(
+                "#atproto_pds",
+                "AtprotoPersonalDataServer",
+                "https://pds.example/"
+            ),
+            did
+        ),
+        Some("https://pds.example".into())
+    );
+    assert_eq!(
+        pds_from_did_doc(
+            &doc(
+                "did:plc:abc#atproto_pds",
+                "AtprotoPersonalDataServer",
+                "https://p.example"
+            ),
+            did
+        ),
+        Some("https://p.example".into())
+    );
+    // Wrong type, plain http elsewhere, not a URL, or no document: not used.
+    assert_eq!(
+        pds_from_did_doc(&doc("#atproto_pds", "Other", "https://p.example"), did),
+        None
+    );
+    assert_eq!(
+        pds_from_did_doc(
+            &doc(
+                "#atproto_pds",
+                "AtprotoPersonalDataServer",
+                "http://p.example"
+            ),
+            did
+        ),
+        None
+    );
+    assert_eq!(
+        pds_from_did_doc(
+            &doc("#atproto_pds", "AtprotoPersonalDataServer", "nonsense"),
+            did
+        ),
+        None
+    );
+    assert_eq!(pds_from_did_doc(&Value::Null, did), None);
+}
+
+#[test]
+fn a_failure_after_the_post_was_sent_may_have_posted() {
+    for reply in [
+        (502, json!({"error": "BadGateway"}).to_string()),
+        (200, "not json".to_owned()),
+        (
+            200,
+            json!({"uri": "at://did:plc:test/app.bsky.feed.like/1"}).to_string(),
+        ),
+        (0, String::new()),
+    ] {
+        let (base, server) = stub(vec![session_reply(), reply.clone()]);
+        let error = post_to(&base, &creds(), &hi(), NOW).unwrap_err();
+        server.join().unwrap();
+        assert!(error.may_have_posted(), "{reply:?}: {error:?}");
+        let message = error.to_string();
+        assert!(message.contains("may have been published"), "{message}");
+        assert!(!message.contains(TOKEN));
+    }
+    // A plain refusal of the post (4xx) is not ambiguous.
+    let (base, server) = stub(vec![
+        session_reply(),
+        (400, json!({"error": "InvalidRequest"}).to_string()),
+    ]);
+    let error = post_to(&base, &creds(), &hi(), NOW).unwrap_err();
+    server.join().unwrap();
+    assert!(!error.may_have_posted());
+    // So is a failure before the post: a refused login.
+    let (base, server) = stub(vec![(
+        401,
+        json!({"error": "AuthenticationRequired"}).to_string(),
+    )]);
+    let error = post_to(&base, &creds(), &hi(), NOW).unwrap_err();
+    server.join().unwrap();
+    assert!(!error.may_have_posted());
+    assert!(error.to_string().contains(SERVICE_ENV));
+}
+
+#[test]
+fn unknown_outcomes_block_until_cleared_and_old_lines_still_read() {
+    use record::{PostRecord, Status, blocking};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("posts.jsonl");
+    // A line from before the status field: a plain post.
+    std::fs::write(
+        &path,
+        "{\"item\":\"story:a\",\"channel\":\"bluesky\",\"url\":\"u\",\"time\":\"t\",\"handle\":\"h\"}\n",
+    )
+    .unwrap();
+    let line = |status| PostRecord {
+        item: "story:a".into(),
+        channel: "bluesky".into(),
+        url: String::new(),
+        time: NOW.into(),
+        handle: "post tool".into(),
+        status,
+    };
+    record::append(&path, &line(Status::MayHavePosted)).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains("\"status\":\"may-have-posted\""), "{text}");
+    let all = record::read(&path);
+    assert_eq!(all[0].status, Status::Posted);
+    assert!(blocking(&all, "story:a", "bluesky").is_some());
+    assert!(blocking(&all, "story:a", "discord").is_none());
+    assert!(blocking(&all, "story:b", "bluesky").is_none());
+    record::append(&path, &line(Status::Cleared)).unwrap();
+    assert!(blocking(&record::read(&path), "story:a", "bluesky").is_none());
+    record::append(&path, &line(Status::PostedUnrecorded)).unwrap();
+    // A plain post after it does not hide it either.
+    record::append(&path, &line(Status::Posted)).unwrap();
+    assert_eq!(
+        blocking(&record::read(&path), "story:a", "bluesky").map(|r| r.status),
+        Some(Status::PostedUnrecorded)
+    );
+}
+
+#[test]
+fn a_closing_parenthesis_stays_only_when_the_link_opened_one() {
+    let text = "See https://en.wikipedia.org/wiki/Bridge_(game) and (https://a.test/x).";
+    let uris: Vec<String> = link_facets(text)
+        .iter()
+        .map(|f| f["features"][0]["uri"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(
+        uris,
+        [
+            "https://en.wikipedia.org/wiki/Bridge_(game)",
+            "https://a.test/x"
+        ]
+    );
 }

@@ -717,6 +717,7 @@ mod tests {
             url: Some("https://datahub.io/core/co2-ppm/".into()),
             updated: None,
             promotion: None,
+            promotion_file: false,
             chart: None,
             broken: false,
             repo: false,

@@ -44,6 +44,7 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
             .child(meta_line(view, &id, &draft, &copy))
             .child(state_line(&copy.state))
             .children(account_hint(view, &id, copy.id, cx))
+            .children(promotion_hint(view, &id, copy.id))
             .children(super::tool::render(view, &id, copy.id, cx)),
     };
     div()
@@ -349,6 +350,27 @@ pub(super) fn open_label(id: &ItemId) -> &'static str {
         ItemId::Mine(..) => "Open dataset",
         ItemId::Found(_) => "Open page",
     }
+}
+
+/// A story whose `PROMOTION.md` could not be read, or has no channel sections, shows
+/// drafted copy; this says why the Deck will not post it itself.
+fn promotion_hint(view: &DeckView, id: &ItemId, channel: Channel) -> Option<Div> {
+    let item = view.mine_item(id)?;
+    let unusable = item.promotion_file
+        && item
+            .promotion
+            .as_ref()
+            .is_none_or(|p| p.channels.is_empty());
+    (channel == Channel::Bluesky && unusable).then(|| {
+        div()
+            .font_family(SANS)
+            .text_size(px(12.5))
+            .line_height(px(17.))
+            .text_color(rgb(MID))
+            .child(
+                "This story has a PROMOTION.md that could not be read or has no channel sections, so the Deck does not post it. Fix the file; the owner's post tool posts it.",
+            )
+    })
 }
 
 /// "Add Bluesky account": drafted copy can be posted from the app once there is one.

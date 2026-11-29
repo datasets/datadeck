@@ -87,36 +87,8 @@ impl ItemId {
     }
 }
 
-/// Posting drafted copy to Bluesky from the Post panel, one step at a time. Nothing
-/// is sent before "Post now".
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum SendStep {
-    /// Already posted (the value says where and when): asks once more first.
-    Again(String),
-    /// "Post as @handle?" with the final text, image and alt text.
-    Confirm,
-    Sending,
-    Done {
-        url: String,
-    },
-    Failed(String),
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SendState {
-    pub item: ItemId,
-    pub step: SendStep,
-}
-
-impl SendState {
-    /// The first step: an extra question when the item was posted before.
-    pub fn start(item: ItemId, posted: Option<String>) -> Self {
-        Self {
-            item,
-            step: posted.map_or(SendStep::Confirm, SendStep::Again),
-        }
-    }
-}
+/// Posting drafted copy to Bluesky from the Post panel: see `flow.rs`.
+pub use super::flow::{SendState, SendStep};
 
 /// One row of the Mine column: a group heading with its full count, or an item index.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -681,8 +653,9 @@ fn drafted(text: &str, url: Option<&str>, source: DraftSource, posted: Option<St
     }
 }
 
-/// Whether the Deck itself can post this draft's Bluesky copy: drafted copy only.
-/// A story with `PROMOTION.md` goes through the owner's post tool instead.
+/// Whether this draft's Bluesky copy is drafted (not from `PROMOTION.md`). The Deck
+/// posts it itself only when `flow::builtin_poster_allowed` also agrees, which
+/// refuses any item whose release has a `PROMOTION.md`, readable or not.
 pub fn can_post_bluesky(draft: &Draft) -> bool {
     draft.source != DraftSource::Promotion
         && draft.channels.iter().any(|c| c.id == Channel::Bluesky)
@@ -995,6 +968,7 @@ mod tests {
             url: None,
             updated: None,
             promotion: None,
+            promotion_file: false,
             chart: None,
             broken: false,
             repo: false,

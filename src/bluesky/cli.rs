@@ -172,19 +172,51 @@ fn post(text: String, image: Option<PathBuf>, alt: String, send: bool) -> Result
         return dry_run(&draft, image.as_deref(), original);
     }
     let (creds, _) = account::credentials()?;
-    let posted = super::post(&creds, &draft).map_err(|e| e.to_string())?;
+    let posted = match super::post(&creds, &draft) {
+        Ok(posted) => posted,
+        Err(error) => {
+            if error.may_have_posted()
+                && let Some(path) = record::path()
+            {
+                // Best effort: the error below already says to check first.
+                record::append(
+                    &path,
+                    &record::PostRecord {
+                        item: "cli".into(),
+                        channel: "bluesky".into(),
+                        url: String::new(),
+                        time: super::now(),
+                        handle: creds.handle.clone(),
+                        status: record::Status::MayHavePosted,
+                    },
+                )
+                .ok();
+            }
+            return Err(error.to_string());
+        }
+    };
     println!("Posted as @{}: {}", creds.handle, posted.url);
-    if let Some(path) = record::path() {
-        record::append(
+    // The post is out: a failure to record it is a warning, never a failing exit
+    // that would invite a second post.
+    let recorded = match record::path() {
+        Some(path) => record::append(
             &path,
             &record::PostRecord {
                 item: "cli".into(),
                 channel: "bluesky".into(),
-                url: posted.url,
+                url: posted.url.clone(),
                 time: super::now(),
                 handle: creds.handle,
+                status: record::Status::Posted,
             },
-        )?;
+        ),
+        None => Err("no configuration directory for posts.jsonl".into()),
+    };
+    if let Err(error) = recorded {
+        eprintln!(
+            "warning: posted ({}), but not recorded: {error}. Do not post it again.",
+            posted.url
+        );
     }
     Ok(())
 }

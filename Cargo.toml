@@ -25,6 +25,8 @@ scraper = { version = "0.24", default-features = false }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 encoding_rs = "0.8"
 plist = "1"
+# kill(2) on a process group, for the post tool's time limit. Already in the lock file.
+libc = "0.2"
 
 [profile.dev]
 debug = 0

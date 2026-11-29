@@ -1420,6 +1420,7 @@ dependencies = [
  "encoding_rs",
  "gpui",
  "image",
+ "libc",
  "parquet",
  "plist",
  "raw-window-handle",

@@ -13,7 +13,7 @@ pub use rollup::{age_label, roll_up, tally};
 
 use chrono::NaiveDate;
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -116,6 +116,9 @@ pub struct MineItem {
     pub url: Option<String>,
     pub updated: Option<NaiveDate>,
     pub promotion: Option<Promotion>,
+    /// `releases/<slug>/PROMOTION.md` exists, whether or not it could be read and
+    /// whatever sections it has. Such an item never uses the built-in poster.
+    pub promotion_file: bool,
     /// Raster image from `PROMOTION.md` that exists on disk.
     pub chart: Option<PathBuf>,
     /// The DataHub page returns 404.
@@ -289,9 +292,13 @@ pub fn load(dir: &Path, today: NaiveDate) -> Factory {
     let mut warnings = Vec::new();
     let pubs: Vec<PubRow> = read_csv(&dir.join(PUBLICATIONS), &mut warnings);
     let repos: Vec<RepoRow> = read_csv(&dir.join(REPOS), &mut warnings);
-    let promos = read_promotions(&dir.join(RELEASES), &mut warnings);
+    let (promos, files) = read_promotions(&dir.join(RELEASES), &mut warnings);
+    let mut items = roll_up(&pubs, &repos, promos, today);
+    for item in &mut items {
+        item.promotion_file = item.promotion.is_some() || files.contains(&item.slug);
+    }
     Factory {
-        items: roll_up(&pubs, &repos, promos, today),
+        items,
         warnings,
         missing: false,
     }
@@ -321,20 +328,33 @@ fn read_csv<T: serde::de::DeserializeOwned>(path: &Path, warnings: &mut Vec<Stri
     rows
 }
 
-fn read_promotions(releases: &Path, warnings: &mut Vec<String>) -> HashMap<String, Promotion> {
+/// Whether anything named `PROMOTION.md` sits in `releases/<slug>/` (a file, a
+/// broken link, anything: when in doubt it counts). Read again just before a post.
+pub fn promotion_file_exists(factory_dir: &Path, slug: &str) -> bool {
+    fs::symlink_metadata(factory_dir.join(RELEASES).join(slug).join(PROMOTION)).is_ok()
+}
+
+/// The readable promotions by slug, and every slug whose release directory has a
+/// `PROMOTION.md`, readable or not.
+fn read_promotions(
+    releases: &Path,
+    warnings: &mut Vec<String>,
+) -> (HashMap<String, Promotion>, HashSet<String>) {
     let Ok(entries) = fs::read_dir(releases) else {
-        return HashMap::new();
+        return (HashMap::new(), HashSet::new());
     };
     let mut promos = HashMap::new();
+    let mut files = HashSet::new();
     for entry in entries.flatten() {
         let dir = entry.path();
         let path = dir.join(PROMOTION);
         let Some(slug) = dir.file_name().and_then(|n| n.to_str()) else {
             continue;
         };
-        if !path.is_file() {
+        if fs::symlink_metadata(&path).is_err() {
             continue;
         }
+        files.insert(slug.to_owned());
         match fs::read_to_string(&path)
             .map_err(|e| e.to_string())
             .and_then(|text| parse_promotion(&text, &dir))
@@ -346,7 +366,7 @@ fn read_promotions(releases: &Path, warnings: &mut Vec<String>) -> HashMap<Strin
             Err(error) => warnings.push(format!("Could not read {}: {error}", path.display())),
         }
     }
-    promos
+    (promos, files)
 }
 
 fn drop_missing_image(promo: &mut Promotion, warnings: &mut Vec<String>) {

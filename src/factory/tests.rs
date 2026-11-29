@@ -373,6 +373,55 @@ fn bad_promotion_becomes_a_warning() {
 }
 
 #[test]
+fn any_promotion_file_is_flagged_readable_or_not() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let write = |slug: &str, text: &str| {
+        let release = dir.path().join("releases").join(slug);
+        fs::create_dir_all(&release).expect("mkdir");
+        fs::write(release.join(PROMOTION), text).expect("write");
+    };
+    write("broken", "## bluesky\n\n```\nunclosed fence\n");
+    write(
+        "empty",
+        "---\ntitle: Empty\nurl: https://datahub.io/blog/empty\n---\n\nNotes only.\n",
+    );
+    write(
+        "ready",
+        "---\ntitle: Ready\nurl: https://datahub.io/blog/ready\n---\n\n## bluesky\n\nCopy {link}\n\napprove:\nposted:\n",
+    );
+    fs::create_dir_all(dir.path().join("releases/plain")).expect("mkdir");
+    fs::write(
+        dir.path().join(PUBLICATIONS),
+        "kind,slug,title,source_path,venue,url,status,updated\n\
+         story,broken,Broken,,datahub-blog,https://datahub.io/blog/broken,live,2026-11-20\n\
+         story,empty,Empty,,datahub-blog,https://datahub.io/blog/empty,live,2026-11-20\n\
+         story,ready,Ready,,datahub-blog,https://datahub.io/blog/ready,live,2026-11-20\n\
+         story,plain,Plain,,datahub-blog,https://datahub.io/blog/plain,live,2026-11-20\n\
+         dataset,broken,Broken data,,datahub,https://datahub.io/core/broken,live,2026-11-20\n",
+    )
+    .expect("write");
+    let factory = load(dir.path(), today());
+    let broken = story(&factory, "broken");
+    assert!(broken.promotion.is_none());
+    assert!(broken.promotion_file);
+    let empty = story(&factory, "empty");
+    assert!(
+        empty
+            .promotion
+            .as_ref()
+            .is_some_and(|p| p.channels.is_empty())
+    );
+    assert!(empty.promotion_file);
+    assert!(story(&factory, "ready").promotion_file);
+    assert!(!story(&factory, "plain").promotion_file);
+    // A dataset sharing the slug of a release with PROMOTION.md counts too.
+    assert!(dataset(&factory, "broken").promotion_file);
+    assert!(promotion_file_exists(dir.path(), "broken"));
+    assert!(!promotion_file_exists(dir.path(), "plain"));
+    assert!(!promotion_file_exists(dir.path(), "missing"));
+}
+
+#[test]
 fn parses_only_whitelisted_channels() {
     let promo = parse_promotion(PROMO, Path::new("/r/sea-ice")).expect("parse");
     let ids: Vec<_> = promo.channels.iter().map(|c| c.id).collect();

@@ -1,5 +1,8 @@
 //! `posts.jsonl` in the app's config directory: one JSON object per post made from
-//! DataDeck (item id, channel, post URL, time, handle), appended and never rewritten.
+//! DataDeck (item id, channel, post URL, time, handle, status), appended and never
+//! rewritten. A post whose outcome is unknown, or that the post tool made but could
+//! not record, is logged with that status and blocks the app from posting that item
+//! and channel again until the user clears it (a later `cleared` line).
 
 use serde::{Deserialize, Serialize};
 use std::fs::{self, OpenOptions};
@@ -17,6 +20,31 @@ pub struct PostRecord {
     /// RFC 3339.
     pub time: String,
     pub handle: String,
+    /// Absent in older lines, which were all `posted`.
+    #[serde(default, skip_serializing_if = "Status::is_posted")]
+    pub status: Status,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Status {
+    /// Posted and recorded.
+    #[default]
+    Posted,
+    /// Posted (the URL is known) but not written where it should be (the post
+    /// tool's `posted:` line).
+    PostedUnrecorded,
+    /// The request may have published the post; nobody knows.
+    MayHavePosted,
+    /// The user checked and cleared an earlier `posted-unrecorded` or
+    /// `may-have-posted` entry.
+    Cleared,
+}
+
+impl Status {
+    pub fn is_posted(&self) -> bool {
+        *self == Self::Posted
+    }
 }
 
 /// `~/Library/Application Support/DataDeck/posts.jsonl` on macOS.
@@ -53,4 +81,22 @@ pub fn read(path: &Path) -> Vec<PostRecord> {
 /// The records for one item, newest last.
 pub fn for_item<'a>(records: &'a [PostRecord], item: &str) -> Vec<&'a PostRecord> {
     records.iter().filter(|r| r.item == item).collect()
+}
+
+/// The entry that blocks posting this item and channel from the app: the latest
+/// `posted-unrecorded` or `may-have-posted` one, unless a `cleared` line came after.
+pub fn blocking<'a>(
+    records: &'a [PostRecord],
+    item: &str,
+    channel: &str,
+) -> Option<&'a PostRecord> {
+    let last = records
+        .iter()
+        .rev()
+        .find(|r| r.item == item && r.channel == channel && r.status != Status::Posted)?;
+    matches!(
+        last.status,
+        Status::PostedUnrecorded | Status::MayHavePosted
+    )
+    .then_some(last)
 }
