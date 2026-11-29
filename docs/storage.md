@@ -76,7 +76,7 @@ An upgrade imports the earlier bookmark library from `~/Library/Application Supp
 
 ## Posts and the Bluesky account
 
-Each post made from DataDeck is one JSON line in `~/Library/Application Support/DataDeck/posts.jsonl`, with `item` (`found:<id>`, `story:<slug>`, `dataset:<slug>` or `cli`), `channel`, `url`, `time` (RFC 3339) and `handle`. Lines are only ever appended. A capture's posts also go into its own `posted:` frontmatter, so other tools can see them.
+Each post made from DataDeck is one JSON line in `~/Library/Application Support/DataDeck/posts.jsonl`, with `item` (`found:<id>`, `story:<slug>`, `dataset:<slug>` or `cli`), `channel`, `url`, `time` (RFC 3339), `handle` and, when it is not a plain post, `status`: `may-have-posted` (the request went out and its result is unknown; `url` is empty), `posted-unrecorded` (the post tool posted but could not write `posted:`) or `cleared` (the user checked an earlier uncertain line). An uncertain line blocks posting that item and channel from the app until a later `cleared` line, or for the built-in poster makes the next post ask first. Lines are only ever appended. A capture's posts also go into its own `posted:` frontmatter, so other tools can see them.
 
 The Bluesky handle is the `bluesky-handle` preference file in the same directory. The app password is in the macOS Keychain, service `org.datadeck.bluesky`, account = the handle; it is never written to a file. Stories posted through the owner's post tool are recorded by the tool, in the story's `PROMOTION.md`.
 
