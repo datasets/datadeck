@@ -4,9 +4,13 @@ Track 1 of the [reboot](reboot.md). Draft 5 builds on draft 1, which Rufus calle
 
 ## In one line
 
-**Description (who it's for and what it does):** The deck for people who keep data and share what they find.
+**Headline:** Everything you own and everything you find, on one deck. (Rufus, 2026-11-29, rereading the original build: "the more i look at it the better i think it is actually. 'everything your own or found in one deck'". The original said "for the data you own and the data you find".)
 
-**Tagline (the hook):** Pinterest for data.
+**Description (who it's for):** The deck for people who keep data and share what they find.
+
+**Hook, used in the copy:** Pinterest for data.
+
+The original build (`site/index.html`) is the starting point for the app page.
 
 ## The pitch
 
