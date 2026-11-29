@@ -90,11 +90,35 @@ impl ItemId {
 /// Posting drafted copy to Bluesky from the Post panel: see `flow.rs`.
 pub use super::flow::{SendState, SendStep};
 
-/// One row of the Mine column: a group heading with its full count, or an item index.
+/// One row of the List: a Mine group heading with its full count, a Mine item by
+/// index, the Found heading with its count, or a capture by id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MineRow {
+pub enum ListRow {
     Header(MineGroup, usize),
-    Item(usize),
+    Mine(usize),
+    FoundHeader(usize),
+    Found(i64),
+}
+
+/// The List's rows for the filter: the Mine groups (see `mine_rows`), then the
+/// captures under one Found heading.
+pub fn list_rows(
+    items: &[MineItem],
+    found: &[i64],
+    query: &Query,
+    show_all: &HashSet<MineGroup>,
+    filter: Filter,
+) -> Vec<ListRow> {
+    let mut rows = if filter == Filter::Found {
+        Vec::new()
+    } else {
+        mine_rows(items, query, show_all)
+    };
+    if filter != Filter::Mine && !found.is_empty() {
+        rows.push(ListRow::FoundHeader(found.len()));
+        rows.extend(found.iter().copied().map(ListRow::Found));
+    }
+    rows
 }
 
 /// How many rows a long group shows until "show all".
@@ -111,7 +135,7 @@ pub fn group_cap(group: MineGroup) -> Option<usize> {
 ///
 /// With an active query only matching items are listed, no group is capped, and
 /// `Fine` items appear too (under "Other matches").
-pub fn mine_rows(items: &[MineItem], query: &Query, show_all: &HashSet<MineGroup>) -> Vec<MineRow> {
+pub fn mine_rows(items: &[MineItem], query: &Query, show_all: &HashSet<MineGroup>) -> Vec<ListRow> {
     let searching = query.is_active();
     let groups: &[MineGroup] = if searching {
         &MineGroup::ALL
@@ -130,8 +154,8 @@ pub fn mine_rows(items: &[MineItem], query: &Query, show_all: &HashSet<MineGroup
             Some(cap) if !searching && !show_all.contains(&group) => cap,
             _ => members.len(),
         };
-        rows.push(MineRow::Header(group, members.len()));
-        rows.extend(members.into_iter().take(shown).map(MineRow::Item));
+        rows.push(ListRow::Header(group, members.len()));
+        rows.extend(members.into_iter().take(shown).map(ListRow::Mine));
     }
     rows
 }
@@ -355,7 +379,7 @@ pub fn bare_url(url: &str) -> String {
 
 /// Which items the Wall shows: everything with a chart, or one side.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum WallFilter {
+pub enum Filter {
     #[default]
     All,
     Mine,
@@ -385,12 +409,12 @@ pub struct WallFound<'a> {
 pub fn wall_items(
     mine: &[MineItem],
     found: &[WallFound],
-    filter: WallFilter,
+    filter: Filter,
     query: &Query,
 ) -> Vec<WallItem> {
     let searching = query.is_active();
     let mut dated: Vec<(Option<NaiveDate>, WallItem)> = Vec::new();
-    if filter != WallFilter::Found {
+    if filter != Filter::Found {
         dated.extend(
             mine.iter()
                 .enumerate()
@@ -398,7 +422,7 @@ pub fn wall_items(
                 .map(|(i, m)| (m.updated, WallItem::Mine(i))),
         );
     }
-    if filter != WallFilter::Mine {
+    if filter != Filter::Mine {
         dated.extend(
             found
                 .iter()
@@ -424,7 +448,7 @@ pub struct WallCounts {
 }
 
 pub fn wall_counts(mine: &[MineItem], found: &[WallFound], query: &Query) -> WallCounts {
-    let all = wall_items(mine, found, WallFilter::All, query);
+    let all = wall_items(mine, found, Filter::All, query);
     let on_wall_mine = all
         .iter()
         .filter(|i| matches!(i, WallItem::Mine(_)))
@@ -474,13 +498,14 @@ pub fn grid_step(index: usize, len: usize, cols: usize, step: GridMove) -> usize
     }
 }
 
-/// The selectable Mine items in row order, with their row index.
-fn mine_ids(rows: &[MineRow], items: &[MineItem]) -> Vec<(usize, ItemId)> {
+/// The selectable items in row order, with their row index.
+fn list_ids(rows: &[ListRow], items: &[MineItem]) -> Vec<(usize, ItemId)> {
     rows.iter()
         .enumerate()
         .filter_map(|(row, entry)| match entry {
-            MineRow::Item(i) => Some((row, ItemId::of(&items[*i]))),
-            MineRow::Header(..) => None,
+            ListRow::Mine(i) => Some((row, ItemId::of(&items[*i]))),
+            ListRow::Found(id) => Some((row, ItemId::Found(*id))),
+            ListRow::Header(..) | ListRow::FoundHeader(_) => None,
         })
         .collect()
 }
@@ -755,83 +780,80 @@ pub struct DeckState {
     pub capture: Option<i64>,
     /// Capped groups the user expanded with "show all".
     pub show_all: HashSet<MineGroup>,
-    pub wall_filter: WallFilter,
+    pub filter: Filter,
+    /// Whether the Wall shows the selected item in its side panel. The List always
+    /// does; Esc hides the Wall's and a click or `P` brings it back.
+    pub detail: bool,
     /// Stories skipped in Triage this session, in the order skipped. Memory only.
     pub triage_skipped: Vec<ItemId>,
 }
 
 impl DeckState {
-    /// The row index of the selected Mine item, for scrolling.
-    pub fn selected_row(&self, rows: &[MineRow], items: &[MineItem]) -> Option<usize> {
+    /// The row index of the selected item, for scrolling.
+    pub fn selected_row(&self, rows: &[ListRow], items: &[MineItem]) -> Option<usize> {
         let selected = self.selected.as_ref()?;
-        mine_ids(rows, items)
+        list_ids(rows, items)
             .into_iter()
             .find(|(_, id)| id == selected)
             .map(|(row, _)| row)
     }
 
-    /// The position of the selected Found capture in `found`.
-    pub fn selected_found(&self, found: &[i64]) -> Option<usize> {
-        match self.selected {
-            Some(ItemId::Found(id)) => found.iter().position(|f| *f == id),
-            _ => None,
-        }
-    }
-
-    /// Keeps a visible selection: the first Mine item, else the first capture.
-    pub fn ensure_selection(&mut self, rows: &[MineRow], items: &[MineItem], found: &[i64]) {
-        let visible =
-            self.selected_row(rows, items).is_some() || self.selected_found(found).is_some();
+    /// Keeps a visible selection: the first item in the list.
+    pub fn ensure_selection(&mut self, rows: &[ListRow], items: &[MineItem]) {
+        let visible = self.selected_row(rows, items).is_some();
         let found_default = self.selected.is_some()
             && self.selected == self.defaulted
             && matches!(self.selected, Some(ItemId::Found(_)));
-        let mine = first_mine(rows, items);
-        if !visible || (found_default && mine.is_some()) {
-            self.selected = mine.or_else(|| first_found(found));
+        let first = list_ids(rows, items).into_iter().next().map(|(_, id)| id);
+        let mine_first = matches!(first, Some(ItemId::Mine(..)));
+        if !visible || (found_default && mine_first) {
+            self.selected = first;
             self.defaulted = self.selected.clone();
         }
     }
 
-    /// Up and down within the current column, stopping at either end.
-    pub fn move_selection(
-        &mut self,
-        delta: isize,
-        rows: &[MineRow],
-        items: &[MineItem],
-        found: &[i64],
-    ) {
-        if let Some(index) = self.selected_found(found) {
-            let next = step(index, delta, found.len());
-            self.selected = Some(ItemId::Found(found[next]));
-            return;
-        }
-        let ids = mine_ids(rows, items);
+    /// Up and down the list, stopping at either end.
+    pub fn move_selection(&mut self, delta: isize, rows: &[ListRow], items: &[MineItem]) {
+        let ids = list_ids(rows, items);
         let current = self
             .selected
             .as_ref()
             .and_then(|s| ids.iter().position(|(_, id)| id == s));
         match current {
             Some(index) => self.selected = Some(ids[step(index, delta, ids.len())].1.clone()),
-            None => self.ensure_selection(rows, items, found),
+            None => self.ensure_selection(rows, items),
         }
     }
 
-    /// Moves between Mine and Found, landing on the other column's first item.
-    pub fn toggle_column(&mut self, rows: &[MineRow], items: &[MineItem], found: &[i64]) {
-        let next = if self.selected_found(found).is_some() {
-            first_mine(rows, items)
-        } else {
-            first_found(found)
-        };
-        if next.is_some() {
-            self.selected = next;
-        }
-    }
-
-    /// Keeps the side panels in step after the selection or the items change: the
-    /// Post panel follows the selected item (or closes when nothing is selected or
-    /// its item is gone), and the capture panel closes when its capture is gone.
+    /// Keeps the side panels in step after the selection or the items change. The
+    /// List, and the Wall while its panel is shown, show the selected item: the
+    /// Post panel for Mine, the capture panel for Found. Otherwise the Post panel
+    /// follows the selected item (or closes when nothing is selected or its item is
+    /// gone), and the capture panel closes when its capture is gone.
     pub fn settle_panels(&mut self, exists: impl Fn(&ItemId) -> bool) {
+        let follow = match self.mode {
+            ViewMode::List => true,
+            ViewMode::Wall => self.detail,
+            ViewMode::Triage => false,
+        };
+        if follow {
+            match self.selected.clone().filter(|s| exists(s)) {
+                Some(ItemId::Found(id)) => {
+                    self.post = None;
+                    self.capture = Some(id);
+                }
+                Some(id) => {
+                    self.capture = None;
+                    if self.post.as_ref().map(|p| &p.item) != Some(&id) {
+                        self.post = Some(PostState::new(id));
+                    }
+                }
+                None => {
+                    self.post = None;
+                    self.capture = None;
+                }
+            }
+        }
         if let Some(post) = self.post.take() {
             self.post = match &self.selected {
                 Some(selected) if exists(selected) => Some(if post.item == *selected {
@@ -925,14 +947,6 @@ impl DeckState {
     }
 }
 
-fn first_mine(rows: &[MineRow], items: &[MineItem]) -> Option<ItemId> {
-    mine_ids(rows, items).into_iter().next().map(|(_, id)| id)
-}
-
-fn first_found(found: &[i64]) -> Option<ItemId> {
-    found.first().copied().map(ItemId::Found)
-}
-
 fn step(index: usize, delta: isize, len: usize) -> usize {
     index
         .saturating_add_signed(delta)
@@ -999,12 +1013,12 @@ mod tests {
     fn mine_rows_group_in_order_cap_long_groups_and_hide_fine() {
         let items = sample();
         let rows = mine_rows(&items, &Query::default(), &HashSet::new());
-        assert_eq!(rows[0], MineRow::Header(MineGroup::CopyReadyUnposted, 1));
-        assert_eq!(rows[1], MineRow::Item(0));
-        assert_eq!(rows[2], MineRow::Header(MineGroup::Stuck, 1));
-        assert_eq!(rows[4], MineRow::Header(MineGroup::Datasets, 10));
+        assert_eq!(rows[0], ListRow::Header(MineGroup::CopyReadyUnposted, 1));
+        assert_eq!(rows[1], ListRow::Mine(0));
+        assert_eq!(rows[2], ListRow::Header(MineGroup::Stuck, 1));
+        assert_eq!(rows[4], ListRow::Header(MineGroup::Datasets, 10));
         assert_eq!(rows.len(), 5 + 8);
-        assert!(!rows.contains(&MineRow::Item(2)));
+        assert!(!rows.contains(&ListRow::Mine(2)));
         let all = mine_rows(
             &items,
             &Query::default(),
@@ -1014,64 +1028,108 @@ mod tests {
         assert!(mine_rows(&[], &Query::default(), &HashSet::new()).is_empty());
     }
 
-    #[test]
-    fn selection_moves_over_items_skipping_headers_and_stops_at_the_ends() {
-        let items = sample();
-        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
-        let found = [7, 9];
-        let mut state = DeckState::default();
-        state.ensure_selection(&rows, &items, &found);
-        assert_eq!(state.selected, mine("a", MineKind::Story));
-        state.move_selection(-1, &rows, &items, &found);
-        assert_eq!(state.selected, mine("a", MineKind::Story));
-        state.move_selection(1, &rows, &items, &found);
-        assert_eq!(state.selected, mine("b", MineKind::Story));
-        assert_eq!(state.selected_row(&rows, &items), Some(3));
-        state.move_selection(1, &rows, &items, &found);
-        assert_eq!(state.selected, mine("d0", MineKind::Dataset));
-        state.move_selection(100, &rows, &items, &found);
-        assert_eq!(state.selected, mine("d7", MineKind::Dataset));
+    fn rows_for(items: &[MineItem], found: &[i64], filter: Filter) -> Vec<ListRow> {
+        list_rows(items, found, &Query::default(), &HashSet::new(), filter)
     }
 
     #[test]
-    fn columns_toggle_between_mine_and_found() {
+    fn selection_moves_over_items_skipping_headers_and_stops_at_the_ends() {
         let items = sample();
-        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
-        let found = [7, 9];
+        let rows = rows_for(&items, &[7, 9], Filter::All);
         let mut state = DeckState::default();
-        state.ensure_selection(&rows, &items, &found);
-        state.toggle_column(&rows, &items, &found);
-        assert_eq!(state.selected, Some(ItemId::Found(7)));
-        state.move_selection(1, &rows, &items, &found);
-        assert_eq!(state.selected, Some(ItemId::Found(9)));
-        state.move_selection(1, &rows, &items, &found);
-        assert_eq!(state.selected, Some(ItemId::Found(9)));
-        state.toggle_column(&rows, &items, &found);
+        state.ensure_selection(&rows, &items);
         assert_eq!(state.selected, mine("a", MineKind::Story));
-        let mut empty = DeckState::default();
-        empty.ensure_selection(&[], &[], &found);
-        assert_eq!(empty.selected, Some(ItemId::Found(7)));
-        empty.toggle_column(&[], &[], &found);
-        assert_eq!(empty.selected, Some(ItemId::Found(7)));
+        state.move_selection(-1, &rows, &items);
+        assert_eq!(state.selected, mine("a", MineKind::Story));
+        state.move_selection(1, &rows, &items);
+        assert_eq!(state.selected, mine("b", MineKind::Story));
+        assert_eq!(state.selected_row(&rows, &items), Some(3));
+        state.move_selection(1, &rows, &items);
+        assert_eq!(state.selected, mine("d0", MineKind::Dataset));
+        // Past the last dataset, on through the Found heading to the captures.
+        state.move_selection(8, &rows, &items);
+        assert_eq!(state.selected, Some(ItemId::Found(7)));
+        state.move_selection(100, &rows, &items);
+        assert_eq!(state.selected, Some(ItemId::Found(9)));
+    }
+
+    #[test]
+    fn the_list_puts_found_after_mine_and_filters_either_away() {
+        let items = sample();
+        let all = rows_for(&items, &[7, 9], Filter::All);
+        assert_eq!(
+            all[all.len() - 3..],
+            [
+                ListRow::FoundHeader(2),
+                ListRow::Found(7),
+                ListRow::Found(9)
+            ]
+        );
+        let mine_only = rows_for(&items, &[7, 9], Filter::Mine);
+        assert!(
+            !mine_only
+                .iter()
+                .any(|r| matches!(r, ListRow::Found(_) | ListRow::FoundHeader(_)))
+        );
+        assert_eq!(mine_only.len(), all.len() - 3);
+        assert_eq!(
+            rows_for(&items, &[7, 9], Filter::Found),
+            [
+                ListRow::FoundHeader(2),
+                ListRow::Found(7),
+                ListRow::Found(9)
+            ]
+        );
+        // No captures, no Found heading.
+        assert_eq!(rows_for(&items, &[], Filter::All).len(), mine_only.len());
+        assert!(rows_for(&items, &[], Filter::Found).is_empty());
     }
 
     #[test]
     fn a_default_found_selection_gives_way_to_mine_when_factory_arrives() {
         let found = [7, 9];
         let mut state = DeckState::default();
-        state.ensure_selection(&[], &[], &found);
+        state.ensure_selection(&rows_for(&[], &found, Filter::All), &[]);
         assert_eq!(state.selected, Some(ItemId::Found(7)));
         let items = sample();
-        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
-        state.ensure_selection(&rows, &items, &found);
+        let rows = rows_for(&items, &found, Filter::All);
+        state.ensure_selection(&rows, &items);
         assert_eq!(state.selected, mine("a", MineKind::Story));
 
         // A capture the user chose is kept when Factory arrives.
         let mut chosen = DeckState::default();
-        chosen.ensure_selection(&[], &[], &found);
-        chosen.move_selection(1, &[], &[], &found);
-        chosen.ensure_selection(&rows, &items, &found);
+        let early = rows_for(&[], &found, Filter::All);
+        chosen.ensure_selection(&early, &[]);
+        chosen.move_selection(1, &early, &[]);
+        chosen.ensure_selection(&rows, &items);
         assert_eq!(chosen.selected, Some(ItemId::Found(9)));
+    }
+
+    #[test]
+    fn the_list_always_shows_the_selected_item_beside_it() {
+        let ice = ItemId::Mine(MineKind::Story, "ice".into());
+        let mut state = DeckState {
+            selected: Some(ice.clone()),
+            ..Default::default()
+        };
+        state.settle_panels(|_| true);
+        assert_eq!(state.post.as_ref().map(|p| &p.item), Some(&ice));
+        assert_eq!(state.capture, None);
+        state.selected = Some(ItemId::Found(4));
+        state.settle_panels(|_| true);
+        assert!(state.post.is_none());
+        assert_eq!(state.capture, Some(4));
+        // The Wall shows its panel only once asked (a click, P), and Esc hides it.
+        let mut wall = DeckState {
+            mode: ViewMode::Wall,
+            selected: Some(ice.clone()),
+            ..Default::default()
+        };
+        wall.settle_panels(|_| true);
+        assert!(wall.post.is_none());
+        wall.detail = true;
+        wall.settle_panels(|_| true);
+        assert_eq!(wall.post.as_ref().map(|p| &p.item), Some(&ice));
     }
 
     #[test]
@@ -1112,10 +1170,10 @@ mod tests {
         let rows = mine_rows(&items, &parse_query("gem"), &HashSet::new());
         assert_eq!(
             rows,
-            [MineRow::Header(MineGroup::Fine, 1), MineRow::Item(2)]
+            [ListRow::Header(MineGroup::Fine, 1), ListRow::Mine(2)]
         );
         let rows = mine_rows(&items, &parse_query("dataset NUMBER"), &HashSet::new());
-        assert_eq!(rows[0], MineRow::Header(MineGroup::Datasets, 10));
+        assert_eq!(rows[0], ListRow::Header(MineGroup::Datasets, 10));
         assert_eq!(rows.len(), 11);
         assert!(mine_rows(&items, &parse_query("found:"), &HashSet::new()).is_empty());
         assert!(mine_rows(&items, &parse_query("gem zebra"), &HashSet::new()).is_empty());
@@ -1130,8 +1188,8 @@ mod tests {
             mine_rows(&items, &parse_query(q), &HashSet::new())
                 .into_iter()
                 .filter_map(|r| match r {
-                    MineRow::Item(i) => Some(items[i].slug.clone()),
-                    MineRow::Header(..) => None,
+                    ListRow::Mine(i) => Some(items[i].slug.clone()),
+                    _ => None,
                 })
                 .collect()
         };
@@ -1164,8 +1222,8 @@ mod tests {
         let slugs: Vec<&str> = rows
             .iter()
             .filter_map(|r| match r {
-                MineRow::Item(i) => Some(factory.items[*i].slug.as_str()),
-                MineRow::Header(..) => None,
+                ListRow::Mine(i) => Some(factory.items[*i].slug.as_str()),
+                _ => None,
             })
             .collect();
         assert!(slugs.contains(&"china-co2-peak"), "{slugs:?}");
@@ -1252,7 +1310,9 @@ mod tests {
     fn panels_follow_the_selection_and_close_when_their_item_goes() {
         let ice = ItemId::Mine(MineKind::Story, "ice".into());
         let ev = ItemId::Mine(MineKind::Story, "ev".into());
+        // The Wall with its panel hidden: P opened the Post panel.
         let mut state = DeckState {
+            mode: ViewMode::Wall,
             selected: Some(ev.clone()),
             post: Some(PostState::new(ice.clone())),
             ..Default::default()
@@ -1338,23 +1398,23 @@ mod tests {
             captured("plain page", Some(20), false),
             captured("undated", None, true),
         ];
-        let all = wall_items(&mine, &found, WallFilter::All, &Query::default());
+        let all = wall_items(&mine, &found, Filter::All, &Query::default());
         use WallItem::{Found as F, Mine as M};
         assert_eq!(all, [F(0), F(1), M(0), M(1), M(2), F(3)]);
         assert_eq!(
-            wall_items(&mine, &found, WallFilter::Mine, &Query::default()),
+            wall_items(&mine, &found, Filter::Mine, &Query::default()),
             [M(0), M(1), M(2)]
         );
         assert_eq!(
-            wall_items(&mine, &found, WallFilter::Found, &Query::default()),
+            wall_items(&mine, &found, Filter::Found, &Query::default()),
             [F(0), F(1), F(3)]
         );
         assert_eq!(
-            wall_items(&mine, &found, WallFilter::All, &parse_query("e")),
+            wall_items(&mine, &found, Filter::All, &parse_query("e")),
             [F(0), F(1), M(0), M(1), F(3)]
         );
         assert_eq!(
-            wall_items(&mine, &found, WallFilter::All, &parse_query("found: pen")),
+            wall_items(&mine, &found, Filter::All, &parse_query("found: pen")),
             [F(1)]
         );
         let counts = wall_counts(&mine, &found, &Query::default());
@@ -1366,13 +1426,13 @@ mod tests {
                 imageless: 2
             }
         );
-        assert!(wall_items(&[], &[], WallFilter::All, &Query::default()).is_empty());
+        assert!(wall_items(&[], &[], Filter::All, &Query::default()).is_empty());
 
         // A capture still being fetched has a cell (empty until its preview comes).
         let mut fetching = captured("new page", Some(28), false);
         fetching.capturing = true;
         assert_eq!(
-            wall_items(&[], &[fetching], WallFilter::Found, &Query::default()),
+            wall_items(&[], &[fetching], Filter::Found, &Query::default()),
             [F(0)]
         );
         assert_eq!(

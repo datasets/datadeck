@@ -4,7 +4,7 @@
 
 use super::DeckView;
 use super::list::{Mark, found_age, pipe, pipe_marks, posted_label, status_label};
-use super::state::{ItemId, WallFilter, WallItem};
+use super::state::{Filter, ItemId, WallItem};
 use super::style::*;
 use super::thumbs::{WALL_THUMB, fit_inside, png_size};
 use crate::factory::{MineItem, age_label};
@@ -71,27 +71,21 @@ pub(super) fn render(
 /// "All charts 15 · Mine 9 · Found 6", then how many items stay in List.
 fn filter_strip(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
     let counts = view.wall_counts();
-    let current = view.state.wall_filter;
-    let tab = |id, label, count: usize, filter: WallFilter, cx: &mut Context<DeckView>| {
+    let current = view.state.filter;
+    let tab = |id, label, count: usize, filter: Filter, cx: &mut Context<DeckView>| {
         strip_tab(id, label, count.to_string(), current == filter)
             .cursor_pointer()
-            .on_click(cx.listener(move |this, _, _, cx| this.set_wall_filter(filter, cx)))
+            .on_click(cx.listener(move |this, _, _, cx| this.set_filter(filter, cx)))
     };
     let all = tab(
         "deck-wall-all",
         "All charts",
         counts.mine + counts.found,
-        WallFilter::All,
+        Filter::All,
         cx,
     );
-    let mine = tab("deck-wall-mine", "Mine", counts.mine, WallFilter::Mine, cx);
-    let found = tab(
-        "deck-wall-found",
-        "Found",
-        counts.found,
-        WallFilter::Found,
-        cx,
-    );
+    let mine = tab("deck-wall-mine", "Mine", counts.mine, Filter::Mine, cx);
+    let found = tab("deck-wall-found", "Found", counts.found, Filter::Found, cx);
     let n = counts.imageless;
     strip()
         .child(all)
@@ -113,12 +107,12 @@ fn empty(view: &DeckView) -> Div {
     } else if view.query().is_active() {
         format!("No charts match “{}”.", view.state.query.trim())
     } else {
-        match view.state.wall_filter {
-            WallFilter::Found => {
+        match view.state.filter {
+            Filter::Found => {
                 "No captures with a preview yet. Paste a link with ⌘V to pin one here.".to_owned()
             }
-            WallFilter::Mine => "Charts from your stories appear here.".to_owned(),
-            WallFilter::All => "Charts from your stories and captures appear here.".to_owned(),
+            Filter::Mine => "Charts from your stories appear here.".to_owned(),
+            Filter::All => "Charts from your stories and captures appear here.".to_owned(),
         }
     };
     div()

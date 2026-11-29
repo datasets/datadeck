@@ -1,8 +1,10 @@
-//! List view (⌘1): a ledger of Mine (Factory stories and datasets, grouped by what
-//! needs you) beside Found (captures). Every Mine row, heading or item, is 34 px.
+//! List view (⌘1): one ledger of Mine (Factory stories and datasets, grouped by what
+//! needs you) then Found (captures), filtered All / Mine / Found, beside the
+//! selected item: its chart and draft posts, or the capture and its note. Every
+//! row, heading or item, is 34 px.
 
 use super::DeckView;
-use super::state::{ItemId, MineRow, Query, file_name, group_cap};
+use super::state::{Filter, ItemId, ListRow, Query, file_name, group_cap};
 use super::style::*;
 use super::thumbs::ROW_THUMB;
 use crate::factory::{MineGroup, MineItem, MineKind, Stage, age_label};
@@ -11,7 +13,6 @@ use chrono::DateTime;
 use gpui::{prelude::*, *};
 
 const ROW: f32 = 34.;
-const FOUND_ROW: f32 = 86.;
 const POSTED_W: f32 = 34.;
 /// About the mockup's live-at (236); long addresses end in an ellipsis so the grey
 /// subtitle keeps its room.
@@ -34,12 +35,12 @@ pub(super) fn render(
     } else if view.state.capture.is_some() {
         super::capture::render(view, window, cx)
     } else {
-        found_column(view, cx).into_any_element()
+        div().into_any_element()
     };
     div()
         .size_full()
         .flex()
-        .child(mine_column(view, cx))
+        .child(list_column(view, cx))
         .child(column().flex_1().child(right))
         .into_any_element()
 }
@@ -48,92 +49,79 @@ fn column() -> Div {
     div().h_full().min_w_0().overflow_hidden().flex().flex_col()
 }
 
-/// The column title (`.h`): Plex Sans 600 15 px with a mono aside.
-fn heading(title: &'static str, aside: impl Into<SharedString>) -> Div {
-    div()
-        .flex_none()
-        .h(px(40.))
-        .flex()
-        .items_end()
-        .gap(px(10.))
-        .px(px(20.))
-        .pb(px(4.))
-        .child(
-            div()
-                .font_family(SANS)
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_size(px(15.))
-                .line_height(px(20.))
-                .child(title),
-        )
-        .child(
-            div()
-                .font_family(MONO)
-                .text_size(px(12.))
-                .line_height(px(18.))
-                .text_color(rgb(DIM))
-                .child(aside.into()),
-        )
+/// "All 24 · Mine 15 · Found 9": the same filter as the Wall's (A, M, F).
+fn filter_strip(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
+    let mine = view
+        .mine_rows()
+        .iter()
+        .filter(|r| matches!(r, ListRow::Mine(_)))
+        .count();
+    let found = view.found_ids().len();
+    let current = view.state.filter;
+    let tab = |id, label, count: usize, filter: Filter, cx: &mut Context<DeckView>| {
+        strip_tab(id, label, count.to_string(), current == filter)
+            .cursor_pointer()
+            .on_click(cx.listener(move |this, _, _, cx| this.set_filter(filter, cx)))
+    };
+    strip()
+        .child(tab("deck-list-all", "All", mine + found, Filter::All, cx))
+        .child(tab("deck-list-mine", "Mine", mine, Filter::Mine, cx))
+        .child(tab("deck-list-found", "Found", found, Filter::Found, cx))
 }
 
-fn mine_column(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
-    let mut col =
-        column()
-            .border_r_1()
-            .border_color(rgb(RULE))
-            .child(if view.query().is_active() {
-                let rows = view.mine_rows();
-                let n = rows
-                    .iter()
-                    .filter(|r| matches!(r, MineRow::Item(_)))
-                    .count();
-                heading("Mine", matches(n))
-            } else {
-                heading("Mine", "stories and datasets you own")
-            });
+fn list_column(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
+    let mut col = column()
+        .border_r_1()
+        .border_color(rgb(RULE))
+        .child(filter_strip(view, cx));
     col.style().flex_grow = Some(MINE_GROW);
     col.style().flex_shrink = Some(1.);
     col.style().flex_basis = Some(relative(0.).into());
-    if view.factory.missing {
-        return col.child(view.missing_hint());
+    let wants_mine = view.state.filter != Filter::Found;
+    if wants_mine && view.factory.missing {
+        col = col.child(view.missing_hint());
     }
     // A renamed column or a broken file would otherwise just empty the list.
     let col = col.children(
-        super::state::warning_line(&view.factory.warnings).map(|text| {
-            div()
-                .flex_none()
-                .px(px(20.))
-                .py(px(6.))
-                .border_b_1()
-                .border_color(rgb(RULE))
-                .map(one_line)
-                .font_family(MONO)
-                .text_size(px(11.5))
-                .line_height(px(16.))
-                .text_color(rgb(ACC))
-                .child(text)
-        }),
+        super::state::warning_line(&view.factory.warnings)
+            .filter(|_| wants_mine)
+            .map(|text| {
+                div()
+                    .flex_none()
+                    .px(px(20.))
+                    .py(px(6.))
+                    .border_b_1()
+                    .border_color(rgb(RULE))
+                    .map(one_line)
+                    .font_family(MONO)
+                    .text_size(px(11.5))
+                    .line_height(px(16.))
+                    .text_color(rgb(ACC))
+                    .child(text)
+            }),
     );
-    let rows = view.mine_rows();
+    let rows = view.list_rows();
     if rows.is_empty() {
-        let text = if view.loading {
-            "Reading Factory…".to_owned()
-        } else if view.query().is_active() {
-            nothing_matches(view)
-        } else {
-            "Nothing in Factory needs you.".to_owned()
+        if view.query().is_active() {
+            return col.child(quiet_line(nothing_matches(view)));
+        }
+        return match view.state.filter {
+            Filter::Found => col.child(empty_found()),
+            _ if view.loading => col.child(quiet_line("Reading Factory…".to_owned())),
+            _ if view.factory.missing => col,
+            _ => col.child(quiet_line("Nothing in Factory needs you.".to_owned())),
         };
-        return col.child(quiet_line(text));
     }
     let count = rows.len();
     col.child(
         uniform_list(
-            "deck-mine",
+            "deck-list",
             count,
             cx.processor(move |this, range: std::ops::Range<usize>, _, cx| {
-                let rows = this.mine_rows();
+                let rows = this.list_rows();
+                let query = this.query();
                 range
-                    .filter_map(|ix| rows.get(ix).map(|row| mine_row(this, ix, *row, cx)))
+                    .filter_map(|ix| rows.get(ix).map(|row| list_row(this, ix, *row, &query, cx)))
                     .collect()
             }),
         )
@@ -141,10 +129,6 @@ fn mine_column(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
         .flex_1()
         .min_h_0(),
     )
-}
-
-fn matches(n: usize) -> String {
-    format!("{n} {}", if n == 1 { "match" } else { "matches" })
 }
 
 fn nothing_matches(view: &DeckView) -> String {
@@ -171,11 +155,61 @@ fn quiet_line(text: String) -> Div {
         .child(text)
 }
 
-fn mine_row(view: &DeckView, ix: usize, row: MineRow, cx: &mut Context<DeckView>) -> AnyElement {
+fn list_row(
+    view: &DeckView,
+    ix: usize,
+    row: ListRow,
+    query: &Query,
+    cx: &mut Context<DeckView>,
+) -> AnyElement {
     match row {
-        MineRow::Header(group, total) => group_header(view, ix, group, total, cx),
-        MineRow::Item(i) => item_row(view, &view.factory.items[i], cx),
+        ListRow::Header(group, total) => group_header(view, ix, group, total, cx),
+        ListRow::Mine(i) => item_row(view, &view.factory.items[i], cx),
+        ListRow::FoundHeader(total) => found_header(ix, total, view),
+        ListRow::Found(id) => match view.found_item(id) {
+            Some(item) => found_row(view, item, query, cx),
+            None => div().h(px(ROW)).into_any_element(),
+        },
     }
+}
+
+/// The Found heading, a group heading like Mine's.
+fn found_header(ix: usize, total: usize, view: &DeckView) -> AnyElement {
+    section_line()
+        .child(
+            div()
+                .min_w_0()
+                .map(one_line)
+                .font_weight(FontWeight::MEDIUM)
+                .child("Found: links you captured"),
+        )
+        .child(
+            div()
+                .flex_none()
+                .text_color(rgb(DIM))
+                .child(total.to_string()),
+        )
+        .child(div().flex_1())
+        .when(ix == 0, |s| s.child(column_labels(!view.is_narrow())))
+        .into_any_element()
+}
+
+fn section_line() -> Div {
+    div()
+        .w_full()
+        .h(px(ROW))
+        .flex()
+        .items_end()
+        .gap(px(8.))
+        .px(px(20.))
+        .pb(px(6.))
+        .border_b_1()
+        .border_color(rgb(RULE))
+        .font_family(MONO)
+        .text_size(px(11.))
+        .line_height(px(14.))
+        .text_color(rgb(MID))
+        .overflow_hidden()
 }
 
 /// A group heading (`.sec`), bottom-aligned in a 34 px row. The first carries the
@@ -491,64 +525,6 @@ fn live_at(item: &MineItem) -> String {
     }
 }
 
-fn found_column(view: &DeckView, cx: &mut Context<DeckView>) -> Div {
-    let searching = view.query().is_active();
-    let visible = view.visible_found();
-    let col = column().child(if searching {
-        heading("Found", matches(visible.len()))
-    } else {
-        heading("Found", "links you captured")
-    });
-    if view.found.is_empty() {
-        return col.child(empty_found());
-    }
-    if visible.is_empty() {
-        return col.child(quiet_line(nothing_matches(view)));
-    }
-    let count = visible.len();
-    col.child(
-        div()
-            .flex_none()
-            .h(px(ROW))
-            .flex()
-            .items_end()
-            .gap(px(8.))
-            .px(px(20.))
-            .pb(px(6.))
-            .border_b_1()
-            .border_color(rgb(RULE))
-            .font_family(MONO)
-            .text_size(px(11.))
-            .line_height(px(14.))
-            .text_color(rgb(MID))
-            .child(div().font_weight(FontWeight::MEDIUM).child(if searching {
-                "Captures"
-            } else {
-                "Latest"
-            }))
-            .child(div().text_color(rgb(DIM)).child(count.to_string())),
-    )
-    .child(
-        uniform_list(
-            "deck-found",
-            count,
-            cx.processor(|this, range: std::ops::Range<usize>, _, cx| {
-                let visible = this.visible_found();
-                let query = this.query();
-                range
-                    .filter_map(|ix| {
-                        let item = this.found.get(*visible.get(ix)?)?;
-                        Some(found_row(this, item, &query, cx))
-                    })
-                    .collect()
-            }),
-        )
-        .track_scroll(view.found_scroll.clone())
-        .flex_1()
-        .min_h_0(),
-    )
-}
-
 fn empty_found() -> Div {
     div()
         .px(px(20.))
@@ -569,7 +545,8 @@ fn empty_found() -> Div {
         )
 }
 
-/// A capture (`.frow`): thumbnail, title, host and age, data files, note.
+/// A capture, in the same 34 px ledger row as Mine: thumbnail, title, note or data
+/// files, host and age. The capture panel shows the rest.
 fn found_row(
     view: &DeckView,
     item: &FoundItem,
@@ -578,17 +555,36 @@ fn found_row(
 ) -> AnyElement {
     let id = ItemId::Found(item.id);
     let selected = view.state.selected.as_ref() == Some(&id);
-    let age = found_age(view, item);
+    let detail = status_text(item.status)
+        .map(str::to_owned)
+        .or_else(|| {
+            item.note
+                .lines()
+                .find(|l| !l.trim().is_empty())
+                .map(str::to_owned)
+        })
+        .unwrap_or_else(|| files_text(&item.files));
     selectable(row_key(&id), selected, id, cx)
-        .h(px(FOUND_ROW))
+        .h(px(ROW))
+        .overflow_hidden()
+        .items_center()
         .gap(px(12.))
         .px(px(20.))
-        .pt(px(10.))
-        .overflow_hidden()
+        .text_size(px(13.))
+        .child(pipe([Mark::Blank; 3]).invisible())
         .child(
             div()
-                .w(px(96.))
-                .h(px(64.))
+                .w(px(12.))
+                .flex_none()
+                .font_family(MONO)
+                .text_size(px(11.))
+                .text_color(rgb(DIM))
+                .child("F"),
+        )
+        .child(
+            div()
+                .w(px(40.))
+                .h(px(26.))
                 .flex_none()
                 .border_1()
                 .border_color(rgb(RULE))
@@ -602,40 +598,32 @@ fn found_row(
         )
         .child(
             div()
-                .flex_1()
                 .min_w_0()
-                .flex()
-                .flex_col()
-                .child(
-                    div()
-                        .map(one_line)
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_size(px(13.5))
-                        .line_height(px(18.))
-                        .child(marked(item.title.clone(), query)),
-                )
-                .child(
-                    meta_line()
-                        .mt(px(2.))
-                        .child(item.host.clone())
-                        .child(age)
-                        .children(status_label(item.status)),
-                )
-                .child(
-                    meta_line()
-                        .mt(px(2.))
-                        .children(files_line(&item.files, item.status, query)),
-                )
-                .child(
-                    div()
-                        .mt(px(5.))
-                        .map(one_line)
-                        .text_size(px(12.5))
-                        .line_height(px(16.))
-                        .text_color(rgb(MID))
-                        .child(item.note.clone()),
-                ),
+                .map(one_line)
+                .font_weight(FontWeight::MEDIUM)
+                .child(marked(item.title.clone(), query)),
         )
+        .when(!view.is_very_narrow(), |s| {
+            s.child(
+                div()
+                    .flex_1()
+                    .min_w(px(40.))
+                    .map(one_line)
+                    .text_size(px(12.5))
+                    .text_color(rgb(MID))
+                    .child(marked(detail, query)),
+            )
+        })
+        .when(view.is_very_narrow(), |s| s.child(div().flex_1()))
+        .child(mono_cell(POSTED_W))
+        .when(!view.is_narrow(), |s| {
+            s.child(
+                mono_cell(LIVE_AT_W)
+                    .justify_end()
+                    .child(one_line(div().min_w_0()).child(item.host.clone())),
+            )
+        })
+        .child(mono_cell(AGE_W).justify_end().child(found_age(view, item)))
         .into_any_element()
 }
 
@@ -653,18 +641,6 @@ pub(super) fn found_age(view: &DeckView, item: &FoundItem) -> String {
         .unwrap_or_default()
 }
 
-fn meta_line() -> Div {
-    div()
-        .flex()
-        .gap(px(10.))
-        .overflow_hidden()
-        .whitespace_nowrap()
-        .font_family(MONO)
-        .text_size(px(11.5))
-        .line_height(px(16.))
-        .text_color(rgb(MID))
-}
-
 /// "capturing…" while the page is fetched; a plain note when it could not be.
 pub(super) fn status_label(status: FoundStatus) -> Option<Div> {
     let (text, colour) = match status {
@@ -675,27 +651,24 @@ pub(super) fn status_label(status: FoundStatus) -> Option<Div> {
     Some(div().flex_none().text_color(rgb(colour)).child(text))
 }
 
-/// Data file names, underlined, or "page, no data files".
-fn files_line(files: &[String], status: FoundStatus, query: &Query) -> Vec<AnyElement> {
+fn status_text(status: FoundStatus) -> Option<&'static str> {
+    match status {
+        FoundStatus::Ready => None,
+        FoundStatus::Fetching => Some("capturing…"),
+        FoundStatus::Unavailable => Some("page details unavailable"),
+    }
+}
+
+/// Data file names, or "page, no data files".
+fn files_text(files: &[String]) -> String {
     if files.is_empty() {
-        let text = match status {
-            FoundStatus::Fetching => "looking for data files…",
-            _ => "page, no data files",
-        };
-        return vec![text.into_any_element()];
+        return "page, no data files".to_owned();
     }
     files
         .iter()
-        .map(|file| {
-            div()
-                .flex_none()
-                .text_color(rgb(INK))
-                .border_b_1()
-                .border_color(rgb(DIM))
-                .child(marked(file_name(file).to_owned(), query))
-                .into_any_element()
-        })
-        .collect()
+        .map(|f| file_name(f))
+        .collect::<Vec<_>>()
+        .join("  ")
 }
 
 #[cfg(test)]

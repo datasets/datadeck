@@ -89,10 +89,10 @@ impl MineGroup {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::CopyReadyUnposted => "Live, copy ready, not posted",
-            Self::Stuck => "Stuck or out of step",
-            Self::Broken404 => "Page returns 404 on DataHub",
-            Self::Datasets => "Datasets, last pushed",
+            Self::CopyReadyUnposted => "Ready to post",
+            Self::Stuck => "Stuck",
+            Self::Broken404 => "Page broken (404)",
+            Self::Datasets => "Datasets",
             Self::Fine => "Everything else",
         }
     }

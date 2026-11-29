@@ -1,6 +1,6 @@
 //! The 56 px top bar (brand, search, view switch, Open file) and the tally line.
 
-use super::state::{self, MineRow};
+use super::state::{self, ListRow};
 use super::style::*;
 use super::{DeckEvent, DeckView, FocusSearch, ViewMode};
 use gpui::{prelude::*, *};
@@ -186,7 +186,7 @@ fn results(view: &DeckView) -> Div {
     let mine = view
         .mine_rows()
         .iter()
-        .filter(|r| matches!(r, MineRow::Item(_)))
+        .filter(|r| matches!(r, ListRow::Mine(_)))
         .count();
     let found = view.visible_found().len();
     line()

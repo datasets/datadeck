@@ -23,8 +23,8 @@ use crate::web_links;
 use chrono::NaiveDate;
 use gpui::{prelude::*, *};
 use state::{
-    DeckState, Draft, FoundText, GridMove, ItemId, MineRow, PostState, Primary, Query, ViewMode,
-    WallFilter, WallFound as WallCapture, WallItem,
+    DeckState, Draft, Filter, FoundText, GridMove, ItemId, ListRow, PostState, Primary, Query,
+    ViewMode, WallFound as WallCapture, WallItem,
 };
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -158,6 +158,11 @@ pub struct DeckView {
     search: Entity<UrlInput>,
     /// Focus the capture panel's note editor as soon as it exists.
     focus_note: bool,
+    /// The capture whose note was last asked of the Library, so a note still
+    /// loading is not asked for again on every render.
+    note_asked: Option<i64>,
+    /// Scroll to the selection on the next render, once the list has its rows.
+    scroll_pending: Cell<bool>,
     /// Focus to move on the next render (search events arrive without a window).
     focus_list: bool,
     startup: Option<Startup>,
@@ -222,6 +227,8 @@ impl DeckView {
             library,
             search,
             focus_note: false,
+            note_asked: None,
+            scroll_pending: Cell::new(false),
             focus_list: false,
             startup: Some(startup),
             notice: None,
@@ -345,6 +352,7 @@ impl DeckView {
             self.state.query.clear();
         }
         self.state.selected = Some(ItemId::Found(id));
+        self.state.detail = true;
         self.open_capture(id, cx);
         self.scroll_to_selection();
         cx.notify();
@@ -356,14 +364,20 @@ impl DeckView {
         self.state.capture = Some(id);
         self.library
             .update(cx, |library, cx| library.open_note(id, cx));
+        self.note_asked = Some(id);
         self.focus_note = true;
         cx.notify();
     }
 
+    /// Esc from a capture: saves the note and returns to the list. The List keeps
+    /// showing the capture, since its right column always shows the selection.
     fn close_capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.library
             .update(cx, |library, cx| library.flush_notes(cx));
-        self.state.capture = None;
+        if self.state.mode != ViewMode::List {
+            self.state.capture = None;
+            self.state.detail = false;
+        }
         self.focus_note = false;
         window.focus(&self.focus);
         self.scroll_to_selection();
@@ -372,6 +386,10 @@ impl DeckView {
 
     /// Closes the capture or Post panel, if one is open.
     fn close_panel(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.state.mode == ViewMode::List {
+            return false;
+        }
+        self.state.detail = false;
         if self.state.capture.is_some() {
             self.library
                 .update(cx, |library, cx| library.flush_notes(cx));
@@ -405,7 +423,9 @@ impl DeckView {
         if self.cancel_tool_confirm(cx) {
             return;
         }
-        if self.state.capture.is_some() {
+        if self.state.capture.is_some()
+            && (self.state.mode != ViewMode::List || !self.focus.is_focused(window))
+        {
             self.close_capture(window, cx);
             return;
         }
@@ -497,11 +517,22 @@ impl DeckView {
     }
 
     /// The List's Mine rows for the current search and `show_all`.
-    pub fn mine_rows(&self) -> Vec<MineRow> {
+    pub fn mine_rows(&self) -> Vec<ListRow> {
         state::mine_rows(&self.factory.items, &self.query(), &self.state.show_all)
     }
 
-    /// The ids of the captures the Found column shows, in order.
+    /// The List's rows for the current search, filter and `show_all`.
+    pub fn list_rows(&self) -> Vec<ListRow> {
+        state::list_rows(
+            &self.factory.items,
+            &self.found_ids(),
+            &self.query(),
+            &self.state.show_all,
+            self.state.filter,
+        )
+    }
+
+    /// The ids of the captures the search keeps, in order.
     pub fn found_ids(&self) -> Vec<i64> {
         self.visible_found()
             .into_iter()
@@ -514,7 +545,7 @@ impl DeckView {
         state::wall_items(
             &self.factory.items,
             &self.wall_found(),
-            self.state.wall_filter,
+            self.state.filter,
             &self.query(),
         )
     }
@@ -554,13 +585,14 @@ impl DeckView {
             .collect()
     }
 
-    fn set_wall_filter(&mut self, filter: WallFilter, cx: &mut Context<Self>) {
-        if self.state.mode != ViewMode::Wall || self.state.wall_filter == filter {
+    fn set_filter(&mut self, filter: Filter, cx: &mut Context<Self>) {
+        if self.state.mode == ViewMode::Triage || self.state.filter == filter {
             return;
         }
-        self.state.wall_filter = filter;
+        self.state.filter = filter;
         self.keep_selection();
         self.wall_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        self.mine_scroll.scroll_to_item(0, ScrollStrategy::Top);
         cx.notify();
     }
 
@@ -584,19 +616,14 @@ impl DeckView {
         cx.notify();
     }
 
-    /// The Post panel shows the selected item, so it follows the selection.
+    /// The side panels show the selected item, so they follow the selection.
     fn follow_selection(&mut self) {
-        if let (Some(post), Some(selected)) = (&self.state.post, &self.state.selected)
-            && post.item != *selected
-        {
-            self.state.post = Some(PostState::new(selected.clone()));
-        }
-        if self.state.send.as_ref().is_some_and(|s| {
-            s.step != state::SendStep::Sending
-                && self.state.post.as_ref().map(|p| &p.item) != Some(&s.item)
-        }) {
-            self.state.send = None;
-        }
+        let mut state = std::mem::take(&mut self.state);
+        state.settle_panels(|id| match id {
+            ItemId::Mine(..) => self.mine_item(id).is_some(),
+            ItemId::Found(found) => self.found_item(*found).is_some(),
+        });
+        self.state = state;
     }
 
     /// `P`: the Post panel for the selected item.
@@ -612,6 +639,7 @@ impl DeckView {
                 .update(cx, |library, cx| library.flush_notes(cx));
             self.state.capture = None;
         }
+        self.state.detail = true;
         self.state.post = Some(PostState::new(selected));
         cx.notify();
     }
@@ -903,6 +931,7 @@ impl DeckView {
 
     pub fn select(&mut self, id: ItemId, cx: &mut Context<Self>) {
         self.state.selected = Some(id);
+        self.state.detail = true;
         self.follow_selection();
         self.scroll_to_selection();
         cx.notify();
@@ -941,17 +970,10 @@ impl DeckView {
                 self.state.selected = ids.first().cloned();
             }
         } else {
-            let rows = self.mine_rows();
-            let found = self.found_ids();
-            self.state
-                .ensure_selection(&rows, &self.factory.items, &found);
+            let rows = self.list_rows();
+            self.state.ensure_selection(&rows, &self.factory.items);
         }
-        let mut state = std::mem::take(&mut self.state);
-        state.settle_panels(|id| match id {
-            ItemId::Mine(..) => self.mine_item(id).is_some(),
-            ItemId::Found(found) => self.found_item(*found).is_some(),
-        });
-        self.state = state;
+        self.follow_selection();
     }
 
     fn scroll_to_selection(&self) {
@@ -967,12 +989,9 @@ impl DeckView {
             }
             return;
         }
-        let found = self.found_ids();
-        if let Some(index) = self.state.selected_found(&found) {
-            self.found_scroll.scroll_to_item(index, ScrollStrategy::Top);
-        } else if let Some(row) = self
+        if let Some(row) = self
             .state
-            .selected_row(&self.mine_rows(), &self.factory.items)
+            .selected_row(&self.list_rows(), &self.factory.items)
         {
             self.mine_scroll.scroll_to_item(row, ScrollStrategy::Top);
         }
@@ -987,9 +1006,8 @@ impl DeckView {
             };
             return self.wall_step(step, cx);
         }
-        let (rows, found) = (self.mine_rows(), self.found_ids());
-        self.state
-            .move_selection(delta, &rows, &self.factory.items, &found);
+        let rows = self.list_rows();
+        self.state.move_selection(delta, &rows, &self.factory.items);
         self.follow_selection();
         self.scroll_to_selection();
         cx.notify();
@@ -997,13 +1015,8 @@ impl DeckView {
 
     fn switch_column(&mut self, cx: &mut Context<Self>) {
         if self.state.post.is_some() {
-            return self.cycle_channel(1, cx);
+            self.cycle_channel(1, cx);
         }
-        let (rows, found) = (self.mine_rows(), self.found_ids());
-        self.state.toggle_column(&rows, &self.factory.items, &found);
-        self.follow_selection();
-        self.scroll_to_selection();
-        cx.notify();
     }
 
     fn open_selected(&mut self, cx: &mut Context<Self>) {
@@ -1144,13 +1157,16 @@ impl DeckView {
                 .and_then(|s| self.wall_ids().iter().position(|id| id == s))
                 .map(|i| i / self.wall_cols.get().max(1))
         } else {
-            self.state.selected_found(&self.found_ids()).or_else(|| {
-                self.state
-                    .selected_row(&self.mine_rows(), &self.factory.items)
-            })
+            self.state
+                .selected_row(&self.list_rows(), &self.factory.items)
         };
         if row.is_some_and(|row| row >= FIRST_ROWS) {
-            self.scroll_to_selection();
+            // In this frame the list may still have its rows from before the load.
+            self.scroll_pending.set(true);
+        } else if self.state.mode == ViewMode::List {
+            // Captures load before Factory, so the List may have scrolled to a
+            // capture that a Mine item has since replaced at the top.
+            self.mine_scroll.scroll_to_item(0, ScrollStrategy::Top);
         }
     }
 
@@ -1162,6 +1178,10 @@ impl DeckView {
         if mode == ViewMode::Triage {
             // Triage shows its own copy; a Post panel would hide behind it.
             self.state.post = None;
+        }
+        if mode == ViewMode::Wall && !self.state.detail {
+            self.state.post = None;
+            self.state.capture = None;
         }
         self.keep_selection();
         self.scroll_to_selection();
@@ -1194,6 +1214,18 @@ impl DeckView {
             window.focus(&self.focus);
         }
         self.focus_accounts_field(window, cx);
+        if self.scroll_pending.take() {
+            self.scroll_to_selection();
+        }
+        if let Some(id) = self.state.capture
+            && self.note_asked != Some(id)
+        {
+            self.note_asked = Some(id);
+            self.library
+                .update(cx, |library, cx| library.flush_notes(cx));
+            self.library
+                .update(cx, |library, cx| library.open_note(id, cx));
+        }
         if self.focus_note
             && let Some(id) = self.state.capture
             && let Some(editor) = self.library.read(cx).note_editor(id)
@@ -1318,13 +1350,9 @@ impl Render for DeckView {
             .on_action(cx.listener(|s, _: &OpenStory, _, cx| s.act(KeyAction::OpenStory, cx)))
             .on_action(cx.listener(|s, _: &PrimaryAction, _, cx| s.act(KeyAction::Primary, cx)))
             .on_action(cx.listener(|s, _: &TriageSkip, _, cx| s.triage_skip(cx)))
-            .on_action(cx.listener(|s, _: &WallAll, _, cx| s.set_wall_filter(WallFilter::All, cx)))
-            .on_action(
-                cx.listener(|s, _: &WallMine, _, cx| s.set_wall_filter(WallFilter::Mine, cx)),
-            )
-            .on_action(
-                cx.listener(|s, _: &WallFound, _, cx| s.set_wall_filter(WallFilter::Found, cx)),
-            )
+            .on_action(cx.listener(|s, _: &WallAll, _, cx| s.set_filter(Filter::All, cx)))
+            .on_action(cx.listener(|s, _: &WallMine, _, cx| s.set_filter(Filter::Mine, cx)))
+            .on_action(cx.listener(|s, _: &WallFound, _, cx| s.set_filter(Filter::Found, cx)))
             .on_action(cx.listener(|s, _: &OpenSelected, _, cx| s.open_selected(cx)))
             .on_action(cx.listener(Self::back))
             .on_action(cx.listener(Self::results_from_search))

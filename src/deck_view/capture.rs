@@ -5,7 +5,7 @@
 
 use super::state::{bare_url, file_name};
 use super::style::*;
-use super::{DeckEvent, DeckView, list::status_label};
+use super::{DeckEvent, DeckView, ViewMode, list::status_label};
 use crate::library_view::{FoundItem, FoundStatus};
 use gpui::{prelude::*, *};
 
@@ -23,7 +23,7 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
         .min_w_0()
         .flex()
         .flex_col()
-        .child(header(item, cx))
+        .child(header(item, view.state.mode != ViewMode::List, cx))
         .child(
             div()
                 .id("deck-capture-body")
@@ -71,7 +71,9 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
 }
 
 /// "Found · datahub.io" with the Esc hint, which also closes the panel.
-fn header(item: &FoundItem, cx: &mut Context<DeckView>) -> Div {
+/// `closable`: the List always shows the selection, so only the Wall and Triage
+/// offer Esc here.
+fn header(item: &FoundItem, closable: bool, cx: &mut Context<DeckView>) -> Div {
     div()
         .flex_none()
         .h(px(40.))
@@ -107,14 +109,16 @@ fn header(item: &FoundItem, cx: &mut Context<DeckView>) -> Div {
                     }
                 )),
         )
-        .child(
-            div()
-                .id("deck-capture-close")
-                .flex_none()
-                .cursor_pointer()
-                .child(key_hint("esc"))
-                .on_click(cx.listener(|this, _, window, cx| this.close_capture(window, cx))),
-        )
+        .when(closable, |s| {
+            s.child(
+                div()
+                    .id("deck-capture-close")
+                    .flex_none()
+                    .cursor_pointer()
+                    .child(key_hint("esc"))
+                    .on_click(cx.listener(|this, _, window, cx| this.close_capture(window, cx))),
+            )
+        })
 }
 
 /// The page's preview, whole (contain) on white inside a rule.

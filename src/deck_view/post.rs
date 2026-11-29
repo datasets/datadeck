@@ -8,10 +8,10 @@
 //! says where the selected channel stands; Triage, which has the room, lists every
 //! channel instead. The caption box, meta line and channel list are shared with it.
 
-use super::DeckView;
 use super::state::{ChannelState, Draft, DraftChannel, ItemId, Primary};
 use super::style::*;
 use super::thumbs::{POST_THUMB, fit_inside, png_size};
+use super::{DeckView, ViewMode};
 use crate::factory::{Channel, MineKind, link_ranges};
 use gpui::{prelude::*, *};
 use std::sync::Arc;
@@ -111,17 +111,21 @@ fn header(view: &DeckView, id: &ItemId, cx: &mut Context<DeckView>) -> Div {
                 .text_color(rgb(DIM))
                 .child(name),
         )
-        .child(
-            div()
-                .id("deck-post-close")
-                .flex_none()
-                .cursor_pointer()
-                .child(key_hint("esc"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.state.post = None;
-                    cx.notify();
-                })),
-        )
+        // The List always shows the selection, so only the Wall offers Esc here.
+        .when(view.state.mode != ViewMode::List, |s| {
+            s.child(
+                div()
+                    .id("deck-post-close")
+                    .flex_none()
+                    .cursor_pointer()
+                    .child(key_hint("esc"))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.state.post = None;
+                        this.state.detail = false;
+                        cx.notify();
+                    })),
+            )
+        })
 }
 
 /// The chart (or a capture's preview) whole, on white inside a 1 px rule.
