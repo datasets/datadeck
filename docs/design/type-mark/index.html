@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type and mark</title>
+<style>
+@font-face { font-family: "Plex Mono"; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/ibm-plex-mono-600.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: "Plex Sans"; src: url(fonts/ibm-plex-sans-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Sans"; src: url(fonts/ibm-plex-sans-600.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: "Plex Serif"; src: url(fonts/ibm-plex-serif-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Serif"; src: url(fonts/ibm-plex-serif-500.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Bodoni Moda"; src: url(fonts/bodoni-moda-var.woff2) format("woff2"); font-weight: 400 700; }
+
+:root {
+  --ink: #111111; --text: #2a2a2a; --mute: #6a6a6a; --faint: #9a9a9a; --rule: #dcdcdc; --wash: #f6f6f5;
+  --orange: #fb923c; --orange-text: #ea580c;
+  --mono: "Plex Mono", ui-monospace, Menlo, monospace;
+  --sans: "Plex Sans", -apple-system, sans-serif;
+  --serif: "Plex Serif", Georgia, serif;
+  --didone: "Bodoni Moda", Didot, Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; color: var(--ink); font: 400 14px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+.board { max-width: 1248px; margin: 0 auto; padding: 40px 24px 64px; }
+.small { font: 400 12px/1.5 var(--mono); color: var(--mute); }
+.board > header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+.board > header b { font: 600 13px/1 var(--mono); }
+.intro { max-width: 70ch; margin: 18px 0 0; font-size: 15px; color: var(--text); }
+h2.part { font: 600 13px/1 var(--mono); margin: 56px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; }
+h2.part span { font-weight: 400; color: var(--mute); }
+
+/* ---------- type options ---------- */
+.opt { margin-top: 36px; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }
+.opt-head { display: flex; gap: 16px; align-items: baseline; margin-bottom: 14px; }
+.opt-head b { font: 600 13px/1.3 var(--mono); }
+.opt-head .rec { font: 400 12px/1 var(--mono); color: var(--orange-text); border: 1px solid var(--orange); padding: 4px 6px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.frame { border: 1px solid var(--rule); overflow: hidden; width: 588px; height: 331px; position: relative; }
+.frame > .mock { position: absolute; top: 0; left: 0; width: 1440px; height: 810px; transform: scale(.40833); transform-origin: 0 0; background: #fff; }
+.pair figcaption { margin-top: 6px; }
+
+.real { display: grid; grid-template-columns: 250px 1.1fr 1fr; gap: 24px; margin-top: 18px; align-items: end; }
+.real .yr { font-size: 96px; line-height: .9; border-top: 1px solid var(--ink); padding-top: 12px; }
+.real .hl { font-size: 40px; line-height: 1.08; }
+.real .rd { font-size: 17px; line-height: 1.6; color: var(--text); max-width: 46ch; }
+.real .lb { font: 400 13px/1.5 var(--mono); color: var(--mute); margin-top: 10px; }
+
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 18px; }
+.notes p { font-size: 14px; color: var(--text); }
+.notes p b { display: block; font: 400 12px/1.5 var(--mono); color: var(--mute); margin-bottom: 2px; }
+
+/* the app hero mock */
+.mock .top { display: flex; justify-content: space-between; align-items: center; height: 62px; padding: 0 56px; font: 400 13px/1 var(--mono); }
+.mock .top nav { display: flex; gap: 22px; color: var(--mute); }
+.mock .wm { display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1 var(--mono); }
+.app { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 72px; padding-left: 56px; }
+.app .words { padding-top: 170px; }
+.app h1 { font-size: 63px; line-height: 1.04; }
+.app h1 span { display: block; white-space: nowrap; }
+.app .stand { font-size: 21px; line-height: 1.5; max-width: 34ch; margin-top: 26px; color: var(--text); }
+.app .btn { display: inline-block; margin-top: 30px; background: var(--ink); color: #fff; font: 400 14px/1 var(--mono); padding: 14px 18px; border-radius: 2px; }
+.app .fine { display: inline-block; margin-left: 18px; font: 400 12.5px/1.5 var(--mono); color: var(--mute); vertical-align: middle; }
+.stage { position: relative; height: 810px; margin-top: -62px; background: var(--wash); border-left: 1px solid var(--rule); overflow: hidden; }
+.stage .cap { position: absolute; top: 96px; left: 50%; width: 520px; margin-left: -260px; }
+.stage .rail { display: flex; gap: 18px; font: 400 12px/1 var(--mono); color: var(--faint); }
+.stage .rail .on { color: var(--ink); }
+.stage .rail .on::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--orange); margin-right: 7px; vertical-align: 1px; }
+.stage .capline { font: 600 24px/1.2 var(--sans); letter-spacing: -.02em; margin-top: 12px; }
+.stage .world { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 10%; }
+.stage .plane { position: absolute; top: 260px; left: 50%; width: 520px; margin-left: -260px; transform: rotateX(48deg); transform-origin: 50% 100%; }
+.stage .strip { height: 30px; margin-bottom: 8px; display: grid; grid-template-columns: 16px 1fr auto 34px; gap: 10px; align-items: center; padding: 0 12px; background: #fff; border: 1px solid var(--rule); border-radius: 2px; font: 400 12px/1 var(--mono); color: var(--mute); }
+.stage .strip b { color: var(--ink); font-weight: 400; }
+.stage .strip.hit { border-color: var(--ink); }
+.stage .strip.mine b::after { content: " ●"; color: var(--orange); }
+.stage .bar { position: absolute; bottom: 50px; left: 50%; width: 520px; margin-left: -260px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #fff; border: 1px solid var(--ink); font: 400 13.5px/1 var(--mono); }
+.stage .bar i { font-style: normal; color: var(--faint); }
+.stage .bar em { font-style: normal; margin-left: auto; color: var(--mute); }
+
+/* the feel hero mock */
+.feel { display: grid; grid-template-columns: 1fr 380px; column-gap: 72px; padding: 8px 104px 0; height: 748px; }
+.feel .fig { background: #f3f1ec; height: 740px; overflow: hidden; }
+.feel .fig img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; filter: saturate(.8); }
+.feel .side { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 8px; }
+.feel h1 { color: var(--ink); text-wrap: balance; }
+.feel .lede { margin-top: 26px; font-size: 19px; line-height: 1.6; color: var(--text); }
+.feel .yr { border-top: 1px solid var(--ink); padding-top: 18px; color: var(--ink); line-height: .9; }
+.feel .label { margin-top: 14px; font: 400 13.5px/1.55 var(--mono); color: var(--mute); }
+.feel-top { padding: 0 104px !important; height: 70px !important; }
+.feel-top nav { font-size: 16px; }
+
+/* option A: Didone headlines on both pages */
+.o-a .app h1 { font: 500 70px/1.02 var(--didone); letter-spacing: -.015em; }
+.o-a .stand, .o-a .feel .lede, .o-a .real .rd { font-family: var(--sans); }
+.o-a .feel h1, .o-a .real .hl { font: 400 52px/1.08 var(--didone); letter-spacing: -.01em; }
+.o-a .real .hl { font-size: 40px; }
+.o-a .yr { font-family: var(--didone); font-weight: 400; font-size: 124px; letter-spacing: -.02em; }
+.o-a .real .yr { font-size: 96px; }
+.o-a .feel-top nav { font-family: var(--sans); }
+
+/* option B: Plex everywhere; Bodoni only for years */
+.o-b .app h1 { font: 600 63px/1.04 var(--sans); letter-spacing: -.035em; }
+.o-b .stand, .o-b .feel .lede, .o-b .real .rd { font-family: var(--sans); }
+.o-b .feel h1, .o-b .real .hl { font: 600 50px/1.06 var(--sans); letter-spacing: -.03em; }
+.o-b .real .hl { font-size: 40px; }
+.o-b .yr { font-family: var(--didone); font-weight: 400; font-size: 124px; letter-spacing: -.02em; }
+.o-b .real .yr { font-size: 96px; }
+.o-b .feel-top nav { font-family: var(--mono); font-size: 13px; }
+
+/* option C: the Plex family; Plex Serif reads the history, Plex Mono sets the years */
+.o-c .app h1 { font: 600 63px/1.04 var(--sans); letter-spacing: -.035em; }
+.o-c .stand, .o-c .real .rd.s { font-family: var(--sans); }
+.o-c .feel .lede, .o-c .real .rd { font-family: var(--serif); }
+.o-c .feel h1, .o-c .real .hl { font: 500 50px/1.1 var(--serif); letter-spacing: -.02em; }
+.o-c .real .hl { font-size: 40px; }
+.o-c .yr { font-family: var(--mono); font-weight: 400; font-size: 120px; letter-spacing: -.06em; }
+.o-c .real .yr { font-size: 92px; }
+.o-c .feel-top nav { font-family: var(--serif); }
+
+/* ---------- marks ---------- */
+.mk { display: grid; grid-template-columns: 180px 1fr 170px; gap: 28px; margin-top: 32px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
+.mk-name { grid-row: span 2; }
+.mk-name b { font: 600 13px/1.3 var(--mono); display: block; }
+.mk-name .rec { display: inline-block; margin-top: 8px; font: 400 12px/1 var(--mono); color: var(--orange-text); border: 1px solid var(--orange); padding: 4px 6px; }
+.mk-big { margin-top: 16px; height: 72px; display: flex; align-items: center; }
+.hdrs { display: grid; gap: 10px; align-content: start; }
+.hdr { border: 1px solid var(--rule); height: 62px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; }
+.hdr nav { display: flex; gap: 22px; color: var(--mute); font: 400 13px/1 var(--mono); }
+.hdr.feelh nav { font-family: var(--sans); font-size: 15px; }
+.hdr .tag { font: 400 11px/1 var(--mono); color: var(--faint); margin-right: auto; margin-left: 18px; }
+.lock { display: inline-flex; align-items: center; gap: 9px; font: 600 15px/1 var(--mono); color: var(--ink); letter-spacing: -.01em; }
+.fav { display: grid; gap: 10px; align-content: start; }
+.tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: #ececeb; border-radius: 6px 6px 0 0; font: 400 12px/1 var(--sans); color: #333; width: 170px; }
+.tab.dark { background: #2b2b2b; color: #ddd; }
+.fsizes { display: flex; align-items: end; gap: 14px; }
+.fsizes span { display: grid; gap: 4px; justify-items: start; }
+.pix { image-rendering: pixelated; display: block; }
+.says { grid-column: 2 / 4; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.says p { font-size: 14px; color: var(--text); }
+.says p b { display: block; font: 400 12px/1.5 var(--mono); color: var(--mute); }
+
+.verdict { margin-top: 48px; border-top: 1px solid var(--ink); padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.verdict p { font-size: 15px; color: var(--text); max-width: 60ch; }
+.verdict p b { display: block; font: 600 13px/1.5 var(--mono); color: var(--ink); margin-bottom: 4px; }
+footer.small { margin-top: 32px; }
+</style>
+</head>
+<body>
+<div class="board">
+
+<header><b>DataDeck: type and mark</b><span class="small">comparison board · 29 Nov 2026 · nothing here is applied to site/ yet</span></header>
+<p class="intro">The app page (Plex Sans and Plex Mono, the three-bar glyph) and the feel page (Bodoni Moda, Source Serif 4, a plain serif wordmark) share no type, and there is no real logo. Part 1 is three ways to make them one site while each keeps its character; part 2 is six marks. Specimens are the two real heroes at 1440 × 810, scaled down, with the same words, so only the type changes.</p>
+
+<h2 class="part">1 · Type <span>what ties the two pages together</span></h2>
+<div id="type"></div>
+
+<h2 class="part">2 · Mark <span>nav size on both page headers; favicon at 16 and 32 px, actual pixels</span></h2>
+<div id="marks"></div>
+
+<div class="verdict">
+  <p><b>Type: B, Plex everywhere, Bodoni only for years.</b>It keeps the app page exactly as Rufus liked it and moves the feel page onto the same voice; the one thing the feel page keeps for itself, the Didone year on a rule, is also the thing people remember about it.</p>
+  <p><b>Mark: 2, the pixel elephant with the orange card, beside a Plex Mono wordmark.</b>It is the only mark somebody would describe to a friend, it says what the app does (remembers, moves a card), and at 16 × 11 pixels it still reads as an elephant at 16 px. Backup: 1, the pulled card.</p>
+</div>
+
+<footer class="small">Files: docs/design/type-mark/index.html · fonts/ (IBM Plex, Bodoni Moda; OFL) · img/snow.jpg (John Snow, 1854, public domain) · board-1440.jpg. Orange is the app's DataHub orange: #fb923c fill, #ea580c text.</footer>
+</div>
+
+<template id="mock-app">
+  <div class="mock">
+    <div class="top"><span class="wm">DataDeck</span><nav><span>Save</span><span>Index</span><span>Share</span><span>GitHub</span></nav></div>
+    <div class="app">
+      <div class="words">
+        <h1><span>Everything you own</span><span>and find, in one deck.</span></h1>
+        <p class="stand">The deck for people who keep data and share what they find. Save any link as a card, put the data you already have beside it, and find anything in one box.</p>
+        <span class="btn">Download for Mac</span><span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span>
+      </div>
+      <div class="stage">
+        <div class="cap"><div class="rail"><span class="on">Deck</span><span>Save</span><span>Share</span></div><p class="capline">136 datasets, yours and found.<br>One box finds any of them.</p></div>
+        <div class="world"><div class="plane">
+          <div class="strip"><span>○</span><b>UK house prices, monthly</b><span>landregistry.gov.uk</span><span>4d</span></div>
+          <div class="strip mine"><span>●</span><b>my-climate-series</b><span>~/data</span><span>2h</span></div>
+          <div class="strip hit"><span>◐</span><b>Trends in atmospheric CO₂</b><span>gml.noaa.gov</span><span>1m</span></div>
+          <div class="strip"><span>○</span><b>World Bank GDP, constant 2015 $</b><span>data.worldbank.org</span><span>3d</span></div>
+          <div class="strip hit"><span>●</span><b>Global CO₂ emissions by country</b><span>github.com/owid</span><span>6h</span></div>
+          <div class="strip"><span>○</span><b>Bank Rate history</b><span>bankofengland.co.uk</span><span>1w</span></div>
+          <div class="strip mine"><span>●</span><b>co2-ppm-monthly.csv</b><span>s3://deck</span><span>5h</span></div>
+        </div></div>
+        <div class="bar"><i>Search</i><b style="font-weight:400">co2</b><em>3 of 136</em></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="mock-feel">
+  <div class="mock">
+    <div class="top feel-top"><span class="wm">DataDeck</span><nav><span>What it does</span><span>GitHub</span></nav></div>
+    <div class="feel">
+      <div class="fig"><img src="img/snow.jpg" alt=""></div>
+      <div class="side">
+        <div><h1>Data has always moved the world.</h1><p class="lede">A doctor marks deaths on a street map. A nurse charts a war, month by month. Each began as a record someone kept, and mattered once it was shown.</p></div>
+        <div><p class="yr">1854</p><p class="label">John Snow. Deaths from cholera around the Broad Street pump, Soho, London. Each black bar is one death.</p></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+const OPTS = [
+  { id: "a", name: "A  One Didone voice for every headline",
+    says: "Both pages speak with the same display face, so the first thing you see on either page is the same voice. Plex Sans reads; Plex Mono labels; Source Serif goes.",
+    risk: "The app page Rufus called \"super clean\" turns literary; a Didone headline next to the app's mono strips looks like a magazine about software, not the software. Bodoni is fragile at small sizes and on phones.",
+    fonts: "Bodoni Moda (headlines, years) · Plex Sans (reading) · Plex Mono (labels, nav). 3 families." },
+  { id: "b", name: "B  Plex everywhere; Bodoni only for years", rec: true,
+    says: "One product voice on both pages, as in the app itself. The history earns one exception: the year on a rule. A Didone numeral reads as \"this is the past\" without a second text face.",
+    risk: "The feel page loses some of its museum warmth; a Plex Sans headline over an 1854 map is cooler than Bodoni was. Rule to hold: Bodoni for numerals only, never words.",
+    fonts: "Plex Sans (headlines, reading) · Plex Mono (labels, nav, wordmark) · Bodoni Moda (year numerals only). Source Serif goes." },
+  { id: "c", name: "C  The Plex family: Plex Serif for the history, mono years",
+    says: "One superfamily, three voices: Sans for the product, Serif for the history, Mono for data. Big mono years bring back the monospace Rufus missed, and they look like data.",
+    risk: "Plex Serif is sturdy, not elegant; next to Snow's engraving it reads as a report, not a plate. Mono numerals at 120 px are technical and lose the romance of the Didone year.",
+    fonts: "Plex Sans (app headlines, reading) · Plex Serif (feel headlines and reading) · Plex Mono (years, labels, nav). 1 family." },
+];
+const appT = document.getElementById("mock-app").innerHTML, feelT = document.getElementById("mock-feel").innerHTML;
+document.getElementById("type").innerHTML = OPTS.map(o => `
+  <section class="opt o-${o.id}">
+    <div class="opt-head"><b>${o.name}</b>${o.rec ? '<span class="rec">recommended</span>' : ""}</div>
+    <div class="pair">
+      <figure><div class="frame">${appT}</div><figcaption class="small">App page hero</figcaption></figure>
+      <figure><div class="frame">${feelT}</div><figcaption class="small">Feel page hero</figcaption></figure>
+    </div>
+    <div class="real">
+      <div class="feel" style="display:block;height:auto;padding:0"><p class="yr">1854</p></div>
+      <div class="feel" style="display:block;height:auto;padding:0"><h1 class="hl">Data has always moved the world.</h1></div>
+      <div><p class="rd">Each began as a record someone kept, and mattered once it was shown. Paste a link and it becomes a card.</p><p class="lb">John Snow. Soho, London · 136 datasets · 2m ago</p></div>
+    </div>
+    <p class="small" style="margin-top:6px">Actual size: year, feel headline (40 px), reading text (17 px), label (13 px).</p>
+    <div class="notes"><p><b>Says</b>${o.says}</p><p><b>Risk</b>${o.risk}</p><p><b>Fonts</b>${o.fonts}</p></div>
+  </section>`).join("");
+
+/* ---------- pixel marks ---------- */
+const COL = { "#": "#111111", "o": "#fb923c", "w": "#ffffff", "g": "#9a9a9a" };
+function pix(rows, scale, invert) {
+  const h = rows.length, w = rows[0].length; let r = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === ".") return; let f = COL[c]; if (invert && c === "#" && !rows.join('').includes('w')) f = "#ffffff";
+    r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/>`;
+  }));
+  return `<svg class="pix" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" shape-rendering="crispEdges">${r}</svg>`;
+}
+const pad16 = rows => { const w = rows[0].length, h = rows.length, top = Math.floor((16 - h) / 2), left = Math.floor((16 - w) / 2);
+  const blank = ".".repeat(16); const out = [];
+  for (let y = 0; y < 16; y++) { const r = rows[y - top]; out.push(r ? ".".repeat(left) + r + ".".repeat(16 - left - w) : blank); }
+  return out; };
+
+const BARS = [
+  "################",
+  "###########.....",
+  "###########.....",
+  "###########.....",
+  "................",
+  "................",
+  "....############",
+  "....oooooooooooo",
+  "....oooooooooooo",
+  "....oooooooooooo",
+  "................",
+  "................",
+  "###########.....",
+  "###########.....",
+  "###########.....",
+  "................",
+].slice(1);
+const BARS16 = [
+  "................",
+  "###########.....",
+  "###########.....",
+  "###########.....",
+  "................",
+  "................",
+  "....oooooooooooo",
+  "....oooooooooooo",
+  "....oooooooooooo",
+  "................",
+  "................",
+  "###########.....",
+  "###########.....",
+  "###########.....",
+  "................",
+  "................",
+];
+const ELE = [
+  "....######......",
+  "..##########....",
+  ".############...",
+  ".######.###.##..",
+  "#######.######..",
+  ".######.######..",
+  ".#######.##.##..",
+  ".##########..#..",
+  ".###.##.###..#oo",
+  ".###.##.###..#oo",
+  ".###.##.###.##oo",
+];
+const ELE16 = pad16(ELE);
+const DECK16 = [
+  "................",
+  "......##########",
+  "......#........#",
+  "...##########..#",
+  "...#........#..#",
+  "#oooooooooo.#..#",
+  "#oooooooooo.#..#",
+  "#..........#####",
+  "#..........#....",
+  "#..........#....",
+  "#..........#....",
+  "#..........#....",
+  "############....",
+  "................",
+  "................",
+  "................",
+];
+const CARD16 = [
+  "................",
+  "................",
+  "################",
+  "#..............#",
+  "#.oooooooooooo.#",
+  "#..............#",
+  "#.##########...#",
+  "#..............#",
+  "#.#######......#",
+  "#..............#",
+  "#......##......#",
+  "#......##......#",
+  "################",
+  "................",
+  "................",
+  "................",
+];
+const TAG16 = [
+  "................",
+  "................",
+  "...#############",
+  "..##...........#",
+  ".##............#",
+  "##..##..####...#",
+  "#...##.........#",
+  "#......######..#",
+  "##.............#",
+  ".##..oooooooo..#",
+  "..##...........#",
+  "...#############",
+  "................",
+  "................",
+  "................",
+  "................",
+];
+const D16 = [
+  "################",
+  "################",
+  "################",
+  "###wwwwww#######",
+  "###wwwwwww######",
+  "###ww####ww#####",
+  "###ww#####ww####",
+  "###ww#####ww####",
+  "###ww#####ww####",
+  "###ww#####ww####",
+  "###ww####ww#####",
+  "###wwwwwww######",
+  "###wwwwww#######",
+  "################",
+  "################",
+  "################",
+];
+
+const svgCard = (s) => `<svg viewBox="0 0 22 16" width="${22*s}" height="${16*s}" shape-rendering="crispEdges"><rect x=".5" y=".5" width="21" height="15" fill="#fff" stroke="#111"/><rect x="2" y="3" width="18" height="1" fill="#fb923c"/><rect x="2" y="6" width="14" height="1" fill="#111"/><rect x="2" y="9" width="9" height="1" fill="#111"/><circle cx="11" cy="13" r="1.1" fill="#111"/></svg>`;
+const MARKS = [
+  { name: "1 · The pulled card", note: "the existing three-bar glyph, refined",
+    big: pix(BARS16.slice(1, 14), 5), nav: pix(BARS16.slice(1, 14), 1.25) , fav: BARS16,
+    says: "The current mark, kept but given a job: one card pulled out of the deck, in the app's orange. It is the tilted-deck animation reduced to three strokes, and it already ships on the app page.",
+    risk: "Three bars is close to the hamburger menu and a dozen list icons; the pulled card is what saves it, so it can never be drawn with equal bars again." },
+  { name: "2 · Pixel elephant", note: "refined from elephant-a: 16 × 11, ear as a curved gap, one orange card", rec: true,
+    big: pix(ELE, 6), nav: pix(ELE, 2), fav: ELE16,
+    says: "Rufus's idea: elephants remember. A small animal doing the app's job, nudging the one card that matters with its trunk. Redrawn from the first try: the back is the high point, the ear is a curved gap, the trunk reaches the ground.",
+    risk: "A mascot sets a playful tone; drawn larger than nav size it turns from elegant to cute. Rule: whole-pixel sizes only (1×, 2×), never taller than the line of the wordmark beside it, except on the app icon." },
+  { name: "3 · Wordmark only", note: "Plex Mono 600, Deck in ink, Data in grey",
+    big: `<span style="font:600 40px/1 var(--mono);letter-spacing:-.03em"><span style="color:#6a6a6a">Data</span>Deck</span>`,
+    nav: null, wm: `<span class="lock" style="letter-spacing:-.02em;gap:0"><span style="color:#6a6a6a">Data</span>Deck</span>`, fav: D16,
+    says: "No symbol to argue about. The name in the app's own brand face, as the app already sets it. The grey Data and ink Deck tell you which word matters: it is a deck.",
+    risk: "Nothing to remember at 16 px: the favicon falls back to a lone D in a black square, which many apps own." },
+  { name: "4 · The deck", note: "three cards, the top one marked",
+    big: pix(DECK16.slice(1, 13), 5), nav: pix(DECK16.slice(1, 13), 1.4), fav: DECK16,
+    says: "The name drawn literally: a deck of cards, the front one carrying an orange heading like a card in the app. Plain and easy to explain.",
+    risk: "A stack of offset rectangles is the universal Copy and Duplicate icon; at 16 px it will be read as that before it is read as a deck." },
+  { name: "5 · Specimen label", note: "a collector's tag from the drawer",
+    big: pix(TAG16.slice(2, 12), 5.6), nav: pix(TAG16.slice(2, 12), 1.6), fav: TAG16,
+    says: "The beetle drawer and herbarium sheet Rufus loved, reduced to the tag pinned under each specimen: something kept, named and dated. Orange line = the note you added.",
+    risk: "Reads as a price tag or a shopping label to anyone who has not seen the mood board; the hole is the only cue and it disappears at 16 px." },
+  { name: "6 · Catalogue card", note: "a library index card with its rod hole",
+    big: svgCard(4), nav: svgCard(1.15), fav: CARD16,
+    says: "The ancestor of every card in the deck: the library catalogue card, ruled heading, two lines of description, the hole for the drawer rod. An index of what you have, which is what DataDeck is.",
+    risk: "Without the hole it is a generic document icon; the hole is one pixel wide at 16 px. Quiet to the point of forgettable." },
+];
+document.getElementById("marks").innerHTML = MARKS.map(m => {
+  const lock = m.wm || `<span class="lock">${m.nav}DataDeck</span>`;
+  return `<section class="mk">
+    <div class="mk-name"><b>${m.name}</b><span class="small">${m.note}</span>${m.rec ? '<br><span class="rec">recommended</span>' : ""}<div class="mk-big">${m.big}</div></div>
+    <div class="hdrs">
+      <div class="hdr">${lock}<span class="tag">app page</span><nav><span>Save</span><span>Index</span><span>Share</span><span>GitHub</span></nav></div>
+      <div class="hdr feelh">${lock}<span class="tag">feel page</span><nav><span>What it does</span><span>GitHub</span></nav></div>
+    </div>
+    <div class="fav">
+      <div class="fsizes"><span>${pix(m.fav, 2)}<i class="small" style="font-style:normal">32</i></span><span>${pix(m.fav, 1)}<i class="small" style="font-style:normal">16</i></span><span>${pix(m.fav, 1, true).replace('<svg', '<svg style="background:#111"')}<i class="small" style="font-style:normal">dark</i></span></div>
+      <div class="tab">${pix(m.fav, 1)}DataDeck</div>
+    </div>
+    <div class="says"><p><b>Says</b>${m.says}</p><p><b>Risk</b>${m.risk}</p></div>
+  </section>`; }).join("");
+</script>
+</body>
+</html>
