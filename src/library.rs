@@ -59,6 +59,16 @@ pub struct FoundLink {
     pub url: String,
 }
 
+/// One post about a capture, kept in its frontmatter as a `posted:` list so other
+/// tools can see it.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct PostedMark {
+    pub channel: String,
+    pub url: String,
+    /// `YYYY-MM-DD`.
+    pub date: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct Bookmark {
     pub path: PathBuf,
@@ -75,6 +85,8 @@ pub struct Bookmark {
     pub image: Option<Vec<u8>>,
     pub images: Vec<FoundLink>,
     pub visualizations: Vec<FoundLink>,
+    /// Posts made about this capture (frontmatter `posted`).
+    pub posted: Vec<PostedMark>,
 }
 
 #[derive(Clone)]
@@ -121,7 +133,12 @@ fn file_url(mut url: Url) -> String {
 }
 
 fn normalized(draft: BookmarkDraft) -> Result<BookmarkDraft, String> {
-    let url = http_url(&draft.url)?;
+    // A capture made from a pasted image may have no link.
+    let url = if draft.url.trim().is_empty() {
+        None
+    } else {
+        Some(http_url(&draft.url)?)
+    };
     let mut files = vec![];
     for file in &draft.files {
         let file = file.trim();
@@ -140,18 +157,67 @@ fn normalized(draft: BookmarkDraft) -> Result<BookmarkDraft, String> {
             files.push(source);
         }
     }
-    if dataset_url(&url) {
+    if let Some(url) = url.as_ref().filter(|url| dataset_url(url)) {
         let source = file_url(url.clone());
         if !files.contains(&source) {
             files.insert(0, source);
         }
     }
     Ok(BookmarkDraft {
-        url: url.into(),
+        url: url.map(String::from).unwrap_or_default(),
         files,
         title: draft.title.trim().to_owned(),
         ..draft
     })
+}
+
+/// A Markdown image line for a file under `assets/`, relative to the inbox.
+fn image_line(path: &str) -> String {
+    format!("![]({path})")
+}
+
+/// The `assets/` images a note links to (`![...](assets/...)`), in order.
+pub fn note_images(notes: &str) -> Vec<String> {
+    let mut found = vec![];
+    let mut rest = notes;
+    while let Some(start) = rest.find("![") {
+        rest = &rest[start + 2..];
+        let Some(close) = rest.find("](") else { break };
+        if rest[..close].contains('\n') {
+            continue;
+        }
+        let after = &rest[close + 2..];
+        let Some(end) = after.find(')') else { break };
+        let path = after[..end].trim();
+        if files::asset_path(path) && !found.iter().any(|p| p == path) {
+            found.push(path.to_owned());
+        }
+        rest = &after[end..];
+    }
+    found
+}
+
+/// Removes every Markdown image line for `path` from a note, with the blank line
+/// it leaves.
+pub fn without_image(notes: &str, path: &str) -> String {
+    let mut out: Vec<&str> = vec![];
+    for line in notes.split('\n') {
+        if image_only_line(line) && note_images(line).iter().any(|p| p == path) {
+            continue;
+        }
+        if line.trim().is_empty() && out.last().is_some_and(|l| l.trim().is_empty()) {
+            continue;
+        }
+        out.push(line);
+    }
+    let text = out.join("\n");
+    text.trim_start_matches('\n').to_owned()
+}
+
+/// Whether a note line is only a Markdown image, which a card or a post skips.
+pub fn image_only_line(line: &str) -> bool {
+    let line = line.trim();
+    line.starts_with("![") && line.ends_with(')') && line.contains("](")
 }
 
 pub fn inbox_path() -> Result<PathBuf, String> {
@@ -340,6 +406,9 @@ impl Library {
 
     fn store(&self, draft: BookmarkDraft, recapture: bool) -> Result<(Bookmark, bool), String> {
         let draft = normalized(draft)?;
+        if draft.url.is_empty() {
+            return Err("Enter a complete http:// or https:// URL.".into());
+        }
         let _lock = self.lock(Duration::from_secs(5))?;
         let (mut docs, _) = files::scan(&self.path)?;
         let time = docs
@@ -397,6 +466,72 @@ impl Library {
         Ok((doc.bookmark(), inserted))
     }
 
+    /// Saves a pasted image as a new capture with no link: the image as copied
+    /// goes to the capture's own `assets/<id>/` folder and the note starts with a
+    /// Markdown image line for it. It is also the card's thumbnail, or a smaller
+    /// copy is when it is over 4 MB.
+    pub fn capture_image(&self, bytes: &[u8]) -> Result<Bookmark, String> {
+        let (thumbnail, extension) = preview::pasted(bytes)?;
+        let _lock = self.lock(Duration::from_secs(5))?;
+        let (docs, _) = files::scan(&self.path)?;
+        let time = docs
+            .iter()
+            .filter_map(|d| d.header.time())
+            .max()
+            .unwrap_or_default()
+            .saturating_add(1)
+            .max(Utc::now().timestamp_millis());
+        let mut h = Header::default();
+        h.datadeck.id = Self::next_id(&docs);
+        h.datadeck.revision = 1;
+        h.set_time(Some(time));
+        let original = files::entry_asset(&self.path, h.datadeck.id, bytes, extension)?;
+        h.thumbnail = Some(match thumbnail {
+            Some(smaller) => files::asset(&self.path, h.datadeck.id, &smaller)?,
+            None => original.clone(),
+        });
+        let mut doc = Document::new(&self.path, h, format!("{}\n", image_line(&original)));
+        doc.write()?;
+        self.remember(&doc);
+        Ok(doc.bookmark())
+    }
+
+    /// Saves a pasted image for an existing capture and returns the Markdown line
+    /// to add to its note. A capture without a thumbnail gets this image as one;
+    /// the note itself is left to the note editor, which saves it.
+    pub fn attach_image(&self, id: i64, bytes: &[u8]) -> Result<(Bookmark, String), String> {
+        let (thumbnail, extension) = preview::pasted(bytes)?;
+        let _lock = self.lock(Duration::from_secs(5))?;
+        let mut doc = self.document(id)?;
+        let original = files::entry_asset(&self.path, id, bytes, extension)?;
+        if doc.header.thumbnail.is_none() {
+            doc.header.thumbnail = Some(match thumbnail {
+                Some(smaller) => files::asset(&self.path, id, &smaller)?,
+                None => original.clone(),
+            });
+            doc.header.datadeck.revision = doc.header.datadeck.revision.saturating_add(1);
+            doc.write()?;
+        }
+        Ok((doc.bookmark(), image_line(&original)))
+    }
+
+    /// After an image line was taken out of a capture's note (`notes` is the note
+    /// now): deletes the file when it is the capture's own and no longer named,
+    /// and moves the thumbnail to the next image in the note when it was this one.
+    pub fn remove_image(&self, id: i64, path: &str, notes: &str) -> Result<Bookmark, String> {
+        let _lock = self.lock(Duration::from_secs(5))?;
+        let mut doc = self.document(id)?;
+        if doc.header.thumbnail.as_deref() == Some(path) {
+            doc.header.thumbnail = note_images(notes).into_iter().next();
+            doc.header.datadeck.revision = doc.header.datadeck.revision.saturating_add(1);
+            doc.write()?;
+        }
+        if !note_images(notes).iter().any(|p| p == path) {
+            files::remove_entry_asset(&self.path, id, path)?;
+        }
+        Ok(doc.bookmark())
+    }
+
     pub fn save_notes(&self, id: i64, previous: &str, notes: &str) -> Result<i64, String> {
         let _lock = self.lock(Duration::from_millis(40))?;
         let mut doc = match self.document(id) {
@@ -418,6 +553,17 @@ impl Library {
         doc.write()
             .map_err(|reason| self.note_conflict(id, notes, &reason))?;
         Ok(doc.header.datadeck.notes_revision)
+    }
+
+    /// Adds a post to the capture's `posted:` frontmatter list. The note and the
+    /// other fields are left as they are.
+    pub fn record_post(&self, id: i64, mark: PostedMark) -> Result<Bookmark, String> {
+        let _lock = self.lock(Duration::from_secs(5))?;
+        let mut doc = self.document(id)?;
+        doc.header.add_posted(mark)?;
+        doc.header.datadeck.revision = doc.header.datadeck.revision.saturating_add(1);
+        doc.write()?;
+        Ok(doc.bookmark())
     }
 
     fn note_conflict(&self, id: i64, notes: &str, message: &str) -> String {
@@ -447,6 +593,9 @@ impl Library {
         let draft = normalized(draft)?;
         let _lock = self.lock(Duration::from_secs(5))?;
         let mut doc = self.document(previous.id)?;
+        if draft.url.is_empty() && !previous.url.is_empty() {
+            return Err("Enter a complete http:// or https:// URL.".into());
+        }
         let moved = draft.url != previous.url;
         if doc.header.datadeck.revision != previous.revision
             || (draft.notes != previous.notes
@@ -458,6 +607,7 @@ impl Library {
             );
         }
         if moved
+            && !draft.url.is_empty()
             && files::scan(&self.path)?
                 .0
                 .iter()
@@ -479,12 +629,15 @@ impl Library {
         if draft.kind != previous.kind {
             h.kind = Some(draft.kind);
             h.datadeck.auto_kind = None;
-        } else if moved && h.automatic_kind() {
+        } else if moved && h.automatic_kind() && !draft.url.is_empty() {
             h.set_auto_kind(discovery::url_kind(&http_url(&draft.url)?));
         }
         if moved {
+            // A pasted image's thumbnail is the user's own; a page's goes with it.
+            if !previous.url.is_empty() {
+                h.thumbnail = None;
+            }
             h.url = draft.url;
-            h.thumbnail = None;
             h.images.clear();
             h.visualizations.clear();
         }
@@ -523,6 +676,9 @@ impl Library {
         on_discovery: impl FnOnce(Bookmark),
     ) -> Result<Bookmark, String> {
         let before = self.document(id)?;
+        if before.header.url.is_empty() {
+            return Ok(before.bookmark());
+        }
         let source = http_url(&before.header.url)?;
         let (metadata, photo) = preview::fetch(&source)?;
         let images = metadata.images;

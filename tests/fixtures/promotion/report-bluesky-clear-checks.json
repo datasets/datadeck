@@ -1,0 +1,31 @@
+[
+  {
+    "channel": "bluesky",
+    "mode": "automated",
+    "hash": "06a2e204984e",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "1341c7fb38cd",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 206,
+    "limit": 300,
+    "payload": {
+      "channel": "bluesky",
+      "text": "The Arctic's 2026 sea ice minimum was 4.60 million km², reached on 12 September, tied for 10th lowest in 48 years of satellite records according to NSIDC. All 20 of the lowest minimums came in 2007 to 2026.",
+      "card": {
+        "uri": "https://datahub.io/blog/arctic-sea-ice?utm_source=bluesky&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+        "title": "The 20 lowest Arctic sea ice minimums all came after 2006, and 2026 was another of them",
+        "image": {
+          "path": "promo/minimum.png",
+          "sha256": "a5c513a6283b66d54f9c44f03cc709de6bda0f7e95ee12bc669c11b5b2e4e00e",
+          "alt": "Dot chart of the Arctic's annual minimum sea ice extent, 1979 to 2026, in million km². The lowest year before 2007 is 2005, at 5.32, and every year from 2007 is below that. 2012 is the lowest, at 3.39. 2026 is marked at 4.60, tied 10th lowest of 48 according to NSIDC. Trend lines show minus 0.54 million km² per decade for 1979 to 2006 and minus 0.03 for 2007 to 2026, against minus 0.73 for the whole record."
+        }
+      }
+    },
+    "links": []
+  }
+]

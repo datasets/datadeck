@@ -25,12 +25,17 @@ scraper = { version = "0.24", default-features = false }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 encoding_rs = "0.8"
 plist = "1"
+# kill(2) on a process group, for the post tool's time limit. Already in the lock file.
+libc = "0.2"
 
 [profile.dev]
 debug = 0
 
 [target.'cfg(target_os = "macos")'.dependencies]
 raw-window-handle = "0.6"
+# Keychain for the Bluesky app password. 3.7 is already in the lock file (through
+# rustls-native-certs), so this adds no new code to the build.
+security-framework = { version = "3.7", default-features = false }
 
 [build-dependencies]
 cc = "1"

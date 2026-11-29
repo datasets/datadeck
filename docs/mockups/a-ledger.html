@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataDeck mockup A: Ledger</title>
+<style>
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url(../../assets/fonts/IBMPlexMono-Medium.ttf); font-weight: 500; }
+:root { --paper:#fff; --ink:#141414; --mid:#5c5c58; --dim:#9a9a94; --rule:#e7e6e1; --wash:#f6f5f1; --acc:#9b2247; --acc-wash:#fbeef2; --ok:#141414; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d8d3; font-family: "IBM Plex Sans", -apple-system, "Helvetica Neue", sans-serif; color: var(--ink); padding: 32px; }
+.shot body { padding: 0; background: var(--paper); }
+.cap { font: 500 13px "Plex Mono", monospace; color: #444; margin: 28px 0 10px; }
+.cap:first-child { margin-top: 0; }
+.win { width: 1280px; height: 800px; background: var(--paper); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+.shot .win { border-radius: 0; box-shadow: none; }
+.mono { font-family: "Plex Mono", monospace; }
+/* top bar */
+.bar { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--ink); flex: none; }
+.lights { display: flex; gap: 8px; } .lights i { width: 12px; height: 12px; border-radius: 6px; background: #d5d4cf; }
+.brand { font: 500 14px "Plex Mono", monospace; letter-spacing: -.01em; }
+.search { flex: 1; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--wash); border: 1px solid var(--rule); border-radius: 6px; font: 400 14px "Plex Mono", monospace; color: var(--dim); }
+.search.on { background: #fff; border-color: var(--ink); color: var(--ink); }
+.search .caret { width: 1.5px; height: 18px; background: var(--acc); margin-left: -8px; }
+.search .sp { flex: 1; }
+.key { font: 400 11px "Plex Mono", monospace; color: var(--mid); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; background: #fff; }
+.btn { font: 500 13px "IBM Plex Sans", sans-serif; height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 6px; display: flex; align-items: center; gap: 8px; background: #fff; }
+.btn.pri { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.acc { background: var(--acc); color: #fff; border-color: var(--acc); }
+/* tally */
+.tally { height: 48px; display: flex; align-items: baseline; gap: 26px; padding: 13px 20px 0; border-bottom: 1px solid var(--rule); font: 400 13px "Plex Mono", monospace; color: var(--mid); flex: none; }
+.tally b { font-weight: 500; font-size: 20px; letter-spacing: -.02em; color: var(--ink); } .tally .hot b, .tally .hot { color: var(--acc); }
+.tally .sp { flex: 1; }
+/* columns */
+.cols { flex: 1; display: flex; min-height: 0; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.col.mine { flex: 1.72; border-right: 1px solid var(--rule); }
+.col.found { flex: 1; }
+.h { height: 40px; display: flex; align-items: baseline; gap: 10px; padding: 14px 20px 0; flex: none; }
+.h h2 { font: 600 15px "IBM Plex Sans", sans-serif; letter-spacing: -.01em; }
+.h span { font: 400 12px "Plex Mono", monospace; color: var(--dim); }
+.h .sp { flex: 1; }
+.sec { font: 500 11px "Plex Mono", monospace; color: var(--mid); padding: 12px 20px 5px; border-bottom: 1px solid var(--rule); display: flex; gap: 8px; }
+.sec .n { color: var(--dim); font-weight: 400; }
+/* mine row */
+.row { height: 34px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--rule); font-size: 13px; }
+.row.sel { background: var(--acc-wash); box-shadow: inset 2px 0 0 var(--acc); }
+.pipe { display: flex; gap: 2px; flex: none; }
+.pipe i { width: 7px; height: 7px; border: 1px solid var(--ink); }
+.pipe i.f { background: var(--ink); }
+.pipe i.next { border-color: var(--acc); background: #fff; }
+.pipe i.na { border-color: var(--rule); }
+.pipe i.bad { border-color: var(--acc); background: var(--acc); }
+.k { font: 400 11px "Plex Mono", monospace; color: var(--dim); width: 12px; flex: none; }
+.t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.sub { color: var(--mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 40px; font-size: 12.5px; }
+.sub.hot { color: var(--acc); }
+.th { width: 40px; height: 26px; object-fit: cover; object-position: top left; border: 1px solid var(--rule); flex: none; background: var(--wash); }
+.th.none { border-style: dashed; }
+.po { font: 400 11.5px "Plex Mono", monospace; color: var(--dim); width: 34px; text-align: center; flex: none; }
+.po.hot { color: var(--acc); }
+.sec .lab { margin-left: auto; display: flex; gap: 12px; font-weight: 400; color: var(--dim); }
+.v { overflow: hidden; text-overflow: ellipsis; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); width: 236px; text-align: right; flex: none; white-space: nowrap; }
+.tk { white-space: nowrap; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); width: 56px; text-align: right; flex: none; }
+.age { font: 400 11.5px "Plex Mono", monospace; color: var(--mid); width: 30px; text-align: right; flex: none; }
+.act { font: 500 11px "Plex Mono", monospace; color: var(--acc); flex: none; }
+mark { background: #ffe9a8; color: inherit; }
+/* found row */
+.frow { display: flex; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--rule); }
+.frow img, .ph { width: 96px; height: 64px; object-fit: cover; object-position: top left; border: 1px solid var(--rule); flex: none; background: var(--wash); }
+.frow .b { min-width: 0; flex: 1; }
+.frow .ft { font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frow .fm { font: 400 11.5px "Plex Mono", monospace; color: var(--mid); margin-top: 2px; display: flex; gap: 10px; }
+.frow .fn { font-size: 12.5px; color: var(--mid); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file { color: var(--ink); border-bottom: 1px solid var(--dim); }
+.legend { margin-top: auto; height: 34px; border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 18px; padding: 0 20px; font: 400 11px "Plex Mono", monospace; color: var(--mid); flex: none; }
+.legend .pipe { margin-right: -10px; }
+.legend .sp { flex: 1; }
+/* composer */
+.comp { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.comp .img { border: 1px solid var(--rule); background: #fff; display: flex; justify-content: center; padding: 6px; }
+.comp .img img { height: 236px; }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+.tabs div { white-space: nowrap; padding: 6px 9px 7px; color: var(--mid); display: flex; gap: 6px; align-items: center; }
+.tabs .on { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--acc); }
+.chk { width: 11px; height: 11px; border: 1px solid var(--mid); display: inline-block; }
+.chk.y { background: var(--ink); border-color: var(--ink); }
+.ta { border: 1px solid var(--ink); border-radius: 4px; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+.chl { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.chl div { height: 30px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--rule); font-size: 13px; }
+.chl span.st { margin-left: auto; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); }
+.lnk { font-size: 13px; color: var(--mid); border-bottom: 1px solid var(--dim); }
+.ta .lk { color: var(--acc); }
+.meta { white-space: nowrap; display: flex; align-items: center; gap: 12px; font: 400 11.5px "Plex Mono", monospace; color: var(--mid); }
+.meta .sp { flex: 1; }
+.foot { display: flex; gap: 8px; align-items: center; }
+.foot .sp { flex: 1; }
+</style>
+</head>
+<body>
+<p class="cap">A · Ledger — 1 of 3 · Deck: Mine and Found on one sheet</p>
+<div class="win" data-screen="1" id="s1"></div>
+<p class="cap">A · Ledger — 2 of 3 · Search “co2” spans Mine and Found</p>
+<div class="win" data-screen="2" id="s2"></div>
+<p class="cap">A · Ledger — 3 of 3 · Post from a Mine row (copy read from PROMOTION.md)</p>
+<div class="win" data-screen="3" id="s3"></div>
+<script src="data.js"></script>
+<script>
+var c = DD.counts;
+function hl(s, q) { return q ? s.replace(new RegExp('(' + q + ')', 'ig'), '<mark>$1</mark>') : s; }
+function pipe(m) {
+  var out = '<span class="pipe">';
+  for (var i = 0; i < 3; i++) {
+    var cls = '';
+    if (m.broken && i === 2) cls = 'bad';
+    else if (i <= m.stage) cls = 'f';
+    else if (i === 3 && m.kind === 'dataset') cls = 'na';
+    else if (i === m.stage + 1 && m.attn) cls = 'next';
+    out += '<i class="' + cls + '"></i>';
+  }
+  return out + '</span>';
+}
+function row(m, o) {
+  o = o || {};
+  var sub = o.why ? '<span class="sub' + (m.broken ? ' hot' : '') + '">' + m.attn + '</span>' : '<span class="sub">' + (m.desc || (m.title !== m.short ? m.title : '')) + '</span>';
+  var th = m.kind === 'story' ? (m.img ? '<img class="th" src="' + m.img + '" alt="">' : '<span class="th none"></span>') : '<span class="th" style="border:0;background:none"></span>';
+  return '<div class="row' + (o.sel ? ' sel' : '') + '">' + pipe(m) +
+    '<span class="k">' + (m.kind === 'story' ? 'S' : 'D') + '</span>' + th +
+    '<span class="t">' + hl(m.short, o.q) + '</span>' + sub +
+    (o.sel ? '<span class="act">Post ↵</span>' : '') +
+    '<span class="po' + (m.channels ? ' hot' : '') + '">' + (m.channels ? '0/' + m.channels : '—') + '</span>' +
+    '<span class="v">' + m.venue + (m.kind === 'story' && m.channels ? '/' + m.slug : '') + '</span>' +
+    '<span class="tk">' + (m.tasks ? m.tasks + ' task' + (m.tasks > 1 ? 's' : '') : '') + '</span>' +
+    '<span class="age">' + m.age + '</span></div>';
+}
+function frow(f, q) {
+  var files = f.files.length ? f.files.map(function (x) { return '<span class="file">' + hl(x, q) + '</span>'; }).join(' ') : 'page, no data files';
+  return '<div class="frow"><img src="' + f.img + '" alt=""><div class="b"><div class="ft">' + hl(f.title, q) + '</div>' +
+    '<div class="fm"><span>' + f.host + '</span><span>' + f.age + '</span></div>' +
+    '<div class="fm">' + files + '</div><div class="fn">' + f.note + '</div></div></div>';
+}
+function bar(q) {
+  return '<div class="bar"><span class="lights"><i></i><i></i><i></i></span><span class="brand">DataDeck</span>' +
+    (q ? '<div class="search on"><span>' + q + '</span><span class="caret"></span><span class="sp"></span><span class="key">esc</span></div>'
+       : '<div class="search"><span>Search everything, or paste a link to capture it</span><span class="sp"></span><span class="key">⌘K</span></div>') +
+    '<span class="btn">Open file <span class="key">⌘O</span></span></div>';
+}
+function tally() {
+  return '<div class="tally"><span><b>' + c.stories + '</b> stories</span><span><b>' + c.storiesLive + '</b> live</span>' +
+    '<span class="hot"><b>' + c.copyReady + '</b> with copy ready, <b>' + c.posted + '</b> posted</span>' +
+    '<span><b>' + c.review + '</b> in review</span><span class="sp"></span>' +
+    '<span><b>' + c.repos + '</b> repos</span><span class="hot"><b>' + c.broken + '</b> return 404 on DataHub</span><span><b>' + c.found + '</b> found</span></div>';
+}
+function legend() {
+  return '<div class="legend"><span class="pipe"><i class="f"></i><i></i><i></i><i></i></span><span>draft</span>' +
+    '<span class="pipe"><i class="f"></i><i class="f"></i><i></i><i></i></span><span>review</span>' +
+    '<span class="pipe"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span>live</span>' +
+    '<span class="pipe"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span>posted</span>' +
+    '<span class="sp"></span><span>S story · D dataset</span><span><span class="key">P</span> post</span><span><span class="key">↵</span> open</span></div>';
+}
+function mineCol(sel, q) {
+  var ready = DD.mine.filter(function (m) { return m.channels; }), stuck = DD.mine.filter(function (m) { return m.attn && !m.channels && !m.broken; }), bad = DD.mine.filter(function (m) { return m.broken; }), rest = DD.mine.filter(function (m) { return !m.attn; });
+  return '<div class="col mine"><div class="h"><h2>Mine</h2><span>stories and datasets you own</span></div>' +
+    '<div class="sec">Live, copy ready, not posted <span class="n">' + ready.length + '</span><span class="lab"><span>posted</span><span style="width:236px;text-align:right">live at</span><span style="width:56px;text-align:right">tasks</span><span style="width:30px;text-align:right">chg</span></span></div>' +
+    ready.map(function (m, i) { return row(m, { sel: sel && i === 0 }); }).join('') +
+    '<div class="sec">Stuck or out of step <span class="n">' + stuck.length + '</span></div>' +
+    stuck.map(function (m) { return row(m, { why: true }); }).join('') +
+    '<div class="sec">Page returns 404 on DataHub <span class="n">' + c.broken + '</span><span class="lab">show all 16</span></div>' +
+    bad.map(function (m) { return row(m); }).join('') +
+    '<div class="sec">Datasets, last pushed <span class="n">' + rest.length + ' of ' + c.repos + '</span></div>' +
+    rest.slice(0, 2).map(function (m) { return row(m); }).join('') + '</div>';
+}
+function foundCol() {
+  return '<div class="col found"><div class="h"><h2>Found</h2><span>links you captured</span><span class="sp"></span><span>sample</span></div>' +
+    '<div class="sec">Latest <span class="n">' + DD.found.length + '</span></div>' + DD.found.map(function (f) { return frow(f); }).join('') + '</div>';
+}
+document.getElementById('s1').innerHTML = bar() + tally() + '<div class="cols">' + mineCol() + foundCol() + '</div>';
+
+var h = DD.hits();
+document.getElementById('s2').innerHTML = bar(DD.q) +
+  '<div class="tally"><span><b>' + (h.mine.length + h.found.length) + '</b> results for “' + DD.q + '”</span><span><b>' + h.mine.length + '</b> mine</span><span><b>' + h.found.length + '</b> found</span><span class="sp"></span><span>narrow with <b>mine:</b> <b>found:</b> <b>is:review</b> <b>is:unposted</b></span></div>' +
+  '<div class="cols"><div class="col mine"><div class="h"><h2>Mine</h2><span>' + h.mine.length + ' matches</span></div><div class="sec">Stories and datasets</div>' +
+  h.mine.map(function (m, i) { return row(m, { q: DD.q, sel: i === 0, why: !m.channels && !!m.attn }); }).join('') + '</div>' +
+  '<div class="col found"><div class="h"><h2>Found</h2><span>' + h.found.length + ' matches</span></div><div class="sec">Captures</div>' +
+  h.found.map(function (f) { return frow(f, DD.q); }).join('') + '</div></div>';
+
+var p = DD.post, len = p.x.length + 23;
+document.getElementById('s3').innerHTML = bar() + tally() + '<div class="cols">' + mineCol(true) +
+  '<div class="col found"><div class="h"><h2>Post</h2><span>' + p.slug + '</span><span class="sp"></span><span class="key">esc</span></div>' +
+  '<div class="comp"><div class="img"><img src="' + p.img + '" alt=""></div>' +
+  '<div class="ta">' + p.x + '<span class="lk">' + p.link + '</span></div>' +
+  '<div class="meta"><span>X · ' + len + ' / 280 (link counts as 23)</span><span>alt text ✓</span><span class="sp"></span><span>from PROMOTION.md</span></div>' +
+  '<div class="chl">' + p.channels.map(function (ch) { return '<div><span class="chk' + (ch.on ? ' y' : '') + '"></span>' + ch.name + '<span class="st">' + (ch.on ? 'will post' : ch.state === 'new' ? 'add as a story' : 'draft ready') + '</span></div>'; }).join('') + '</div>' +
+  '<div class="foot"><span class="lnk">Copy text</span><span class="lnk">Open story</span><span class="sp"></span><span class="btn">Queue</span><span class="btn acc">Post to X and Bluesky <span class="mono" style="font-size:11px;opacity:.8">⌘↵</span></span></div>' +
+  '</div></div></div>';
+DD.screen();
+</script>
+</body>
+</html>

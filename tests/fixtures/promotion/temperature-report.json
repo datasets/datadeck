@@ -1,0 +1,167 @@
+[
+  {
+    "channel": "bluesky",
+    "mode": "automated",
+    "hash": "b182579a8982",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "d1ba6c2c521c",
+    "posted": null,
+    "errors": [
+      "image not found: public-v2/2026-temperature-record-hurdle.svg"
+    ],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 272,
+    "limit": 300,
+    "payload": {
+      "channel": "bluesky",
+      "text": "Could 2026 still beat 2024's global temperature record?\n\nOn ERA5 data through September, October–December would need an anomaly 0.17–0.18°C above the warmest previous final quarter. Repeating late 2023 gets close, but not quite.\n\nA conditional calculation, not a forecast.",
+      "card": {
+        "uri": "https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=bluesky&utm_medium=social&utm_campaign=temperature_hurdle_2026",
+        "title": "The final-quarter hurdle for a new temperature record",
+        "image": {
+          "path": "public-v2/2026-temperature-record-hurdle.svg",
+          "sha256": null,
+          "alt": "The final quarter of 2026 would need a temperature anomaly 0.17–0.18 degrees Celsius above the historical maximum final quarter to overtake 2024 in this calculation."
+        }
+      }
+    },
+    "links": []
+  },
+  {
+    "channel": "x",
+    "mode": "automated",
+    "hash": "8222927b56bc",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "d1ba6c2c521c",
+    "posted": null,
+    "errors": [
+      "image not found: public-v2/2026-temperature-record-hurdle.svg"
+    ],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 260,
+    "limit": 280,
+    "payload": {
+      "channel": "x",
+      "text": "Could 2026 still beat 2024's temperature record? On ERA5 data through September, Oct–Dec would need an anomaly 0.17–0.18°C above the warmest previous final quarter. Repeating late 2023 gets close, not quite.\n\nArithmetic, not a forecast: https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=x&utm_medium=social&utm_campaign=temperature_hurdle_2026",
+      "image": {
+        "path": "public-v2/2026-temperature-record-hurdle.svg",
+        "sha256": null,
+        "alt": "The final quarter of 2026 would need a temperature anomaly 0.17–0.18 degrees Celsius above the historical maximum final quarter to overtake 2024 in this calculation."
+      }
+    },
+    "links": [
+      "https://x.com/intent/post?text=Could%202026%20still%20beat%202024's%20temperature%20record%3F%20On%20ERA5%20data%20through%20September%2C%20Oct%E2%80%93Dec%20would%20need%20an%20anomaly%200.17%E2%80%930.18%C2%B0C%20above%20the%20warmest%20previous%20final%20quarter.%20Repeating%20late%202023%20gets%20close%2C%20not%20quite.%0A%0AArithmetic%2C%20not%20a%20forecast%3A%20https%3A%2F%2Fdatahub.io%2Fblog%2F2026-temperature-record-hurdle%3Futm_source%3Dx%26utm_medium%3Dsocial%26utm_campaign%3Dtemperature_hurdle_2026"
+    ]
+  },
+  {
+    "channel": "discord",
+    "mode": "automated",
+    "hash": "be9a2d11010a",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "d1ba6c2c521c",
+    "posted": null,
+    "errors": [
+      "image not found: public-v2/2026-temperature-record-hurdle.svg"
+    ],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 533,
+    "limit": 2000,
+    "payload": {
+      "channel": "discord",
+      "content": "**New data story: the final-quarter hurdle for a new temperature record**\n\nCould 2026 still beat 2024's global temperature record? Using ERA5 observations through September, we calculate that the final quarter would need an anomaly 0.17–0.18°C above the warmest previous October–December. Repeating late 2023 would leave the annual average close to 2024, but below it.\n\nTwo charts, the data and the code: https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=discord&utm_medium=social&utm_campaign=temperature_hurdle_2026",
+      "embed": {
+        "url": "https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=discord&utm_medium=social&utm_campaign=temperature_hurdle_2026",
+        "title": "The final-quarter hurdle for a new temperature record",
+        "image": {
+          "path": "public-v2/2026-temperature-record-hurdle.svg",
+          "sha256": null,
+          "alt": "The final quarter of 2026 would need a temperature anomaly 0.17–0.18 degrees Celsius above the historical maximum final quarter to overtake 2024 in this calculation."
+        }
+      }
+    },
+    "links": []
+  },
+  {
+    "channel": "reddit",
+    "mode": "human",
+    "hash": "99b3df6a01c6",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "d1ba6c2c521c",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 135,
+    "limit": 300,
+    "payload": {
+      "channel": "reddit",
+      "subreddits": [
+        "datasets"
+      ],
+      "title": "To beat 2024's temperature record, Oct–Dec 2026 would need to be 0.17–0.18°C warmer than any previous final quarter (ERA5 monthly data)",
+      "url": "https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=reddit&utm_medium=social&utm_campaign=temperature_hurdle_2026",
+      "first_comment": "I work on DataHub. This is arithmetic on a fixed ERA5 snapshot (observations through September 2026), not a forecast: what anomaly would October–December need for the 2026 annual average to pass 2024?\n\nThe 0.17–0.18°C range comes from two averaging conventions (equal-month vs day-weighted), not physical uncertainty. Repeating late 2023's final quarter would leave 2026 close to 2024 but below it.\n\nThe page has the two charts, the frozen monthly data as CSV, and the calculation and chart scripts. Happy to answer questions about the method."
+    },
+    "links": [
+      "https://www.reddit.com/r/datasets/submit?url=https%3A%2F%2Fdatahub.io%2Fblog%2F2026-temperature-record-hurdle%3Futm_source%3Dreddit%26utm_medium%3Dsocial%26utm_campaign%3Dtemperature_hurdle_2026&title=To%20beat%202024's%20temperature%20record%2C%20Oct%E2%80%93Dec%202026%20would%20need%20to%20be%200.17%E2%80%930.18%C2%B0C%20warmer%20than%20any%20previous%20final%20quarter%20(ERA5%20monthly%20data)"
+    ]
+  },
+  {
+    "channel": "hn",
+    "mode": "human",
+    "hash": "f999b8a4dc47",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "d1ba6c2c521c",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 53,
+    "limit": 80,
+    "payload": {
+      "channel": "hn",
+      "title": "The final-quarter hurdle for a new temperature record",
+      "url": "https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=hn&utm_medium=social&utm_campaign=temperature_hurdle_2026"
+    },
+    "links": [
+      "https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fdatahub.io%2Fblog%2F2026-temperature-record-hurdle%3Futm_source%3Dhn%26utm_medium%3Dsocial%26utm_campaign%3Dtemperature_hurdle_2026&t=The%20final-quarter%20hurdle%20for%20a%20new%20temperature%20record"
+    ]
+  },
+  {
+    "channel": "linkedin",
+    "mode": "human",
+    "hash": "f2f70ea979ec",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "d1ba6c2c521c",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 617,
+    "limit": 3000,
+    "payload": {
+      "channel": "linkedin",
+      "text": "Could 2026 still beat 2024's global temperature record?\n\nUsing ERA5 observations through September, we calculate that the final quarter would need an anomaly 0.17–0.18°C above the warmest previous October–December. Repeating late 2023 would leave the annual average close to 2024, but below it.\n\nTwo charts show the hurdle and the accumulated gap. This is a conditional calculation, not a forecast; the range reflects two averaging conventions, not physical uncertainty.\n\nRead the story: https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=linkedin&utm_medium=social&utm_campaign=temperature_hurdle_2026",
+      "url": "https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=linkedin&utm_medium=social&utm_campaign=temperature_hurdle_2026"
+    },
+    "links": [
+      "https://www.linkedin.com/feed/?shareActive=true&text=Could%202026%20still%20beat%202024's%20global%20temperature%20record%3F%0A%0AUsing%20ERA5%20observations%20through%20September%2C%20we%20calculate%20that%20the%20final%20quarter%20would%20need%20an%20anomaly%200.17%E2%80%930.18%C2%B0C%20above%20the%20warmest%20previous%20October%E2%80%93December.%20Repeating%20late%202023%20would%20leave%20the%20annual%20average%20close%20to%202024%2C%20but%20below%20it.%0A%0ATwo%20charts%20show%20the%20hurdle%20and%20the%20accumulated%20gap.%20This%20is%20a%20conditional%20calculation%2C%20not%20a%20forecast%3B%20the%20range%20reflects%20two%20averaging%20conventions%2C%20not%20physical%20uncertainty.%0A%0ARead%20the%20story%3A%20https%3A%2F%2Fdatahub.io%2Fblog%2F2026-temperature-record-hurdle%3Futm_source%3Dlinkedin%26utm_medium%3Dsocial%26utm_campaign%3Dtemperature_hurdle_2026",
+      "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fdatahub.io%2Fblog%2F2026-temperature-record-hurdle%3Futm_source%3Dlinkedin%26utm_medium%3Dsocial%26utm_campaign%3Dtemperature_hurdle_2026"
+    ]
+  }
+]

@@ -104,6 +104,7 @@ impl LibraryView {
                     this.note_changed(id, editor.read(cx).value().to_owned(), cx)
                 }
                 NotesEvent::Capture(text) => this.capture_text(text, cx),
+                NotesEvent::PasteImage(bytes) => this.attach_image(id, bytes.clone(), cx),
             })
             .detach();
             self.notes.insert(
@@ -146,7 +147,7 @@ impl LibraryView {
         true
     }
 
-    fn note_changed(&mut self, id: i64, value: String, cx: &mut Context<Self>) {
+    pub(super) fn note_changed(&mut self, id: i64, value: String, cx: &mut Context<Self>) {
         let Some(note) = self.notes.get_mut(&id) else {
             return;
         };

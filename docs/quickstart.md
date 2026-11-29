@@ -8,7 +8,7 @@ Watch the [app overview](videos/overview.mp4), [inspection tutorial](videos/insp
 
 ## 1. Open the survey
 
-From Saved, choose **Open data → File…**. From an open table, choose **Open file**. Select `examples/field-survey.csv`. From the repository root, the equivalent command is:
+From the Deck, choose **Open file** (⌘O). From an open table, choose **Open file** too. Select `examples/field-survey.csv`. From the repository root, the equivalent command is:
 
 ```sh
 ./target/release/datadeck examples/field-survey.csv

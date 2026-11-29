@@ -1,0 +1,4 @@
+title,slug,topic,source_repo,source_path,venue,url,status,date
+WTI Went Negative. Brent Didn't.,oil-prices,energy-and-commodities,datasets/datapressr,site/stories/oil-prices.md,datapressr site,https://datapressr.datahub.io/stories/oil-prices,live,2026-10-10
+WTI Went Negative. Brent Didn't.,oil-prices,energy-and-commodities,datasets/datapressr,site/stories/oil-prices.md,datahub (datapressr account),https://datahub.io/datapressr/wti-went-negative,live (URL probed 200; publications.csv says draft),2026-10-10
+The Keeling Curve,keeling-curve,climate-and-environment,datasets/datapressr,site/stories/keeling-curve.md,datapressr site,https://datapressr.datahub.io/stories/keeling-curve,live,2026-10-10

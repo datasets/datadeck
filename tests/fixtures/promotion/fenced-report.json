@@ -1,0 +1,153 @@
+[
+  {
+    "channel": "bluesky",
+    "mode": "automated",
+    "hash": "58933d54c21f",
+    "approval": "stale",
+    "factcheck": "none",
+    "factcheckHash": "a393c3e7bac9",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "no image: platform will unfurl the page OG image",
+      "link not checked (--offline)"
+    ],
+    "length": 295,
+    "limit": 300,
+    "payload": {
+      "channel": "bluesky",
+      "text": "The Arctic's 2026 sea ice minimum was 4.60 million km² 🧊, tied for 10th lowest in 48 years according to NSIDC. Données et code : https://datahub.io/blog/arctic-sea-ice?utm_source=bluesky&utm_medium=social&utm_campaign=arctic_sea_ice_2026\n\n<!-- this comment is inside the fence, so it is copy -->",
+      "card": {
+        "uri": "https://datahub.io/blog/arctic-sea-ice?utm_source=bluesky&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+        "title": "The 20 lowest Arctic sea ice minimums all came after 2006",
+        "image": null
+      }
+    },
+    "links": []
+  },
+  {
+    "channel": "x",
+    "mode": "automated",
+    "hash": "1960bf1ad1d3",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "a393c3e7bac9",
+    "posted": "https://x.com/datahubio/status/1 2026-11-20T10:00:00.000Z",
+    "errors": [],
+    "warnings": [
+      "no image: platform will unfurl the page OG image",
+      "link not checked (--offline)"
+    ],
+    "length": 106,
+    "limit": 280,
+    "payload": {
+      "channel": "x",
+      "text": "Arctic sea ice minimum 2026: 4.60 million km², tied for 10th lowest (NSIDC). Data: https://datahub.io/blog/arctic-sea-ice?utm_source=x&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+      "image": null
+    },
+    "links": [
+      "https://x.com/intent/post?text=Arctic%20sea%20ice%20minimum%202026%3A%204.60%20million%20km%C2%B2%2C%20tied%20for%2010th%20lowest%20(NSIDC).%20Data%3A%20https%3A%2F%2Fdatahub.io%2Fblog%2Farctic-sea-ice%3Futm_source%3Dx%26utm_medium%3Dsocial%26utm_campaign%3Darctic_sea_ice_2026"
+    ]
+  },
+  {
+    "channel": "discord",
+    "mode": "automated",
+    "hash": "11285ca44f57",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "a393c3e7bac9",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "no image: platform will unfurl the page OG image",
+      "link not checked (--offline)"
+    ],
+    "length": 189,
+    "limit": 2000,
+    "payload": {
+      "channel": "discord",
+      "content": "**New data story**\n\n```\na code block inside the copy\n```\n\nCharts, CSVs and code: https://datahub.io/blog/arctic-sea-ice?utm_source=discord&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+      "embed": {
+        "url": "https://datahub.io/blog/arctic-sea-ice?utm_source=discord&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+        "title": "The 20 lowest Arctic sea ice minimums all came after 2006",
+        "image": null
+      }
+    },
+    "links": []
+  },
+  {
+    "channel": "reddit",
+    "mode": "human",
+    "hash": "ced30e6b95a2",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "a393c3e7bac9",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "fence labelled \"r/opendata title\" is for pasting by hand; the tool does not read or hash it",
+      "link not checked (--offline)"
+    ],
+    "length": 66,
+    "limit": 300,
+    "payload": {
+      "channel": "reddit",
+      "subreddits": [
+        "datasets"
+      ],
+      "title": "Arctic sea ice: the 20 lowest annual minimums are all 2007 to 2026",
+      "url": "https://datahub.io/blog/arctic-sea-ice?utm_source=reddit&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+      "first_comment": "I work on DataHub. This uses the NSIDC Sea Ice Index, Version 4.\n\nHappy to answer questions on method."
+    },
+    "links": [
+      "https://www.reddit.com/r/datasets/submit?url=https%3A%2F%2Fdatahub.io%2Fblog%2Farctic-sea-ice%3Futm_source%3Dreddit%26utm_medium%3Dsocial%26utm_campaign%3Darctic_sea_ice_2026&title=Arctic%20sea%20ice%3A%20the%2020%20lowest%20annual%20minimums%20are%20all%202007%20to%202026"
+    ]
+  },
+  {
+    "channel": "hn",
+    "mode": "human",
+    "hash": "eb8ebb36eefc",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "a393c3e7bac9",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 57,
+    "limit": 80,
+    "payload": {
+      "channel": "hn",
+      "title": "The 20 lowest Arctic sea ice minimums all came after 2006",
+      "url": "https://datahub.io/blog/arctic-sea-ice?utm_source=hn&utm_medium=social&utm_campaign=arctic_sea_ice_2026"
+    },
+    "links": [
+      "https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fdatahub.io%2Fblog%2Farctic-sea-ice%3Futm_source%3Dhn%26utm_medium%3Dsocial%26utm_campaign%3Darctic_sea_ice_2026&t=The%2020%20lowest%20Arctic%20sea%20ice%20minimums%20all%20came%20after%202006"
+    ]
+  },
+  {
+    "channel": "linkedin",
+    "mode": "human",
+    "hash": "4bb1825e3040",
+    "approval": "none",
+    "factcheck": "none",
+    "factcheckHash": "a393c3e7bac9",
+    "posted": null,
+    "errors": [],
+    "warnings": [
+      "link not checked (--offline)"
+    ],
+    "length": 202,
+    "limit": 3000,
+    "payload": {
+      "channel": "linkedin",
+      "text": "The Arctic's 2026 sea ice minimum stands at 4.60 million square kilometres.\n\nRead the story: https://datahub.io/blog/arctic-sea-ice?utm_source=linkedin&utm_medium=social&utm_campaign=arctic_sea_ice_2026",
+      "url": "https://datahub.io/blog/arctic-sea-ice?utm_source=linkedin&utm_medium=social&utm_campaign=arctic_sea_ice_2026"
+    },
+    "links": [
+      "https://www.linkedin.com/feed/?shareActive=true&text=The%20Arctic's%202026%20sea%20ice%20minimum%20stands%20at%204.60%20million%20square%20kilometres.%0A%0ARead%20the%20story%3A%20https%3A%2F%2Fdatahub.io%2Fblog%2Farctic-sea-ice%3Futm_source%3Dlinkedin%26utm_medium%3Dsocial%26utm_campaign%3Darctic_sea_ice_2026",
+      "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fdatahub.io%2Fblog%2Farctic-sea-ice%3Futm_source%3Dlinkedin%26utm_medium%3Dsocial%26utm_campaign%3Darctic_sea_ice_2026"
+    ]
+  }
+]

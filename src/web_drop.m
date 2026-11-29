@@ -10,11 +10,13 @@ typedef void (*DDRelease)(void *);
 @property(nonatomic) void *context;
 @property(nonatomic) DDReceiveURL receiveURL;
 @property(nonatomic) DDRelease releaseContext;
+@property(nonatomic, strong) id keyObserver;
 @end
 
 @implementation DDWebDropView
 
 - (void)dealloc {
+    if (_keyObserver) [[NSNotificationCenter defaultCenter] removeObserver:_keyObserver];
     if (_releaseContext) _releaseContext(_context);
 }
 
@@ -73,4 +75,28 @@ void dd_install_web_drop(void *view, void *context, DDReceiveURL receive, DDRele
     [child.superview replaceSubview:child with:host];
     child.frame = host.bounds;
     [host addSubview:child];
+    // Moving GPUI's view under the drop host leaves the window as first responder
+    // once it becomes key, so plain key-downs (all typed text) never reach GPUI;
+    // only key equivalents do. Hand first responder back to GPUI's view. The
+    // observer watches every window and checks it is this view's, so a view not yet
+    // in a window at install time cannot match them all; the host removes it.
+    __weak NSView *weakChild = child;
+    host.keyObserver = [[NSNotificationCenter defaultCenter]
+        addObserverForName:NSWindowDidBecomeKeyNotification
+                    object:nil
+                     queue:nil
+                usingBlock:^(NSNotification *note) {
+        NSView *view = weakChild;
+        NSWindow *window = note.object;
+        if (!view || !window || view.window != window) return;
+        if (window.firstResponder == window || !window.firstResponder) {
+            [window makeFirstResponder:view];
+        }
+    }];
+}
+
+// The window server's number for the window holding `view`, for `screencapture -l`.
+long dd_window_number(void *view) {
+    NSWindow *window = ((__bridge NSView *)view).window;
+    return window ? (long)window.windowNumber : 0;
 }

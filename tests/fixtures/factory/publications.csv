@@ -1,0 +1,25 @@
+kind,slug,title,source_path,venue,url,status,updated
+story,oil-prices,"WTI Went Negative. Brent Didn't.",site/stories/oil-prices.md,site,https://datapressr.datahub.io/stories/oil-prices,live,2026-10-10
+story,oil-prices,"WTI Went Negative. Brent Didn't.",site/stories/oil-prices.md,datahub,https://datahub.io/datapressr/wti-went-negative,draft,2026-10-10
+story,keeling-curve,The Keeling Curve,site/stories/keeling-curve.md,site,https://datapressr.datahub.io/stories/keeling-curve,live,2026-10-10
+story,keeling-curve,The Keeling Curve,site/stories/keeling-curve.md,datahub,https://datahub.io/datapressr/keeling-curve,draft,2026-10-10
+story,keeling-curve,The Keeling Curve,site/stories/keeling-curve.md,flowershow-drafts,https://datapressr-drafts-rufuspollock.flowershow.me/stories/keeling-curve,review,2026-10-10
+story,birth-rates,Most Countries Now Have Birth Rates Below Replacement,site/stories/birth-rates.md,flowershow-drafts,https://datapressr-drafts-rufuspollock.flowershow.me/stories/birth-rates,review,2026-10-10
+story,heat-quiet-killer,Heat Is the Quiet Killer,site/stories/heat-quiet-killer.md,flowershow-drafts,https://datapressr-drafts-rufuspollock.flowershow.me/stories/heat-quiet-killer,review,2026-10-10
+story,birth-rates,Most Countries Now Have Birth Rates Below Replacement,site/stories/birth-rates.md,artifact,https://claude.ai/artifact/EE39YgPbcyxTFxpzHhuHNs,review,2026-10-10
+story,junior-dev-hiring,Software's Slump Landed on the Youngest,site/stories/junior-dev-hiring.md,flowershow-drafts,https://datapressr-drafts-rufuspollock.flowershow.me/stories/junior-dev-hiring,review,2026-10-10
+story,2026-temperature-record-hurdle,The final-quarter hurdle for a new temperature record,stories/2026-temperature-record.md,flowershow-drafts,https://factory-drafts-rufuspollock.flowershow.me/stories/2026-temperature-record,review,2026-10-15
+story,2026-temperature-record-hurdle,The final-quarter hurdle for a new temperature record,releases/2026-temperature-record-hurdle/mobile-release/package/README.md,datahub-blog,https://datahub.io/blog/2026-temperature-record-hurdle,live,2026-10-30
+story,birth-rates,"Birth rates are below replacement in most of the world, and still falling",releases/birth-rates/package/README.md,datahub-blog,https://datahub.io/blog/birth-rates,live,2026-11-08
+story,china-co2-peak,"China's fossil CO2 emissions are projected to fall 0.9% in 2026, but it is too early to call a peak",releases/china-co2-peak/package/README.md,datahub-blog,https://datahub.io/blog/china-co2-peak,live,2026-11-14
+story,arctic-sea-ice,"The 20 lowest Arctic sea ice minimums all came after 2006, and 2026 was another of them",releases/arctic-sea-ice/package/README.md,datahub-blog,https://datahub.io/blog/arctic-sea-ice,live,2026-11-15
+story,ev-market-vs-tesla,"Electric car sales grew 20% in 2025. Tesla's deliveries fell 8.6%",releases/ev-market-vs-tesla/package/README.md,datahub-blog,https://datahub.io/blog/ev-market-vs-tesla,live,2026-11-15
+story,heat-deaths,"From 1999 to 2024, nearly twice as many US death certificates listed cold as heat",releases/heat-deaths/package/README.md,datahub-blog,https://datahub.io/blog/heat-deaths,live,2026-11-15
+story,junior-dev-hiring,"Young software developers have seen the biggest employment fall in ADP payroll data",releases/junior-dev-hiring/package/README.md,datahub-blog,https://datahub.io/blog/junior-dev-hiring,live,2026-11-15
+dataset,oil-prices,Oil Prices,datasets/energy-and-commodities/oil-prices,datahub,https://datahub.io/datapressr/oil-prices,live,2026-10-10
+dataset,co2-ppm,CO2 PPM,datasets/climate-and-environment/co2-ppm,datahub,https://datahub.io/datapressr/co2-ppm,live,2026-10-10
+dataset,airports,Airports,datasets/transport/airports,datahub,https://datahub.io/datapressr/airports,live,2026-10-10
+index,story-review-index,Factory story review index,stories/README.md,flowershow-drafts,https://factory-drafts-rufuspollock.flowershow.me/stories,review,2026-10-30
+post,doge-savings-claim,"DOGE savings claim wildly overstated, NYT analysis finds",,datahub-collections,https://datahub.io/collections/collections/posts/2025-12-25+DOGE+savings+claim+wildly+overstated+NYT+analysis+finds,live,2025-12-25
+post,150-years-of-the-s-p-500-what-the-data-really-shows,150 years of the s p 500 what the data really shows,,datahub-blog,https://datahub.io/blog/150-years-of-the-s-p-500-what-the-data-really-shows,live,2026-06-24
+post,270-years-of-burning-the-story-behind-global-co2-data,270 years of burning the story behind global co2 data,,datahub-blog,https://datahub.io/blog/270-years-of-burning-the-story-behind-global-co2-data,live,2026-07-01

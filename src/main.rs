@@ -1,13 +1,18 @@
+mod bluesky;
 mod capture;
 mod cli;
 mod data;
+mod deck_view;
+mod factory;
 mod grid;
+mod launch;
 mod library;
 mod library_navigation;
 mod library_view;
 mod navigation;
 mod notes_editor;
 mod overview;
+mod post_tool;
 mod query;
 mod source;
 mod theme;
@@ -17,6 +22,7 @@ mod web_links;
 mod workspace;
 use theme::Theme;
 
+use deck_view::{DeckEvent, DeckView, state::DeckState};
 use gpui::{prelude::*, *};
 use grid::Grid;
 use query::Batch;
@@ -24,7 +30,10 @@ use source::{UrlEvent, UrlInput};
 use std::{
     borrow::Cow,
     path::Path,
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 actions!(
@@ -46,7 +55,9 @@ actions!(
         Quit,
         CloseWindow,
         Quickstart,
-        ShowLibrary
+        ShowLibrary,
+        ShowDeck,
+        ShowAccounts
     ]
 );
 const PAPER: u32 = 0xffffff;
@@ -55,8 +66,13 @@ const MUTED: u32 = 0x595959;
 const LINE: u32 = 0xdedede;
 
 const MONO: &str = "IBM Plex Mono";
+/// Shared by the Deck bar and the viewer toolbar; the traffic lights sit centred in it.
+const TITLEBAR_HEIGHT: f32 = 56.;
 const EXAMPLE: &str = "example:field-notes.csv";
 const CLIPBOARD: &str = "clipboard:";
+
+/// Set for scripted launches (screenshot flags), which must not change preferences.
+static PREFERENCES_READ_ONLY: AtomicBool = AtomicBool::new(false);
 
 fn preference_path(key: &str) -> Option<std::path::PathBuf> {
     dirs::config_dir().map(|dir| dir.join("DataDeck").join(key))
@@ -65,6 +81,9 @@ fn read_preference(key: &str) -> Option<String> {
     std::fs::read_to_string(preference_path(key)?).ok()
 }
 fn save_preference(key: &str, value: &str) -> std::io::Result<()> {
+    if PREFERENCES_READ_ONLY.load(Ordering::Relaxed) {
+        return Ok(());
+    }
     if let Some(path) = preference_path(key)
         && let Some(parent) = path.parent()
     {
@@ -72,6 +91,23 @@ fn save_preference(key: &str, value: &str) -> std::io::Result<()> {
         std::fs::write(path, value)?;
     }
     Ok(())
+}
+
+fn remove_preference(key: &str) -> std::io::Result<()> {
+    if PREFERENCES_READ_ONLY.load(Ordering::Relaxed) {
+        return Ok(());
+    }
+    match preference_path(key).map(std::fs::remove_file) {
+        Some(Err(error)) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+fn preferences_read_only() -> bool {
+    PREFERENCES_READ_ONLY.load(Ordering::Relaxed)
+}
+/// The app's own directory for preferences and `posts.jsonl`.
+fn config_dir() -> Option<std::path::PathBuf> {
+    dirs::config_dir().map(|dir| dir.join("DataDeck"))
 }
 
 fn caption(source: &str) -> String {
@@ -165,6 +201,11 @@ struct Deck {
     library_open: bool,
     focus_library: bool,
     library: Entity<library_view::LibraryView>,
+    deck: Entity<DeckView>,
+    deck_open: bool,
+    /// Captures started on the Deck whose result has not arrived yet (a data link
+    /// also opens the viewer, so the Deck may be hidden when it does).
+    deck_captures: usize,
     link_probe: Option<Task<()>>,
     last_inspector_open: bool,
     url: Entity<UrlInput>,
@@ -199,7 +240,12 @@ struct Deck {
     query_task: Option<Task<()>>,
 }
 impl Deck {
-    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(
+        window: &mut Window,
+        state: DeckState,
+        startup: deck_view::Startup,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let url = cx.new(UrlInput::new);
         let editor = cx.new(UrlInput::query);
         cx.subscribe_in(&url, window, |this, _, event, window, cx| {
@@ -220,6 +266,7 @@ impl Deck {
                 this.focus.focus(window);
                 cx.notify();
             }
+            UrlEvent::Changed(_) => {}
         })
         .detach();
         let focus = cx.focus_handle();
@@ -261,9 +308,40 @@ impl Deck {
             .detach();
         }
         let library = cx.new(library_view::LibraryView::new);
-        cx.subscribe(&library, |s, _, event, cx| {
-            let library_view::LibraryEvent::OpenData(source) = event;
-            s.load(source.clone(), None, cx);
+        cx.subscribe(&library, |s, _, event, cx| match event {
+            library_view::LibraryEvent::OpenData(source) => s.load(source.clone(), None, cx),
+            // Only captures started on the Deck move the Deck to the new card and its
+            // note; captures made in the Library stay with the Library (the observer
+            // below still refreshes Found).
+            library_view::LibraryEvent::Captured(id) => {
+                let ours = s.take_deck_capture();
+                if (ours || s.deck_open) && !s.library_open {
+                    s.deck.update(cx, |deck, cx| deck.captured(*id, cx));
+                }
+            }
+            library_view::LibraryEvent::CaptureFailed(error) => {
+                let ours = s.take_deck_capture();
+                if ours || s.deck_open {
+                    s.deck.update(cx, |deck, cx| {
+                        deck.set_notice(format!("Could not save the link: {error}"), cx)
+                    });
+                }
+            }
+        })
+        .detach();
+        let deck_library = library.clone();
+        let deck = cx.new(|cx| DeckView::new(state, startup, deck_library, cx));
+        cx.subscribe_in(&deck, window, Self::deck_event).detach();
+        // Coming back to the window refreshes the Deck's dates and, when stale, Factory.
+        cx.observe_window_activation(window, |s, window, cx| {
+            if s.deck_open && window.is_window_active() {
+                s.deck.update(cx, |deck, cx| deck.window_activated(cx));
+            }
+        })
+        .detach();
+        cx.observe(&library, |s, library, cx| {
+            let found = library.read(cx).found_items();
+            s.deck.update(cx, |deck, cx| deck.set_found(found, cx));
         })
         .detach();
         #[cfg(target_os = "macos")]
@@ -279,6 +357,9 @@ impl Deck {
         }
         Self {
             library,
+            deck,
+            deck_open: false,
+            deck_captures: 0,
             library_open: false,
             focus_library: false,
             link_probe: None,
@@ -365,25 +446,47 @@ impl Deck {
         .detach()
     }
     fn paste_data(&mut self, _: &PasteData, window: &mut Window, cx: &mut Context<Self>) {
-        let text = cx.read_from_clipboard().and_then(|item| item.text());
+        let clipboard = cx.read_from_clipboard();
+        if let Some(image) = clipboard.as_ref().and_then(clipboard_image) {
+            self.paste_image(image, window, cx);
+            return;
+        }
+        let text = clipboard.and_then(|item| item.text());
         let Some(text) = text.filter(|text| !text.trim().is_empty()) else {
             self.error = Some("Copy spreadsheet cells or delimited text, then paste again.".into());
             cx.notify();
             return;
         };
 
-        if !capture::clipboard_table(&text) {
-            if let Some(item) = web_links::capture_text(&text) {
-                self.capture_bookmark(item, cx);
+        match capture::classify_paste(&text) {
+            // With a capture's note open on the Deck, anything but a single link (a
+            // table included) is typed into the note.
+            _ if self.deck_open
+                && web_links::web_url(&text).is_none()
+                && self.deck.read(cx).capture_note_open(cx) =>
+            {
+                self.deck
+                    .update(cx, |deck, cx| deck.paste_text(&text, window, cx));
                 return;
             }
-            if self.library_open
-                && self
-                    .library
-                    .update(cx, |v, cx| v.append_note(&text, window, cx))
+            capture::Pasted::Capture(item) | capture::Pasted::DataLink(item) => {
+                self.capture_link(item, cx);
+                return;
+            }
+            capture::Pasted::Note if self.deck_open => {
+                self.deck
+                    .update(cx, |deck, cx| deck.paste_text(&text, window, cx));
+                return;
+            }
+            capture::Pasted::Note
+                if self.library_open
+                    && self
+                        .library
+                        .update(cx, |v, cx| v.append_note(&text, window, cx)) =>
             {
                 return;
             }
+            _ => {}
         }
         self.link_probe = None;
         self.leave_library(cx);
@@ -395,6 +498,31 @@ impl Deck {
         self.clipboard = Some(Arc::new(text));
         self.focus.focus(window);
         self.read_source(CLIPBOARD.into(), None, false, cx);
+    }
+    /// A copied image: added to the open capture's note, else saved as a new
+    /// capture on the Deck with its note open for typing.
+    fn paste_image(&mut self, bytes: Vec<u8>, window: &mut Window, cx: &mut Context<Self>) {
+        self.error = None;
+        let open_note = self.library.read(cx).open_note_id().filter(|_| {
+            (self.deck_open && self.deck.read(cx).capture_note_open(cx)) || self.library_open
+        });
+        if let Some(id) = open_note {
+            self.library
+                .update(cx, |v, cx| v.attach_image(id, bytes, cx));
+            return;
+        }
+        self.link_probe = None;
+        self.url_open = false;
+        if self.library_open {
+            self.focus_library = true;
+        } else {
+            if !self.deck_open {
+                self.show_deck(&ShowDeck, window, cx);
+            }
+            self.deck_captures += 1;
+        }
+        self.library.update(cx, |v, cx| v.capture_image(bytes, cx));
+        cx.notify();
     }
     fn focus_location(&mut self, _: &FocusLocation, w: &mut Window, cx: &mut Context<Self>) {
         if self.library_open && !self.url_open {
@@ -696,26 +824,17 @@ impl Deck {
         .detach();
     }
 }
-impl Render for Deck {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if std::mem::take(&mut self.focus_library) && self.library_open {
-            self.library.read(cx).focus(window);
-        }
-        if !self.library_open && self.focus_grid && !self.columns.is_empty() {
-            self.focus_grid = false;
-            if !self.url_open && !self.query_open {
-                self.grid.focus_handle(cx).focus(window);
-            }
-        }
+impl Deck {
+    fn toolbar(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         let opened = !self.source.is_empty();
         let mut toolbar = div()
             .id("titlebar")
             .flex_none()
-            .h(px(45.))
+            .h(px(TITLEBAR_HEIGHT))
             .flex()
             .items_center()
             .gap_2()
-            .pl(px(if cfg!(target_os = "macos") { 80. } else { 16. }))
+            .pl(px(if cfg!(target_os = "macos") { 84. } else { 16. }))
             .pr_3()
             .border_b_1()
             .border_color(rgb(LINE))
@@ -745,19 +864,16 @@ impl Render for Deck {
                             }),
                     ),
             );
-        if !self.library_open || opened {
-            toolbar = toolbar.child(
-                button(
-                    "library-toggle",
-                    if self.library_open {
-                        "Back to table"
-                    } else {
-                        "Saved"
-                    },
-                    false,
-                )
-                .on_click(cx.listener(|s, _, w, cx| s.toggle_library(&ShowLibrary, w, cx))),
-            );
+        toolbar = toolbar.child(
+            button("deck-home", "Deck", false)
+                .on_click(cx.listener(|s, _, w, cx| s.show_deck(&ShowDeck, w, cx))),
+        );
+        if self.library_open && opened {
+            toolbar =
+                toolbar
+                    .child(button("library-toggle", "Back to table", false).on_click(
+                        cx.listener(|s, _, w, cx| s.toggle_library(&ShowLibrary, w, cx)),
+                    ));
         }
         if self.library_open {
             let segment = |id: &'static str, label: &'static str| {
@@ -826,6 +942,61 @@ impl Render for Deck {
                     .on_click(cx.listener(|s, _, w, c| s.query(&ShowQuery, w, c))),
             );
         }
+        toolbar
+    }
+
+    /// The URL field, error banner and link probe shown under the bar.
+    fn notices(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut notices = Vec::new();
+        if self.url_open {
+            notices.push(self.url.clone().into_any_element());
+        }
+        if let Some(error) = &self.error {
+            notices.push(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .px_4()
+                    .py_2()
+                    .bg(rgb(0xf0f0f0))
+                    .text_color(rgb(0x222222))
+                    .text_size(px(12.))
+                    .child(div().flex_1().child(error.clone()))
+                    .child(button("dismiss", "Dismiss", false).on_click(cx.listener(
+                        |s, _, _, cx| {
+                            s.error = None;
+                            cx.notify()
+                        },
+                    )))
+                    .into_any_element(),
+            );
+        }
+        if self.link_probe.is_some() {
+            notices.push(
+                div()
+                    .px_4()
+                    .py_2()
+                    .text_size(px(12.))
+                    .child("Opening link…")
+                    .into_any_element(),
+            );
+        }
+        notices
+    }
+}
+impl Render for Deck {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.focus_library) && self.library_open {
+            self.library.read(cx).focus(window);
+        }
+        if !self.deck_open && !self.library_open && self.focus_grid && !self.columns.is_empty() {
+            self.focus_grid = false;
+            if !self.url_open && !self.query_open {
+                self.grid.focus_handle(cx).focus(window);
+            }
+        }
+        let opened = !self.source.is_empty();
         let mut root = div()
             .size_full()
             .flex()
@@ -837,6 +1008,11 @@ impl Render for Deck {
             .track_focus(&self.focus)
             .on_action(cx.listener(Self::paste_data))
             .on_action(cx.listener(Self::toggle_library))
+            .on_action(cx.listener(Self::show_deck))
+            .on_action(cx.listener(|s, _: &ShowAccounts, w, cx| {
+                s.show_deck(&ShowDeck, w, cx);
+                s.deck.update(cx, |deck, cx| deck.open_accounts(cx));
+            }))
             .on_action(cx.listener(Self::choose))
             .on_action(cx.listener(Self::choose_folder))
             .on_action(cx.listener(Self::url))
@@ -860,40 +1036,14 @@ impl Render for Deck {
                 if let Some(path) = paths.paths().first() {
                     this.open_location(path.to_string_lossy().into_owned(), cx);
                 }
-            }))
-            .child(toolbar);
-        if self.url_open {
-            root = root.child(self.url.clone());
+            }));
+        if self.deck_open {
+            return root
+                .child(div().flex_1().min_h_0().child(self.deck.clone()))
+                .children(self.notices(cx));
         }
-        if let Some(error) = &self.error {
-            root = root.child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .px_4()
-                    .py_2()
-                    .bg(rgb(0xf0f0f0))
-                    .text_color(rgb(0x222222))
-                    .text_size(px(12.))
-                    .child(div().flex_1().child(error.clone()))
-                    .child(button("dismiss", "Dismiss", false).on_click(cx.listener(
-                        |s, _, _, cx| {
-                            s.error = None;
-                            cx.notify()
-                        },
-                    ))),
-            );
-        }
-        if self.link_probe.is_some() {
-            root = root.child(
-                div()
-                    .px_4()
-                    .py_2()
-                    .text_size(px(12.))
-                    .child("Opening link…"),
-            );
-        }
+        root = root.child(self.toolbar(cx));
+        root = root.children(self.notices(cx));
         if self.library_open {
             return root.child(self.library.clone());
         }
@@ -1110,6 +1260,59 @@ impl Render for Deck {
     }
 }
 
+const HELP: &str = "DataDeck
+
+Open the desktop app:
+  datadeck               Open the Deck: your stories, datasets and captures
+  datadeck FILE | FOLDER | DATAPACKAGE | URL
+  datadeck --library     Open your bookmark library
+  datadeck --inbox-path  Print the Markdown inbox directory
+
+Deck and screenshot options (these leave your preferences unchanged):
+  --view list|wall|triage  Open on this view instead of the last one used
+  --query TEXT             Start with this search
+  --select SLUG            Select a story or dataset slug, or found:ID for a capture
+  --post                   Open the Post panel for the selected item
+  --channel ID             The Post panel's channel tab: x, bluesky, discord, ...
+  --confirm-post           Open the Bluesky confirm step for the selected item
+                           (shows what would be posted; nothing is sent)
+  --accounts               Open the accounts sheet
+  --check-tool             Run the post tool's dry run for the selected story
+  --open                   Open the selected capture's panel, as Enter would
+  --window-size WxH        Window size in points, such as 1280x800
+  --print-window-id        Print `window-id: N` for `screencapture -l N` (macOS)
+
+Environment:
+  DATADECK_FACTORY_DIR     Factory directory (default ~/src/datasets/factory)
+  DATADECK_TODAY           Fix today's date as YYYY-MM-DD, for stable ages
+  DATADECK_BLUESKY_HANDLE, DATADECK_BLUESKY_APP_PASSWORD
+                           A Bluesky account that overrides the saved one (both needed)
+  DATADECK_BLUESKY_SERVICE Bluesky service URL (default https://bsky.social)
+
+Preferences for Factory stories (files in ~/Library/Application Support/DataDeck):
+  post-tool                The owner's post tool (default
+                           ~/src/datopian/marketing/tools/post/post.mjs)
+  post-tool-env            Secrets file for dotenvx (default
+                           ~/src/rufuspollock/secrets/.env)
+
+Bluesky account and posting (see README, Posting):
+  datadeck account bluesky set --handle HANDLE --password-env VAR
+                         Save the handle, and the app password read from the
+                         environment variable VAR, in the macOS Keychain
+  datadeck account bluesky status   Show the handle and whether a password is stored
+  datadeck account bluesky remove   Remove the handle and its password
+  datadeck post bluesky --text TEXT [--image PATH --alt ALT] [--send]
+                         Print the exact post record (a dry run); --send posts it
+
+Run a saved SQL recipe and write CSV to stdout:
+  datadeck run RECIPE.sql FILE_OR_URL [--sheet NAME] [--delimiter comma|tab|semicolon|pipe] [--header yes|no]
+
+Examples:
+  datadeck examples
+  datadeck examples/field-survey.csv
+  datadeck run examples/clean-field-survey.sql examples/field-survey.csv > cleaned.csv
+";
+
 fn main() {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     if args.as_slice() == ["--inbox-path"] {
@@ -1119,6 +1322,17 @@ fn main() {
                 eprintln!("DataDeck: {error}");
                 std::process::exit(1);
             }
+        }
+        return;
+    }
+    if args
+        .first()
+        .is_some_and(|s| matches!(s.as_str(), "account" | "post"))
+    {
+        let result = bluesky::cli::parse(&args).and_then(bluesky::cli::run);
+        if let Err(e) = result {
+            eprintln!("DataDeck: {e}");
+            std::process::exit(1)
         }
         return;
     }
@@ -1133,12 +1347,17 @@ fn main() {
         .first()
         .is_some_and(|s| matches!(s.as_str(), "-h" | "--help"))
     {
-        println!(
-            "DataDeck\n\nOpen the desktop app:\n  datadeck               Open your recent capture log\n  datadeck FILE | FOLDER | DATAPACKAGE | URL\n  datadeck --library     Open your bookmark library\n  datadeck --inbox-path  Print the Markdown inbox directory\n\nRun a saved SQL recipe and write CSV to stdout:\n  datadeck run RECIPE.sql FILE_OR_URL [--sheet NAME] [--delimiter comma|tab|semicolon|pipe] [--header yes|no]\n\nExamples:\n  datadeck examples\n  datadeck examples/field-survey.csv\n  datadeck run examples/clean-field-survey.sql examples/field-survey.csv > cleaned.csv"
-        );
+        print!("{HELP}");
         return;
     }
-    let initial = args.into_iter().next();
+    let launch = match launch::parse(&args) {
+        Ok(launch) => launch,
+        Err(error) => {
+            eprintln!("DataDeck: {error}. Run datadeck --help for usage.");
+            std::process::exit(2);
+        }
+    };
+    PREFERENCES_READ_ONLY.store(launch.is_scripted(), Ordering::Relaxed);
     let app = Application::new();
     let (tx, rx) = async_channel::unbounded();
     app.on_open_urls(move |urls| {
@@ -1156,11 +1375,15 @@ fn main() {
             .add_fonts(vec![
                 Cow::Borrowed(include_bytes!("../assets/fonts/IBMPlexMono-Regular.ttf")),
                 Cow::Borrowed(include_bytes!("../assets/fonts/IBMPlexMono-Medium.ttf")),
+                Cow::Borrowed(include_bytes!("../assets/fonts/IBMPlexSans-Regular.ttf")),
+                Cow::Borrowed(include_bytes!("../assets/fonts/IBMPlexSans-Medium.ttf")),
+                Cow::Borrowed(include_bytes!("../assets/fonts/IBMPlexSans-SemiBold.ttf")),
             ])
             .expect("load bundled fonts");
         source::bind_keys(cx);
         notes_editor::bind_keys(cx);
         library_view::bind_keys(cx);
+        deck_view::bind_keys(cx);
         cx.bind_keys([
             KeyBinding::new("secondary-=", LargerType, None),
             KeyBinding::new("secondary-+", LargerType, None),
@@ -1182,7 +1405,11 @@ fn main() {
         cx.set_menus(vec![
             Menu {
                 name: "DataDeck".into(),
-                items: vec![MenuItem::action("Quit DataDeck", Quit)],
+                items: vec![
+                    MenuItem::action("Accounts…", ShowAccounts),
+                    MenuItem::separator(),
+                    MenuItem::action("Quit DataDeck", Quit),
+                ],
             },
             Menu {
                 name: "File".into(),
@@ -1199,6 +1426,7 @@ fn main() {
             Menu {
                 name: "View".into(),
                 items: vec![
+                    MenuItem::action("Deck", ShowDeck),
                     MenuItem::action("Bookmark Library", ShowLibrary),
                     MenuItem::separator(),
                     MenuItem::action("Increase Table Text Size", LargerType),
@@ -1222,42 +1450,92 @@ fn main() {
             }
         })
         .detach();
-        let bounds = Bounds::centered(None, size(px(1140.), px(720.)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                titlebar: Some(TitlebarOptions {
-                    title: Some("DataDeck".into()),
-                    appears_transparent: true,
-                    traffic_light_position: Some(point(px(14.), px(14.))),
-                }),
-                window_min_size: Some(size(px(640.), px(400.))),
-                ..Default::default()
-            },
-            move |w, cx| {
-                cx.new(|cx| {
-                    let mut deck = Deck::new(w, cx);
-                    match initial {
-                        Some(flag) if flag == "--library" => {
-                            deck.toggle_library(&ShowLibrary, w, cx)
-                        }
-                        Some(path) => deck.open_location(path, cx),
-                        None => deck.toggle_library(&ShowLibrary, w, cx),
-                    }
-                    cx.spawn(async move |this, cx| {
-                        while let Ok(path) = rx.recv().await {
-                            if this.update(cx, |s, cx| s.open_location(path, cx)).is_err() {
-                                break;
+        let (width, height) = launch.window_size.unwrap_or((1140., 720.));
+        let bounds = Bounds::centered(None, size(px(width), px(height)), cx);
+        let print_window_id = launch.print_window_id;
+        let window = cx
+            .open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    titlebar: Some(TitlebarOptions {
+                        title: Some("DataDeck".into()),
+                        appears_transparent: true,
+                        traffic_light_position: Some(point(px(15.), px(20.))),
+                    }),
+                    window_min_size: Some(size(px(640.), px(400.))),
+                    ..Default::default()
+                },
+                move |w, cx| {
+                    cx.new(|cx| {
+                        let mut deck = Deck::new(w, deck_state(&launch), startup(&launch), cx);
+                        deck.open_initial(launch, w, cx);
+                        cx.spawn(async move |this, cx| {
+                            while let Ok(path) = rx.recv().await {
+                                if this.update(cx, |s, cx| s.open_location(path, cx)).is_err() {
+                                    break;
+                                }
                             }
-                        }
+                        })
+                        .detach();
+                        deck
                     })
-                    .detach();
-                    deck
-                })
-            },
-        )
-        .expect("open DataDeck window");
+                },
+            )
+            .expect("open DataDeck window");
+        if print_window_id {
+            print_window_number(window, cx);
+        }
         cx.activate(true);
+    })
+}
+
+/// The Deck's first state: the `--view` flag, else the last view used, plus `--query`.
+fn deck_state(launch: &launch::Launch) -> DeckState {
+    DeckState {
+        mode: launch
+            .view
+            .or_else(DeckView::saved_mode)
+            .unwrap_or_default(),
+        query: launch.query.clone().unwrap_or_default(),
+        ..Default::default()
+    }
+}
+
+fn startup(launch: &launch::Launch) -> deck_view::Startup {
+    deck_view::Startup {
+        select: launch.select.clone(),
+        post: launch.post,
+        channel: launch.channel,
+        confirm_post: launch.confirm_post,
+        accounts: launch.accounts,
+        check_tool: launch.check_tool,
+        open: launch.open,
+    }
+}
+
+/// `--print-window-id`: prints `window-id: N` for `screencapture -l N`.
+fn print_window_number(window: WindowHandle<Deck>, cx: &mut App) {
+    #[cfg(target_os = "macos")]
+    let number = window
+        .update(cx, |_, w, _| web_links::window_number(w))
+        .ok()
+        .flatten();
+    #[cfg(not(target_os = "macos"))]
+    let number: Option<i64> = {
+        let _ = (window, cx);
+        None
+    };
+    match number {
+        Some(number) => println!("window-id: {number}"),
+        None => eprintln!("DataDeck: could not read the window number."),
+    }
+}
+
+/// The bytes of an image on the clipboard, when it holds one and no text.
+pub(crate) fn clipboard_image(item: &ClipboardItem) -> Option<Vec<u8>> {
+    item.entries().iter().find_map(|entry| match entry {
+        ClipboardEntry::Image(image) => Some(image.bytes.clone()),
+        ClipboardEntry::String(_) => None,
     })
 }
 

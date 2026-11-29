@@ -16,8 +16,47 @@ pub fn bind_keys(cx: &mut App) {
     ]);
 }
 
+/// Whether a capture's title, thumbnail and data files are still being fetched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FoundStatus {
+    Ready,
+    Fetching,
+    /// The page could not be read; the capture keeps its link and note.
+    Unavailable,
+}
+
+/// The title of a capture made from a pasted image, until the user gives one.
+const IMAGE_TITLE: &str = "Pasted image";
+
+/// One capture for the Deck's Found column.
+#[derive(Clone)]
+pub struct FoundItem {
+    pub id: i64,
+    /// The page title, or `host/path` until it is known.
+    pub title: String,
+    pub url: String,
+    pub status: FoundStatus,
+    pub host: String,
+    /// Milliseconds since the epoch.
+    pub captured_at: Option<i64>,
+    /// Data file URLs or paths.
+    pub files: Vec<String>,
+    /// The first non-empty line of the note.
+    pub note: String,
+    /// A small PNG (at most 320 × 200).
+    pub thumbnail: Option<Arc<Image>>,
+    /// The note's first paragraph, its lines joined, for a post's text.
+    pub paragraph: String,
+    /// Posts about this capture, from its `posted:` frontmatter.
+    pub posted: Vec<crate::library::PostedMark>,
+}
+
 pub enum LibraryEvent {
     OpenData(String),
+    /// A capture was saved (new or repeated); its id.
+    Captured(i64),
+    /// Saving a capture failed; the message says why.
+    CaptureFailed(String),
 }
 
 struct Entry {
@@ -28,10 +67,14 @@ struct Entry {
 
 impl From<Bookmark> for Entry {
     fn from(mut item: Bookmark) -> Self {
-        let preview = item
-            .image
-            .take()
-            .map(|bytes| Arc::new(Image::from_bytes(ImageFormat::Png, bytes)));
+        let preview = item.image.take().map(|bytes| {
+            let format = match image::guess_format(&bytes) {
+                Ok(image::ImageFormat::Jpeg) => ImageFormat::Jpeg,
+                Ok(image::ImageFormat::WebP) => ImageFormat::Webp,
+                _ => ImageFormat::Png,
+            };
+            Arc::new(Image::from_bytes(format, bytes))
+        });
         let host = url::Url::parse(&item.url)
             .ok()
             .and_then(|u| u.host_str().map(str::to_owned))
@@ -65,12 +108,37 @@ impl Entry {
         entry
     }
 
+    fn found_item(&self, status: FoundStatus) -> FoundItem {
+        let title = if self.item.title.is_empty() && self.item.url.is_empty() {
+            IMAGE_TITLE.to_owned()
+        } else if self.item.title.is_empty() {
+            crate::deck_view::state::bare_url(&self.item.url)
+        } else {
+            self.item.title.clone()
+        };
+        FoundItem {
+            id: self.item.id,
+            title,
+            url: self.item.url.clone(),
+            status,
+            host: self.host.clone(),
+            captured_at: self.item.captured_at,
+            files: self.item.files.clone(),
+            note: catalog::note_excerpt(&self.item.notes),
+            thumbnail: self.preview.clone(),
+            paragraph: catalog::first_paragraph(&self.item.notes),
+            posted: self.item.posted.clone(),
+        }
+    }
+
     fn order(&self) -> (Option<i64>, i64) {
         (self.item.captured_at, self.item.id)
     }
 
     fn title(&self) -> &str {
-        if self.item.title.is_empty() {
+        if self.item.title.is_empty() && self.item.url.is_empty() {
+            IMAGE_TITLE
+        } else if self.item.title.is_empty() {
             &self.host
         } else {
             &self.item.title
@@ -167,6 +235,75 @@ impl LibraryView {
 
     pub fn focus(&self, window: &mut Window) {
         window.focus(&self.focus);
+    }
+
+    /// Whether the inbox has been read at least once.
+    pub fn is_ready(&self) -> bool {
+        self.ready
+    }
+
+    /// The captures, newest first, as the Deck's Found column shows them.
+    pub fn found_items(&self) -> Vec<FoundItem> {
+        self.entries
+            .iter()
+            .map(|entry| {
+                let status = match self.preview_states.get(&entry.item.id) {
+                    Some(PreviewState::Fetching(_)) => FoundStatus::Fetching,
+                    Some(PreviewState::Unavailable) => FoundStatus::Unavailable,
+                    None => FoundStatus::Ready,
+                };
+                entry.found_item(status)
+            })
+            .collect()
+    }
+
+    /// Selects a capture for the Deck's capture panel so its note editor is ready,
+    /// without taking focus (the Deck focuses the editor itself).
+    pub fn open_note(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.filter = None;
+        self.show(id, cx);
+        self.focus_note = false;
+    }
+
+    /// The selected capture, when its note editor is ready.
+    pub fn open_note_id(&self) -> Option<i64> {
+        self.selected
+            .filter(|id| self.form.is_none() && self.notes.contains_key(id))
+    }
+
+    /// The note editor of the selected capture, once `open_note` has prepared it.
+    pub fn note_editor(&self, id: i64) -> Option<Entity<crate::notes_editor::NotesEditor>> {
+        (self.selected == Some(id))
+            .then(|| self.notes.get(&id).map(|n| n.editor.clone()))
+            .flatten()
+    }
+
+    /// Adds a post to the capture's `posted:` frontmatter off the main thread, then
+    /// reads the inbox again so the Deck sees it.
+    pub fn record_post(
+        &mut self,
+        id: i64,
+        mark: crate::library::PostedMark,
+        cx: &mut Context<Self>,
+    ) -> Task<Result<(), String>> {
+        let Some(database) = self.database.clone() else {
+            return Task::ready(Err("The inbox is not open yet.".into()));
+        };
+        let job = cx
+            .background_executor()
+            .spawn(async move { database.record_post(id, mark) });
+        cx.spawn(async move |this, cx| {
+            let result = job.await.map(|_| ());
+            if result.is_ok() {
+                this.update(cx, |this, cx| this.refresh(cx)).ok();
+            }
+            result
+        })
+    }
+
+    /// Fetches a capture's title, thumbnail and data files again.
+    pub fn retry_details(&mut self, id: i64, cx: &mut Context<Self>) {
+        self.enrich(id, cx);
     }
 
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
@@ -273,6 +410,7 @@ impl LibraryView {
         cx.subscribe(&input, |this, _, event, cx| match event {
             UrlEvent::Open(_) => this.save_form(cx),
             UrlEvent::Cancel => this.cancel(cx),
+            UrlEvent::Changed(_) => {}
         })
         .detach();
         input
@@ -390,6 +528,135 @@ impl LibraryView {
                             this.refresh(cx);
                         }
                         this.enrich(id, cx);
+                        cx.emit(LibraryEvent::Captured(id));
+                    }
+                    Err(err) => {
+                        cx.emit(LibraryEvent::CaptureFailed(err.clone()));
+                        this.message = Some(err);
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    /// Saves a pasted image as a new capture with no link, then shows it with its
+    /// note ready for typing, as a pasted link is.
+    pub fn capture_image(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
+        self.flush_notes(cx);
+        self.last_capture += 1;
+        let sequence = self.last_capture;
+        self.message = None;
+        let job = cx.background_executor().spawn(async move {
+            let database = Library::local()?;
+            let item = database.capture_image(&bytes)?;
+            Ok::<_, String>((database, item))
+        });
+        cx.spawn(async move |this, cx| {
+            let result = job.await;
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok((database, item)) => {
+                        let id = item.id;
+                        this.database = Some(database);
+                        this.upsert(item);
+                        if sequence == this.last_capture && this.form.is_none() {
+                            this.filter = None;
+                            this.show(id, cx);
+                            this.focus_note = true;
+                        }
+                        if this.ready {
+                            this.read_generation += 1;
+                        } else {
+                            this.refresh(cx);
+                        }
+                        cx.emit(LibraryEvent::Captured(id));
+                    }
+                    Err(err) => {
+                        cx.emit(LibraryEvent::CaptureFailed(err.clone()));
+                        this.message = Some(err);
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    /// Saves a pasted image for a capture and types its Markdown image line into
+    /// the note at the cursor; the note editor then saves the note as usual.
+    pub fn attach_image(&mut self, id: i64, bytes: Vec<u8>, cx: &mut Context<Self>) {
+        let job = cx.background_executor().spawn(async move {
+            let database = Library::local()?;
+            database.attach_image(id, &bytes)
+        });
+        cx.spawn(async move |this, cx| {
+            let result = job.await;
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok((item, line)) => {
+                        if let Some(editor) = this.notes.get(&id).map(|n| n.editor.clone()) {
+                            this.upsert(item);
+                            editor.update(cx, |editor, cx| {
+                                // A blank line before keeps the image out of the
+                                // paragraph a post is drafted from.
+                                let text = editor.value();
+                                let before = if text.is_empty() || text.ends_with("\n\n") {
+                                    ""
+                                } else if text.ends_with('\n') {
+                                    "\n"
+                                } else {
+                                    "\n\n"
+                                };
+                                editor.insert_text(&format!("{before}{line}\n"), cx)
+                            });
+                        } else {
+                            // The note was closed meanwhile: add the line on disk.
+                            let notes = format!("{}\n\n{line}\n", item.notes.trim_end());
+                            let previous = item.notes.clone();
+                            let saved = Library::local()
+                                .and_then(|db| db.save_notes(id, &previous, &notes));
+                            if let Err(err) = saved {
+                                this.message = Some(err);
+                            }
+                            this.refresh(cx);
+                        }
+                        this.read_generation += 1;
+                    }
+                    Err(err) => {
+                        cx.emit(LibraryEvent::CaptureFailed(err.clone()));
+                        this.message = Some(err);
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Removes an image's Markdown line from a capture's note (the editor saves
+    /// the note), then deletes the file and moves the thumbnail if it was this one.
+    pub fn remove_image(&mut self, id: i64, path: String, cx: &mut Context<Self>) {
+        let Some(note) = self.notes.get(&id) else {
+            return;
+        };
+        let editor = note.editor.clone();
+        let value = crate::library::without_image(editor.read(cx).value(), &path);
+        editor.update(cx, |e, cx| e.set_text(value.clone(), cx));
+        self.note_changed(id, value.clone(), cx);
+        let job = cx.background_executor().spawn(async move {
+            Library::local().and_then(|db| db.remove_image(id, &path, &value))
+        });
+        cx.spawn(async move |this, cx| {
+            let result = job.await;
+            let _ = this.update(cx, |this, cx| {
+                match result {
+                    Ok(item) => {
+                        this.upsert(item);
+                        this.read_generation += 1;
                     }
                     Err(err) => this.message = Some(err),
                 }

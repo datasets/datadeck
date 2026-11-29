@@ -101,6 +101,8 @@ pub fn bind_keys(cx: &mut App) {
 pub enum UrlEvent {
     Open(String),
     Cancel,
+    /// The text changed (search fields only).
+    Changed(String),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -109,6 +111,8 @@ enum Purpose {
     Query,
     Field(&'static str),
     Capture,
+    /// The Deck's search field: borderless, live `Changed` events, Enter always submits.
+    Search(&'static str),
 }
 
 pub struct UrlInput {
@@ -121,9 +125,19 @@ pub struct UrlInput {
     layout: Option<(Point<Pixels>, ShapedLine)>,
     scroll_x: Pixels,
     error: Option<&'static str>,
+    /// A password field: each character is drawn as a dot, and the text cannot be
+    /// copied or cut, or read back through the platform input handler.
+    masked: bool,
 }
 
 impl EventEmitter<UrlEvent> for UrlInput {}
+
+const DOT: char = '•';
+
+/// The dots drawn for a masked text.
+fn dots(text: &str) -> String {
+    text.chars().map(|_| DOT).collect()
+}
 
 /// Platform input uses UTF-16 code units. Rust string slicing requires scalar boundaries.
 fn byte_offset(text: &str, utf16: usize, round_up: bool) -> usize {
@@ -164,6 +178,37 @@ impl UrlInput {
             layout: None,
             scroll_x: px(0.),
             error: None,
+            masked: false,
+        }
+    }
+
+    /// A form field whose value is never drawn: an app password.
+    pub fn password(hint: &'static str, cx: &mut Context<Self>) -> Self {
+        Self {
+            masked: true,
+            ..Self::field(hint, cx)
+        }
+    }
+
+    /// Byte position in the drawn line for byte position `index` in the text.
+    fn shown_index(&self, index: usize) -> usize {
+        if self.masked {
+            self.text[..index].chars().count() * DOT.len_utf8()
+        } else {
+            index
+        }
+    }
+
+    /// Byte position in the text for byte position `index` in the drawn line.
+    fn text_index(&self, index: usize) -> usize {
+        if self.masked {
+            let n = index / DOT.len_utf8();
+            self.text
+                .char_indices()
+                .nth(n)
+                .map_or(self.text.len(), |(i, _)| i)
+        } else {
+            index
         }
     }
 
@@ -178,6 +223,23 @@ impl UrlInput {
         Self {
             purpose: Purpose::Capture,
             ..Self::field("", cx)
+        }
+    }
+
+    pub fn search(hint: &'static str, cx: &mut Context<Self>) -> Self {
+        Self {
+            purpose: Purpose::Search(hint),
+            ..Self::new(cx)
+        }
+    }
+
+    pub fn is_focused(&self, window: &Window) -> bool {
+        self.focus.is_focused(window)
+    }
+
+    fn changed(&self, cx: &mut Context<Self>) {
+        if matches!(self.purpose, Purpose::Search(_)) {
+            cx.emit(UrlEvent::Changed(self.text.clone()));
         }
     }
 
@@ -226,6 +288,7 @@ impl UrlInput {
         self.anchor = self.caret;
         self.error = None;
         self.marked = None;
+        self.changed(cx);
         cx.notify();
     }
 
@@ -285,6 +348,7 @@ impl UrlInput {
         self.layout = None;
         self.error = None;
         self.select(range.start + text.len(), false, cx);
+        self.changed(cx);
         range.start..self.caret
     }
 
@@ -297,7 +361,7 @@ impl UrlInput {
 
     fn copy(&self, cx: &mut App) {
         let selection = self.selection();
-        if !selection.is_empty() {
+        if !selection.is_empty() && !self.masked {
             cx.write_to_clipboard(ClipboardItem::new_string(self.text[selection].to_owned()));
         }
     }
@@ -314,9 +378,19 @@ impl UrlInput {
                     cx.notify();
                 }
             }
-        } else if !value.is_empty() || matches!(self.purpose, Purpose::Field(_) | Purpose::Capture)
+        } else if !value.is_empty()
+            || matches!(
+                self.purpose,
+                Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
+            )
         {
-            cx.emit(UrlEvent::Open(value.to_owned()));
+            // A password field never hands its value to subscribers.
+            let value = if self.masked {
+                String::new()
+            } else {
+                value.to_owned()
+            };
+            cx.emit(UrlEvent::Open(value));
         }
     }
 
@@ -327,7 +401,7 @@ impl UrlInput {
 
     fn hit(&self, position: Point<Pixels>) -> usize {
         self.layout.as_ref().map_or(0, |(origin, line)| {
-            line.closest_index_for_x(position.x - origin.x)
+            self.text_index(line.closest_index_for_x(position.x - origin.x))
                 .min(self.text.len())
         })
     }
@@ -343,6 +417,9 @@ impl EntityInputHandler for UrlInput {
     ) -> Option<String> {
         let bytes = byte_range(&self.text, range);
         *adjusted = Some(self.utf16_range(bytes.clone()));
+        if self.masked {
+            return Some(dots(&self.text[bytes]));
+        }
         Some(self.text[bytes].to_owned())
     }
 
@@ -404,11 +481,12 @@ impl EntityInputHandler for UrlInput {
         _: &mut Window,
         _: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
-        let (origin, line) = self.layout.as_ref()?;
         let range = byte_range(&self.text, range);
+        let (start, end) = (self.shown_index(range.start), self.shown_index(range.end));
+        let (origin, line) = self.layout.as_ref()?;
         Some(Bounds::from_corners(
-            point(origin.x + line.x_for_index(range.start), bounds.top()),
-            point(origin.x + line.x_for_index(range.end), bounds.bottom()),
+            point(origin.x + line.x_for_index(start), bounds.top()),
+            point(origin.x + line.x_for_index(end), bounds.bottom()),
         ))
     }
 
@@ -429,8 +507,14 @@ impl Render for UrlInput {
         let (hint, verb) = match self.purpose {
             Purpose::Url => ("https://example.org/data.parquet", "Open"),
             Purpose::Query => ("Ask about the data or write SQL…", "Run"),
-            Purpose::Field(hint) => (hint, ""),
+            Purpose::Field(hint) | Purpose::Search(hint) => (hint, ""),
             Purpose::Capture => ("Paste a link…", ""),
+        };
+        let search = matches!(self.purpose, Purpose::Search(_));
+        let (text_size, hint_colour) = if search {
+            (px(14.), 0x9a9a94)
+        } else {
+            (px(13.), 0x777777)
         };
         let canvas = canvas(
             |_, _, _| (),
@@ -444,6 +528,8 @@ impl Render for UrlInput {
                     // Replacing each line break with a one-byte space keeps byte positions aligned.
                     let display: SharedString = if editor.text.is_empty() {
                         hint.into()
+                    } else if editor.masked {
+                        dots(&editor.text).into()
                     } else {
                         editor.text.replace(['\n', '\r'], " ").into()
                     };
@@ -452,7 +538,7 @@ impl Render for UrlInput {
                         len: display.len(),
                         font: style.font(),
                         color: rgb(if editor.text.is_empty() {
-                            0x777777
+                            hint_colour
                         } else {
                             0x242424
                         })
@@ -463,8 +549,8 @@ impl Render for UrlInput {
                     };
                     let line = window
                         .text_system()
-                        .shape_line(display, px(13.), &[run], None);
-                    let caret_x = line.x_for_index(editor.caret);
+                        .shape_line(display, text_size, &[run], None);
+                    let caret_x = line.x_for_index(editor.shown_index(editor.caret));
                     let width = (bounds.size.width - px(2.)).max(px(1.));
                     editor.scroll_x = editor
                         .scroll_x
@@ -475,8 +561,8 @@ impl Render for UrlInput {
                     let origin = point(bounds.left() - editor.scroll_x, bounds.top());
                     let selection = editor.selection();
                     if editor.focus.is_focused(window) && !selection.is_empty() {
-                        let start = line.x_for_index(selection.start);
-                        let end = line.x_for_index(selection.end);
+                        let start = line.x_for_index(editor.shown_index(selection.start));
+                        let end = line.x_for_index(editor.shown_index(selection.end));
                         window.paint_quad(fill(
                             Bounds::new(
                                 point(origin.x + start, origin.y),
@@ -551,6 +637,7 @@ impl Render for UrlInput {
                 Purpose::Query => "query-editor",
                 Purpose::Field(hint) => hint,
                 Purpose::Capture => "library-link-input",
+                Purpose::Search(_) => "deck-search-input",
             })
             .key_context("DatasetInput")
             .track_focus(&self.focus)
@@ -584,7 +671,10 @@ impl Render for UrlInput {
             .flex()
             .flex_col()
             .when(
-                !matches!(self.purpose, Purpose::Field(_) | Purpose::Capture),
+                !matches!(
+                    self.purpose,
+                    Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
+                ),
                 |s| {
                     s.px_4()
                         .py(px(4.))
@@ -609,14 +699,20 @@ impl Render for UrlInput {
                             .h(px(28.))
                             .px_2()
                             .overflow_hidden()
-                            .rounded_sm()
-                            .bg(rgb(0xffffff))
-                            .border_1()
-                            .border_color(rgb(if focused { 0x8e8e8e } else { 0xcfcfcf }))
+                            .when(!search, |s| {
+                                s.rounded_sm()
+                                    .bg(rgb(0xffffff))
+                                    .border_1()
+                                    .border_color(rgb(if focused { 0x8e8e8e } else { 0xcfcfcf }))
+                            })
+                            .when(search, |s| s.px_0())
                             .child(field),
                     )
                     .when(
-                        !matches!(self.purpose, Purpose::Field(_) | Purpose::Capture),
+                        !matches!(
+                            self.purpose,
+                            Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
+                        ),
                         |s| s.child(cancel).child(button),
                     ),
             )
@@ -635,6 +731,12 @@ impl Render for UrlInput {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn masked_text_is_drawn_as_one_dot_per_character() {
+        assert_eq!(dots("ab-é"), "••••");
+        assert_eq!(dots(""), "");
+    }
 
     #[test]
     fn macos_text_ranges_select_whole_unicode_characters() {
