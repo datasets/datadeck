@@ -1,6 +1,6 @@
 ---
-title: Data has always moved the world
-description: Data has always moved the world. Start curating your own: data, charts and insights you care about, in one deck.
+title: "Data has always moved the world"
+description: "Data has always moved the world. Start curating your own: data, charts and insights you care about, in one deck."
 layout: plain
 showToc: false
 ---

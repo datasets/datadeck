@@ -1,6 +1,6 @@
 ---
-title: DataDeck — data, charts and insights you care about, in one deck
-description: Data, charts and insights you care about, in one deck. Curate data from anywhere as cards: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.
+title: "DataDeck — data, charts and insights you care about, in one deck"
+description: "Data, charts and insights you care about, in one deck. Curate data from anywhere as cards: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want."
 layout: plain
 showToc: false
 scripts:

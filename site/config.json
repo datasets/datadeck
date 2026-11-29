@@ -6,12 +6,27 @@
   "nav": {
     "title": "DataDeck",
     "links": [
-      { "name": "Home", "href": "/" },
-      { "name": "Story", "href": "/story" },
-      { "name": "Changelog", "href": "/changelog" },
-      { "name": "GitHub", "href": "https://github.com/datasets/datadeck" }
+      {
+        "name": "Home",
+        "href": "/"
+      },
+      {
+        "name": "Story",
+        "href": "/story"
+      },
+      {
+        "name": "Changelog",
+        "href": "/changelog"
+      },
+      {
+        "name": "GitHub",
+        "href": "https://github.com/datasets/datadeck"
+      }
     ],
-    "cta": { "name": "Download for Mac", "href": "https://github.com/datasets/datadeck/releases" }
+    "cta": {
+      "name": "Download for Mac",
+      "href": "https://github.com/datasets/datadeck/releases"
+    }
   },
   "theme": {
     "defaultMode": "light",
@@ -22,5 +37,6 @@
   "showBacklinks": false,
   "showEditLink": false,
   "showComments": false,
-  "syntaxMode": "md"
+  "syntaxMode": "md",
+  "showBuiltWithButton": false
 }
