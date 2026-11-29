@@ -675,6 +675,9 @@ pub struct DeckState {
     pub mode: ViewMode,
     pub query: String,
     pub selected: Option<ItemId>,
+    /// The item `ensure_selection` last picked on its own. While the selection
+    /// still equals it, a Found default gives way to Mine once Factory loads.
+    pub defaulted: Option<ItemId>,
     pub post: Option<PostState>,
     /// The Found capture shown in the capture panel (List's right column).
     pub capture: Option<i64>,
@@ -707,8 +710,13 @@ impl DeckState {
     pub fn ensure_selection(&mut self, rows: &[MineRow], items: &[MineItem], found: &[i64]) {
         let visible =
             self.selected_row(rows, items).is_some() || self.selected_found(found).is_some();
-        if !visible {
-            self.selected = first_mine(rows, items).or_else(|| first_found(found));
+        let found_default = self.selected.is_some()
+            && self.selected == self.defaulted
+            && matches!(self.selected, Some(ItemId::Found(_)));
+        let mine = first_mine(rows, items);
+        if !visible || (found_default && mine.is_some()) {
+            self.selected = mine.or_else(|| first_found(found));
+            self.defaulted = self.selected.clone();
         }
     }
 
@@ -965,6 +973,25 @@ mod tests {
         assert_eq!(empty.selected, Some(ItemId::Found(7)));
         empty.toggle_column(&[], &[], &found);
         assert_eq!(empty.selected, Some(ItemId::Found(7)));
+    }
+
+    #[test]
+    fn a_default_found_selection_gives_way_to_mine_when_factory_arrives() {
+        let found = [7, 9];
+        let mut state = DeckState::default();
+        state.ensure_selection(&[], &[], &found);
+        assert_eq!(state.selected, Some(ItemId::Found(7)));
+        let items = sample();
+        let rows = mine_rows(&items, &Query::default(), &HashSet::new());
+        state.ensure_selection(&rows, &items, &found);
+        assert_eq!(state.selected, mine("a", MineKind::Story));
+
+        // A capture the user chose is kept when Factory arrives.
+        let mut chosen = DeckState::default();
+        chosen.ensure_selection(&[], &[], &found);
+        chosen.move_selection(1, &[], &[], &found);
+        chosen.ensure_selection(&rows, &items, &found);
+        assert_eq!(chosen.selected, Some(ItemId::Found(9)));
     }
 
     #[test]
