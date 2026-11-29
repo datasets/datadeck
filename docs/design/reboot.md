@@ -41,4 +41,6 @@ Read, in this order, and nothing else at first:
 
 Rules for the new session: follow the designing-look-and-feel skill stage by stage with Rufus's gate at each one; one small thing at a time, shown to him before the next; no page builds and no animation until the narrative and one feel direction are signed off; study the real app before drawing anything that claims to be it; critique with a subagent before showing.
 
+Draft 1 of the core narrative is in [core-narrative.md](core-narrative.md) (2026-11-29), awaiting Rufus.
+
 First deliverable: the core narrative on one page (a sentence, the reader, three or four things the page says in order, what is left out), with the open question answered or put to Rufus: does "data moving the world forward" belong on the product page, or on its own page.
