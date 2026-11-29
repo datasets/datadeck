@@ -10,13 +10,13 @@ Track 1 of the [reboot](reboot.md). Draft 5 builds on draft 1, which Rufus calle
 
 ## The pitch
 
-You find good data all the time: a chart that explains something, a dataset you'll want again, a story with the numbers behind it. Most of it gets lost in bookmarks, open tabs, screenshots and notes apps. When you want it back, you can't find it. When you want to share it, you're hunting for the chart, taking a screenshot and writing the caption from scratch.
+You find good data all the time: a chart that explains something, a dataset you'll want again, a story with the numbers behind it. You have data of your own too: downloads in a folder, repos on GitHub, files in a bucket. Most of it gets lost in bookmarks, open tabs, screenshots, notes apps and folders you never open. When you want it back, you can't find it. When you want to share it, you're hunting for the chart, taking a screenshot and writing the caption from scratch.
 
-DataDeck is Pinterest for data: every find on one wall. Paste or drop a link, or paste an image, and it becomes a card: the title, a preview picture, any data files on the page, and a note you type or dictate. Open the data behind any card and look at it straight away. One search box finds any card as fast as you type, and every card is a plain Markdown file in a folder you own.
+DataDeck is Pinterest for data: every find on one wall. Paste or drop a link, or paste an image, and it becomes a card: the title, a preview picture, any data files on the page, and a note you type or dictate. Point it at a folder, a GitHub repo or a bucket and every dataset there becomes a card too, beside what you found online. Open the data behind any card and look at it straight away. One search box finds any card as fast as you type, and every card is a plain Markdown file in a folder you own.
 
 When something is worth sharing, any card becomes a post: the picture, a caption and the link. Post it to Bluesky from the app, or open it in X with the caption filled in. You check it and you send it; DataDeck never posts on its own. Most of what you keep stays yours.
 
-If you publish data yourself, your own datasets and stories can sit on the same deck, beside what you've found, with where each one stands: live, in progress, ready to post.
+If you publish data yourself, the deck also shows where each of your datasets and stories stands: live, in progress, ready to post.
 
 A native desktop app with no browser inside, so a big deck scrolls and filters instantly. Mac first; Windows and Linux to follow.
 
@@ -36,16 +36,20 @@ A native desktop app with no browser inside, so a big deck scrolls and filters i
 | | |
 |---|---|
 | Save | Paste or drop a link, or paste an image; it becomes a card with title, preview, data files and your note. Open the data behind it. |
-| Keep | One deck, one search box, all your cards on a wall. Plain files you own; no DataDeck account. |
+| Keep | Data from anywhere on one deck: web finds, folders on your disk, GitHub repos, buckets. One search box, all your cards on a wall. Plain files you own; no DataDeck account. Folder, repo and bucket indexing is not built yet (datadeck-gnw). |
 | Share, if you want | Any card becomes a post with picture, caption and link. Bluesky from the app; X with the caption filled in. You send it. |
-| Your own data | For people who publish: your datasets and stories on the same deck, with where each stands. Reads one publishing pipeline today; any repo or folder later. |
+| Status of your own work | For people who publish: where each dataset and story stands (live, in review, ready to post). Reads one publishing pipeline today. |
 | Fast | Native, no browser inside. Mac first; Windows and Linux to follow. |
 
-## Secondary, not the core
+## Core, secondary, tertiary
 
-- **The pins update:** a saved card could notice when its data changes. A bonus for later, not the value proposition.
-- **Mission control** for your own datasets is the inner ring's feature, not the headline.
-- The table viewer and cleaning tools exist and stay off the pitch.
+Rufus, 2026-11-29, pointing at Eagle (https://en.eagle.cool/): "I've got all this media or datasets on my hard disc or on GitHub or whatever, and I just want to have an index of them. This sits alongside me capturing stuff I find online."
+
+- **Core: keep data from anywhere, share if you want.** Web finds and data you already have (folders, repos, buckets) are the same kind of card, as in Eagle, where saved images and local files share one library. "People who keep data" already covers both.
+- **Secondary: status of your own work (mission control).** Publish state, ready to post, open tasks. Mostly Rufus's own need; one line on the site at most.
+- **Tertiary: the pins update.** A card noticing its data changed.
+- **Off the pitch:** the table viewer and cleaning tools.
+- **Guard rail:** the index stays index, preview, note and search. No sync, editing, versions or permissions; that way lies a file manager or a data catalogue.
 
 ## The site: two pages, both built as landing pages
 
