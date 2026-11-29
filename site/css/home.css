@@ -146,3 +146,6 @@
   .dd-home .world, .dd-home .caret { animation: none; }
   .dd-home .plane, .dd-home .strip, .dd-home .post, .dd-home .post .line { transition: none !important; }
 }
+
+/* Hero headline in Iosevka (Rufus, 2026-11-30: try it for the main heading) */
+.dd-home h1 { font-family: "Iosevka", var(--mono); font-weight: 600; letter-spacing: -0.02em; }

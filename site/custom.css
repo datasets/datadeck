@@ -63,3 +63,23 @@
 
 /* ---------- changelog: same type as the pages ---------- */
 .changelog { font-family: var(--font-body); }
+
+/* ---------- the hand of cards: fans open on load, flicks shut and open on hover ---------- */
+.dd-fan { width: 28px; height: 28px; overflow: visible; }
+.site-navbar-site-logo { width: 28px; height: 28px; }
+.dd-fan g { transform-box: view-box; transform-origin: 32px 56px; }
+.dd-fan rect { fill: #ffffff; stroke: #111111; stroke-width: 3; }
+.dd-fan .pip { fill: #ea580c; stroke: none; }
+.dd-fan .c1 { transform: rotate(-22deg); animation: dd-open-1 .7s cubic-bezier(.2,.8,.2,1) both; }
+.dd-fan .c2 { transform: rotate(0deg); }
+.dd-fan .c3 { transform: rotate(22deg); animation: dd-open-3 .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes dd-open-1 { from { transform: rotate(0deg); } to { transform: rotate(-22deg); } }
+@keyframes dd-open-3 { from { transform: rotate(0deg); } to { transform: rotate(22deg); } }
+a:hover > .dd-fan .c1, .dd-foot-brand:hover .dd-fan .c1 { animation: dd-flick-1 .75s cubic-bezier(.3,.7,.2,1) both; }
+a:hover > .dd-fan .c3, .dd-foot-brand:hover .dd-fan .c3 { animation: dd-flick-3 .75s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes dd-flick-1 { 0% { transform: rotate(-22deg); } 35% { transform: rotate(-2deg); } 70% { transform: rotate(-30deg); } 100% { transform: rotate(-22deg); } }
+@keyframes dd-flick-3 { 0% { transform: rotate(22deg); } 35% { transform: rotate(2deg); } 70% { transform: rotate(30deg); } 100% { transform: rotate(22deg); } }
+@media (prefers-reduced-motion: reduce) { .dd-fan g { animation: none !important; } }
+.dd-foot-brand { display: inline-flex; align-items: center; gap: 9px; }
+.dd-foot-brand .dd-fan { width: 22px; height: 22px; }
+@font-face { font-family: "Iosevka"; src: url("/fonts/iosevka-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
