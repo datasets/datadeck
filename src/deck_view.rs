@@ -435,6 +435,12 @@ impl DeckView {
         self.search.read(cx).focus(window, cx);
     }
 
+    /// Takes an image out of a capture's note and deletes its file.
+    pub fn remove_image(&mut self, id: i64, path: String, cx: &mut Context<Self>) {
+        self.library
+            .update(cx, |library, cx| library.remove_image(id, path, cx));
+    }
+
     pub fn open_markdown(&mut self, id: i64, cx: &mut Context<Self>) {
         self.library
             .update(cx, |library, cx| library.open_markdown(id, cx));

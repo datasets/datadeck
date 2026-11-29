@@ -13,6 +13,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 #[derive(Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub(super) struct Header {
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub url: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub title: String,
@@ -287,18 +288,27 @@ impl Document {
         let raw = fs::read_to_string(&path).map_err(message)?;
         let (mut header, body) = split_markdown(&raw)?;
         if header.url.trim().is_empty() {
-            let Some(found) = crate::capture::capture_text(body) else {
-                return Ok(None);
-            };
-            header.url = found.url;
+            match crate::capture::capture_text(body) {
+                Some(found) => header.url = found.url,
+                // A capture without a link (a pasted image) is kept when DataDeck
+                // made it or it names a thumbnail; other loose Markdown is ignored.
+                None if header.datadeck.id != 0 || header.thumbnail.is_some() => header.url.clear(),
+                None => return Ok(None),
+            }
         }
-        header.url = http_url(&header.url)?.into();
+        if !header.url.is_empty() {
+            header.url = http_url(&header.url)?.into();
+        }
         if header.captured_at.is_some() && header.time().is_none() {
             return Err("Invalid captured_at date.".into());
         }
         let version = modified_version(metadata.modified().unwrap_or(UNIX_EPOCH));
         if header.datadeck.id == 0 {
-            header.datadeck.id = native_id(&header.url);
+            header.datadeck.id = if header.url.is_empty() {
+                native_id(&path.to_string_lossy())
+            } else {
+                native_id(&header.url)
+            };
         }
         if header.datadeck.metadata_hash != header.fingerprint()? {
             header.datadeck.revision = version.max(header.datadeck.revision.saturating_add(1));
@@ -316,14 +326,16 @@ impl Document {
     }
 
     pub fn new(folder: &Path, header: Header, notes: String) -> Self {
-        let url = http_url(&header.url).expect("normalized bookmark");
+        let url = http_url(&header.url).ok();
         let basis = if !header.title.is_empty() {
             &header.title
-        } else {
+        } else if let Some(url) = &url {
             url.path_segments()
                 .and_then(|mut s| s.rfind(|p| !p.is_empty()))
                 .or_else(|| url.host_str())
                 .unwrap_or("bookmark")
+        } else {
+            "image"
         };
         let slug = basis
             .split(|c: char| !c.is_alphanumeric())
@@ -409,11 +421,7 @@ impl Document {
     pub fn bookmark(&self) -> Bookmark {
         let h = &self.header;
         let thumbnail = h.thumbnail.as_ref().and_then(|value| {
-            let mut parts = Path::new(value).components();
-            if !matches!(parts.next(), Some(Component::Normal(s)) if s=="assets")
-                || !matches!(parts.next(), Some(Component::Normal(_)))
-                || parts.next().is_some()
-            {
+            if !asset_path(value) {
                 return None;
             }
             let folder = self.path.parent()?;
@@ -460,16 +468,77 @@ impl Document {
     }
 }
 
-pub(super) fn asset(folder: &Path, id: i64, image: &[u8]) -> Result<String, String> {
-    let directory = folder.join("assets");
-    fs::create_dir_all(&directory).map_err(message)?;
-    if !fs::symlink_metadata(&directory).map_err(message)?.is_dir() {
-        return Err("assets must be a directory inside the inbox.".into());
+/// Whether `value` is `assets/<file>` or `assets/<id>/<file>`, relative and with
+/// no `..`.
+pub(crate) fn asset_path(value: &str) -> bool {
+    let parts: Vec<_> = Path::new(value).components().collect();
+    let normal = |c: &Component| matches!(c, Component::Normal(_));
+    match parts.as_slice() {
+        [Component::Normal(a), file] => *a == "assets" && normal(file),
+        [Component::Normal(a), Component::Normal(id), file] => {
+            *a == "assets"
+                && id.to_str().is_some_and(|id| id.parse::<i64>().is_ok())
+                && normal(file)
+        }
+        _ => false,
     }
+}
+
+/// The folder an inbox-relative asset path belongs to, as an ordinary directory
+/// (no symbolic links), created when asked.
+fn asset_directory(folder: &Path, parts: &[&str], create: bool) -> Result<PathBuf, String> {
+    let mut directory = folder.to_path_buf();
+    for part in parts {
+        directory.push(part);
+        if create && fs::symlink_metadata(&directory).is_err() {
+            fs::create_dir(&directory).map_err(message)?;
+        }
+        if !fs::symlink_metadata(&directory).map_err(message)?.is_dir() {
+            return Err("assets must be an ordinary folder inside the inbox.".into());
+        }
+    }
+    Ok(directory)
+}
+
+pub(super) fn asset(folder: &Path, id: i64, image: &[u8]) -> Result<String, String> {
+    let directory = asset_directory(folder, &["assets"], true)?;
     let name = format!("{id}-{}.png", hash(image));
-    let target = directory.join(&name);
+    write_once(&directory, &name, image)?;
+    Ok(format!("assets/{name}"))
+}
+
+/// Writes a capture's own file to `assets/<id>/<hash>.<extension>` once and
+/// returns that path, relative to the inbox.
+pub(super) fn entry_asset(
+    folder: &Path,
+    id: i64,
+    bytes: &[u8],
+    extension: &str,
+) -> Result<String, String> {
+    let directory = asset_directory(folder, &["assets", &id.to_string()], true)?;
+    let name = format!("{}.{extension}", hash(bytes));
+    write_once(&directory, &name, bytes)?;
+    Ok(format!("assets/{id}/{name}"))
+}
+
+/// Deletes `assets/<id>/<file>` of this capture. Other paths are left alone.
+pub(super) fn remove_entry_asset(folder: &Path, id: i64, path: &str) -> Result<(), String> {
+    let prefix = format!("assets/{id}/");
+    let Some(name) = path.strip_prefix(&prefix).filter(|_| asset_path(path)) else {
+        return Ok(());
+    };
+    let directory = asset_directory(folder, &["assets", &id.to_string()], false)?;
+    let target = directory.join(name);
+    if fs::symlink_metadata(&target).is_ok_and(|m| m.is_file()) {
+        fs::remove_file(target).map_err(message)?;
+    }
+    Ok(())
+}
+
+fn write_once(directory: &Path, name: &str, image: &[u8]) -> Result<(), String> {
+    let target = directory.join(name);
     if !target.exists() {
-        let mut file = tempfile::NamedTempFile::new_in(&directory).map_err(message)?;
+        let mut file = tempfile::NamedTempFile::new_in(directory).map_err(message)?;
         file.write_all(image).map_err(message)?;
         file.as_file().sync_all().map_err(message)?;
         file.persist_noclobber(target).map_err(message)?;
@@ -477,7 +546,7 @@ pub(super) fn asset(folder: &Path, id: i64, image: &[u8]) -> Result<String, Stri
             .and_then(|dir| dir.sync_all())
             .map_err(message)?;
     }
-    Ok(format!("assets/{name}"))
+    Ok(())
 }
 
 pub(super) fn scan(folder: &Path) -> Result<(Vec<Document>, Vec<String>), String> {
@@ -496,7 +565,8 @@ pub(super) fn scan(folder: &Path) -> Result<(Vec<Document>, Vec<String>), String
     for path in paths {
         match Document::read(path.clone()) {
             Ok(Some(doc))
-                if ids.insert(doc.header.datadeck.id) && urls.insert(doc.header.url.clone()) =>
+                if ids.insert(doc.header.datadeck.id)
+                    && (doc.header.url.is_empty() || urls.insert(doc.header.url.clone())) =>
             {
                 docs.push(doc)
             }

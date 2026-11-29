@@ -22,7 +22,7 @@ fn metadata() -> Div {
 pub(super) fn note_excerpt(text: &str) -> String {
     text.lines()
         .map(str::trim)
-        .find(|line| !line.is_empty())
+        .find(|line| !line.is_empty() && !crate::library::image_only_line(line))
         .unwrap_or_default()
         .chars()
         .take(200)
@@ -34,8 +34,11 @@ pub(super) fn note_excerpt(text: &str) -> String {
 pub(crate) fn first_paragraph(text: &str) -> String {
     text.lines()
         .map(str::trim)
-        .skip_while(|line| line.is_empty() || line.starts_with('#'))
+        .skip_while(|line| {
+            line.is_empty() || line.starts_with('#') || crate::library::image_only_line(line)
+        })
         .take_while(|line| !line.is_empty())
+        .filter(|line| !crate::library::image_only_line(line))
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -256,4 +259,16 @@ fn empty_catalog(no_entries: bool) -> Div {
             row.child(div().mt_2().text_size(px(13.)).text_color(rgb(MUTED))
             .child("Paste a web address to get started. A note can go before or after the URL."))
         })
+}
+
+#[cfg(test)]
+mod image_line_tests {
+    use super::{first_paragraph, note_excerpt};
+
+    #[test]
+    fn image_lines_stay_out_of_card_text_and_post_copy() {
+        let note = "![](assets/1/a.png)\n\nGold since 1833\n![](assets/1/b.png)\n";
+        assert_eq!(note_excerpt(note), "Gold since 1833");
+        assert_eq!(first_paragraph(note), "Gold since 1833");
+    }
 }

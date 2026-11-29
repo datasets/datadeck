@@ -14,6 +14,10 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
         return div().into_any_element();
     };
     let editor = view.library.read(cx).note_editor(item.id);
+    let images = editor
+        .as_ref()
+        .map(|e| crate::library::note_images(e.read(cx).value()))
+        .unwrap_or_default();
     div()
         .size_full()
         .min_w_0()
@@ -41,7 +45,7 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
                         .line_height(px(24.))
                         .child(item.title.clone()),
                 )
-                .child(page_link(item))
+                .children(page_link(item))
                 .children(status(item, cx))
                 .children(files(item, cx))
                 .child(
@@ -58,7 +62,8 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
                                 .text_color(rgb(DIM))
                                 .child("Opening the note…")
                                 .into_any_element(),
-                        }),
+                        })
+                        .children(attachments(item.id, &images, cx)),
                 )
                 .child(footer(item, cx)),
         )
@@ -93,7 +98,14 @@ fn header(item: &FoundItem, cx: &mut Context<DeckView>) -> Div {
                 .text_size(px(12.))
                 .line_height(px(18.))
                 .text_color(rgb(DIM))
-                .child(format!("· {}", item.host)),
+                .child(format!(
+                    "· {}",
+                    if item.url.is_empty() {
+                        "image"
+                    } else {
+                        &item.host
+                    }
+                )),
         )
         .child(
             div()
@@ -134,18 +146,23 @@ fn thumbnail(item: &FoundItem) -> Option<Div> {
     }
 }
 
-fn page_link(item: &FoundItem) -> Stateful<Div> {
+fn page_link(item: &FoundItem) -> Option<Stateful<Div>> {
+    if item.url.is_empty() {
+        return None;
+    }
     let url = item.url.clone();
-    div()
-        .id("deck-capture-url")
-        .cursor_pointer()
-        .font_family(MONO)
-        .text_size(px(12.))
-        .line_height(px(17.))
-        .text_color(rgb(MID))
-        .hover(|s| s.text_color(rgb(INK)).underline())
-        .child(format!("{} ↗", bare_url(&item.url)))
-        .on_click(move |_, _, cx| cx.open_url(&url))
+    Some(
+        div()
+            .id("deck-capture-url")
+            .cursor_pointer()
+            .font_family(MONO)
+            .text_size(px(12.))
+            .line_height(px(17.))
+            .text_color(rgb(MID))
+            .hover(|s| s.text_color(rgb(INK)).underline())
+            .child(format!("{} ↗", bare_url(&item.url)))
+            .on_click(move |_, _, cx| cx.open_url(&url)),
+    )
 }
 
 /// Says plainly that the page is still being read, or that it could not be.
@@ -241,14 +258,73 @@ fn footer(item: &FoundItem, cx: &mut Context<DeckView>) -> Div {
         .flex()
         .flex_wrap()
         .gap(px(8.))
-        .child(
-            plain_button("deck-capture-open", "Open page ↗")
-                .on_click(move |_, _, cx| cx.open_url(&url)),
-        )
+        .when(!url.is_empty(), |row| {
+            row.child(
+                plain_button("deck-capture-open", "Open page ↗")
+                    .on_click(move |_, _, cx| cx.open_url(&url)),
+            )
+        })
         .child(
             plain_button("deck-capture-markdown", "Open Markdown file")
                 .on_click(cx.listener(move |this, _, _, cx| this.open_markdown(id, cx))),
         )
+}
+
+/// The note's images as small tiles, as in InboxApp: click one to open it, × to
+/// take it out of the note and delete the file.
+fn attachments(id: i64, images: &[String], cx: &mut Context<DeckView>) -> Option<Div> {
+    if images.is_empty() {
+        return None;
+    }
+    let inbox = crate::library::inbox_path().ok()?;
+    Some(
+        div()
+            .pt(px(4.))
+            .flex()
+            .flex_wrap()
+            .gap(px(8.))
+            .children(images.iter().enumerate().map(|(i, path)| {
+                let file = inbox.join(path);
+                let open = file.clone();
+                let remove = path.clone();
+                div()
+                    .id(("deck-capture-image", i))
+                    .group("deck-capture-image")
+                    .relative()
+                    .size(px(72.))
+                    .flex_none()
+                    .border_1()
+                    .border_color(rgb(RULE))
+                    .bg(rgb(WASH))
+                    .overflow_hidden()
+                    .cursor_pointer()
+                    .child(img(file).size_full().object_fit(ObjectFit::Cover))
+                    .on_click(move |_, _, cx| cx.open_with_system(&open))
+                    .child(
+                        div()
+                            .id(("deck-capture-image-remove", i))
+                            .absolute()
+                            .top(px(3.))
+                            .right(px(3.))
+                            .size(px(18.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .rounded(px(RADIUS))
+                            .bg(rgb(INK))
+                            .text_color(rgb(PAPER))
+                            .text_size(px(12.))
+                            .line_height(px(12.))
+                            .opacity(0.75)
+                            .hover(|s| s.opacity(1.))
+                            .child("×")
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                cx.stop_propagation();
+                                this.remove_image(id, remove.clone(), cx)
+                            })),
+                    )
+            })),
+    )
 }
 
 fn small_label(text: &'static str) -> Div {

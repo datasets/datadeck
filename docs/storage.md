@@ -17,7 +17,7 @@ Compare the change in per-capita emissions with the change in total emissions.
 Check which countries have a continuous historical series.
 ```
 
-The only required frontmatter field is `url`. DataDeck adds metadata as it becomes available. The note starts below the closing `---` and can contain regular Markdown, including headings, links, paragraphs, and code blocks. Edit the body in your favorite text editor and return to DataDeck to read it. A new capture or a repeat capture determines the position in the log. Editing an existing note keeps its place. For files created by another tool, supply `captured_at` if you want to control their position. Entries without a date follow the dated captures.
+A capture needs a `url`, except one made by pasting an image, which DataDeck marks in its `datadeck` field. DataDeck adds metadata as it becomes available. The note starts below the closing `---` and can contain regular Markdown, including headings, links, paragraphs, and code blocks. Edit the body in your favorite text editor and return to DataDeck to read it. A new capture or a repeat capture determines the position in the log. Editing an existing note keeps its place. For files created by another tool, supply `captured_at` if you want to control their position. Entries without a date follow the dated captures.
 
 ## Frontmatter fields
 
@@ -30,6 +30,8 @@ The only required frontmatter field is `url`. DataDeck adds metadata as it becom
 | `files` | Data resources that can be opened in the viewer. |
 | `images`, `visualizations` | Discovered links with a title and URL. |
 | `thumbnail` | Relative path to a cached image under `assets/`. |
+
+Pasted images are kept as copied in the capture's own folder, `assets/<id>/`, and linked from its note as `![](assets/<id>/<file>)`. Removing an image in DataDeck deletes the line and the file.
 | `posted` | Posts made from DataDeck about this capture: a list of `channel` (such as `bluesky`), `url` (the post's page) and `date` (`YYYY-MM-DD`). |
 | `datadeck` | Bookkeeping for app-created files, including stable identification and edit tracking. Other readers can ignore it. |
 

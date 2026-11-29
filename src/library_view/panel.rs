@@ -351,17 +351,19 @@ impl LibraryView {
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(entry.title().to_owned()),
                     )
-                    .child(
-                        div()
-                            .id("visit-bookmark")
-                            .cursor_pointer()
-                            .font_family(MONO)
-                            .text_size(px(11.))
-                            .text_color(rgb(MUTED))
-                            .hover(|s| s.underline())
-                            .child(format!("{} ↗", item.url))
-                            .on_click(move |_, _, cx| cx.open_url(&url)),
-                    ),
+                    .when(!item.url.is_empty(), |s| {
+                        s.child(
+                            div()
+                                .id("visit-bookmark")
+                                .cursor_pointer()
+                                .font_family(MONO)
+                                .text_size(px(11.))
+                                .text_color(rgb(MUTED))
+                                .hover(|s| s.underline())
+                                .child(format!("{} ↗", item.url))
+                                .on_click(move |_, _, cx| cx.open_url(&url)),
+                        )
+                    }),
             )
             .when_some(self.notes.get(&id), |s, n| {
                 s.child(
@@ -410,7 +412,11 @@ impl LibraryView {
                                         .overflow_hidden()
                                         .bg(rgb(0xf7f7f5))
                                         .cursor_pointer()
-                                        .on_click(move |_, _, cx| cx.open_url(&preview_url))
+                                        .on_click(move |_, _, cx| {
+                                            if !preview_url.is_empty() {
+                                                cx.open_url(&preview_url)
+                                            }
+                                        })
                                         .child(
                                             img(preview).size_full().object_fit(ObjectFit::Contain),
                                         ),

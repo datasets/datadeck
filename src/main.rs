@@ -446,7 +446,12 @@ impl Deck {
         .detach()
     }
     fn paste_data(&mut self, _: &PasteData, window: &mut Window, cx: &mut Context<Self>) {
-        let text = cx.read_from_clipboard().and_then(|item| item.text());
+        let clipboard = cx.read_from_clipboard();
+        if let Some(image) = clipboard.as_ref().and_then(clipboard_image) {
+            self.paste_image(image, window, cx);
+            return;
+        }
+        let text = clipboard.and_then(|item| item.text());
         let Some(text) = text.filter(|text| !text.trim().is_empty()) else {
             self.error = Some("Copy spreadsheet cells or delimited text, then paste again.".into());
             cx.notify();
@@ -493,6 +498,31 @@ impl Deck {
         self.clipboard = Some(Arc::new(text));
         self.focus.focus(window);
         self.read_source(CLIPBOARD.into(), None, false, cx);
+    }
+    /// A copied image: added to the open capture's note, else saved as a new
+    /// capture on the Deck with its note open for typing.
+    fn paste_image(&mut self, bytes: Vec<u8>, window: &mut Window, cx: &mut Context<Self>) {
+        self.error = None;
+        let open_note = self.library.read(cx).open_note_id().filter(|_| {
+            (self.deck_open && self.deck.read(cx).capture_note_open(cx)) || self.library_open
+        });
+        if let Some(id) = open_note {
+            self.library
+                .update(cx, |v, cx| v.attach_image(id, bytes, cx));
+            return;
+        }
+        self.link_probe = None;
+        self.url_open = false;
+        if self.library_open {
+            self.focus_library = true;
+        } else {
+            if !self.deck_open {
+                self.show_deck(&ShowDeck, window, cx);
+            }
+            self.deck_captures += 1;
+        }
+        self.library.update(cx, |v, cx| v.capture_image(bytes, cx));
+        cx.notify();
     }
     fn focus_location(&mut self, _: &FocusLocation, w: &mut Window, cx: &mut Context<Self>) {
         if self.library_open && !self.url_open {
@@ -1499,6 +1529,14 @@ fn print_window_number(window: WindowHandle<Deck>, cx: &mut App) {
         Some(number) => println!("window-id: {number}"),
         None => eprintln!("DataDeck: could not read the window number."),
     }
+}
+
+/// The bytes of an image on the clipboard, when it holds one and no text.
+pub(crate) fn clipboard_image(item: &ClipboardItem) -> Option<Vec<u8>> {
+    item.entries().iter().find_map(|entry| match entry {
+        ClipboardEntry::Image(image) => Some(image.bytes.clone()),
+        ClipboardEntry::String(_) => None,
+    })
 }
 
 #[cfg(test)]

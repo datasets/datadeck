@@ -174,6 +174,48 @@ fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
     Some(png.into_inner())
 }
 
+/// The largest pasted image DataDeck keeps (bytes as copied).
+pub(super) const PASTED_BYTES: usize = 20 * 1024 * 1024;
+
+/// The largest picture a card reads (see `Document::bookmark`).
+pub(super) const CARD_BYTES: usize = 4 * 1024 * 1024;
+
+/// Checks a pasted image. Returns a smaller PNG copy (at most 1200 pixels on a
+/// side) when the original is too big for a card, and the original's extension.
+pub(super) fn pasted(bytes: &[u8]) -> Result<(Option<Vec<u8>>, &'static str), String> {
+    if bytes.len() > PASTED_BYTES {
+        return Err("The copied image is larger than 20 MB.".into());
+    }
+    let unsupported = "Copy the image as PNG, JPEG or WebP and paste again.";
+    let format = image::guess_format(bytes).map_err(|_| unsupported)?;
+    let extension = match format {
+        ImageFormat::Png => "png",
+        ImageFormat::Jpeg => "jpg",
+        ImageFormat::WebP => "webp",
+        _ => return Err(unsupported.into()),
+    };
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(16384);
+    limits.max_image_height = Some(16384);
+    limits.max_alloc = Some(512 * 1024 * 1024);
+    reader.limits(limits);
+    let image = reader
+        .decode()
+        .map_err(|e| format!("Could not read the copied image: {e}"))?;
+    // A card shows images up to 4 MB as they are; larger ones get a smaller copy.
+    if bytes.len() <= CARD_BYTES {
+        return Ok((None, extension));
+    }
+    let mut png = Cursor::new(Vec::new());
+    image
+        .thumbnail(1200, 1200)
+        .to_rgba8()
+        .write_to(&mut png, ImageFormat::Png)
+        .map_err(message)?;
+    Ok((Some(png.into_inner()), extension))
+}
+
 pub(super) fn fetch_image(agent: &ureq::Agent, url: &Url) -> Option<Vec<u8>> {
     let mut response = agent
         .get(url.as_str())

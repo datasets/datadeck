@@ -630,3 +630,125 @@ fn a_posted_field_in_another_shape_is_left_alone() {
     let after = std::fs::read_to_string(&saved.path).unwrap();
     assert!(after.contains("posted: yesterday on Mastodon"));
 }
+
+fn png(width: u32, height: u32) -> Vec<u8> {
+    let mut bytes = Cursor::new(Vec::new());
+    image::RgbaImage::from_pixel(width, height, image::Rgba([200, 30, 30, 255]))
+        .write_to(&mut bytes, image::ImageFormat::Png)
+        .unwrap();
+    bytes.into_inner()
+}
+
+#[test]
+fn a_pasted_image_becomes_a_capture_without_a_link() {
+    let dir = tempfile::tempdir().unwrap();
+    let inbox = dir.path().join("inbox");
+    let db = Library::open(inbox.clone()).unwrap();
+    let screenshot = png(2400, 1200);
+    let first = db.capture_image(&screenshot).unwrap();
+    let second = db.capture_image(&png(10, 10)).unwrap();
+    assert_ne!(first.id, second.id);
+    assert!(first.url.is_empty());
+    // The image as copied is kept in the capture's own assets/<id>/ folder, the
+    // note links to it in Markdown, it is the card picture, and there is no url:.
+    let text = fs::read_to_string(&first.path).unwrap();
+    assert!(!text.contains("url:"), "{text}");
+    let images = note_images(&first.notes);
+    assert_eq!(images.len(), 1);
+    assert!(images[0].starts_with(&format!("assets/{}/", first.id)));
+    assert_eq!(first.notes, format!("![]({})\n", images[0]));
+    assert_eq!(fs::read(inbox.join(&images[0])).unwrap(), screenshot);
+    assert_eq!(first.image.as_deref(), Some(&screenshot[..]));
+    // Both survive a fresh read with no warnings, newest first, and nothing is fetched.
+    let (rows, warnings) = Library::open(inbox).unwrap().list_with_warnings().unwrap();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(
+        rows.iter().map(|b| b.id).collect::<Vec<_>>(),
+        [second.id, first.id]
+    );
+    assert!(rows[1].image.is_some());
+    assert_eq!(db.enrich(first.id).unwrap().id, first.id);
+    // A note can be typed under the image; the card and a post skip the image line.
+    let notes = format!("{}Gold since 1833\n", first.notes);
+    db.save_notes(first.id, &first.notes, &notes).unwrap();
+    assert_eq!(db.list().unwrap()[1].notes, notes);
+    assert!(db.capture_image(b"not an image").is_err());
+}
+
+#[test]
+fn a_large_pasted_image_gets_a_smaller_card_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Library::open(dir.path().join("inbox")).unwrap();
+    // Noise does not compress, so this PNG is well over 4 MB.
+    let mut seed = 7u32;
+    let noisy = image::RgbaImage::from_fn(1600, 1000, |_, _| {
+        seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+        image::Rgba(seed.to_be_bytes())
+    });
+    let mut bytes = Cursor::new(Vec::new());
+    noisy.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+    let bytes = bytes.into_inner();
+    assert!(bytes.len() > 4 * 1024 * 1024);
+    let item = db.capture_image(&bytes).unwrap();
+    let thumb = image::load_from_memory(item.image.as_ref().unwrap()).unwrap();
+    assert_eq!((thumb.width(), thumb.height()), (1200, 750));
+}
+
+#[test]
+fn a_pasted_image_attaches_to_an_existing_capture() {
+    let dir = tempfile::tempdir().unwrap();
+    let inbox = dir.path().join("inbox");
+    let db = Library::open(inbox.clone()).unwrap();
+    let saved = db.save(draft("https://example.test/story")).unwrap();
+    assert!(saved.image.is_none());
+    let (item, line) = db.attach_image(saved.id, &png(40, 20)).unwrap();
+    assert!(item.image.is_some(), "first image becomes the thumbnail");
+    assert!(line.starts_with(&format!("![](assets/{}/", saved.id)));
+    // The note is left to the editor.
+    assert_eq!(item.notes, saved.notes);
+    let (again, second) = db.attach_image(saved.id, &png(5, 5)).unwrap();
+    assert_ne!(line, second);
+    assert_eq!(again.image, item.image, "a later image keeps the thumbnail");
+}
+
+#[test]
+fn image_only_lines_are_recognised() {
+    assert!(image_only_line("![](assets/1-abc.png)"));
+    assert!(image_only_line("  ![chart](assets/x.jpg) "));
+    assert!(!image_only_line("See ![](a.png) here"));
+    assert!(!image_only_line("Gold since 1833"));
+}
+
+#[test]
+fn removing_an_image_deletes_its_file_and_moves_the_thumbnail() {
+    let dir = tempfile::tempdir().unwrap();
+    let inbox = dir.path().join("inbox");
+    let db = Library::open(inbox.clone()).unwrap();
+    let item = db.capture_image(&png(30, 20)).unwrap();
+    let (_, line) = db.attach_image(item.id, &png(8, 8)).unwrap();
+    let notes = format!("{}\nGold\n\n{line}\n", item.notes);
+    db.save_notes(item.id, &item.notes, &notes).unwrap();
+    let [first, second] = <[String; 2]>::try_from(note_images(&notes)).unwrap();
+    let after = without_image(&notes, &first);
+    assert_eq!(after, format!("Gold\n\n{line}\n"));
+    db.save_notes(item.id, &notes, &after).unwrap();
+    let updated = db.remove_image(item.id, &first, &after).unwrap();
+    assert!(!inbox.join(&first).exists());
+    assert!(inbox.join(&second).exists());
+    let thumb = image::load_from_memory(updated.image.as_ref().unwrap()).unwrap();
+    assert_eq!(thumb.width(), 8, "thumbnail moved to the remaining image");
+    // Only the capture's own folder is ever deleted from.
+    files::remove_entry_asset(&inbox, item.id, "assets/../x.png").unwrap();
+    files::remove_entry_asset(&inbox, item.id + 1, &second).unwrap();
+    assert!(inbox.join(&second).exists());
+}
+
+#[test]
+fn clearing_a_link_capture_url_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Library::open(dir.path().join("inbox")).unwrap();
+    let saved = db.save(draft("https://example.test/story")).unwrap();
+    let mut blank = draft("");
+    blank.notes = saved.notes.clone();
+    assert!(db.update(&saved, blank).is_err());
+}

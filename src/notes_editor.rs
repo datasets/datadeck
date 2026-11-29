@@ -27,6 +27,8 @@ pub fn bind_keys(cx: &mut App) {
 pub enum NotesEvent {
     Changed,
     Capture(String),
+    /// An image was pasted; its bytes as copied.
+    PasteImage(Vec<u8>),
 }
 
 #[derive(Default)]
@@ -356,8 +358,18 @@ impl NotesEditor {
         }
     }
 
+    /// Types `value` at the cursor, replacing any selection.
+    pub fn insert_text(&mut self, value: &str, cx: &mut Context<Self>) {
+        self.insert(None, value, cx);
+    }
+
     fn paste(&mut self, cx: &mut Context<Self>) {
-        if let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) {
+        let clipboard = cx.read_from_clipboard();
+        if let Some(bytes) = clipboard.as_ref().and_then(crate::clipboard_image) {
+            cx.emit(NotesEvent::PasteImage(bytes));
+            return;
+        }
+        if let Some(text) = clipboard.and_then(|c| c.text()) {
             if self.value().is_empty()
                 && let Some(url) = crate::web_links::web_url(&text)
             {
