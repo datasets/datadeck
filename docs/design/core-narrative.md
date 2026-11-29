@@ -1,52 +1,48 @@
-# DataDeck: the core narrative
+# DataDeck: the core narrative (draft 4)
 
-Track 1 of the [reboot](reboot.md). One page, no design. Sources: [narrative.md](narrative.md) (draft 3), `PRODUCT.md` and `README.md` on `main` (the app as built), Rufus's quotes in [brief.md](brief.md). Critiqued by a subagent before review; its points are applied.
+Track 1 of the [reboot](reboot.md). Draft 4, after Rufus's review on 2026-11-29. It goes back to the reader and frame settled in draft 3 ([narrative.md](narrative.md)); the morning's draft drifted from them by following the app's feature list. Published with the version history and every build so far on the status page (link in the Beads task datadeck-m5o).
 
-## The gap this page has to close
+## How the narrative got here
 
-Draft 3's line was "Pinterest for data. The pins update." The app on `main` does something else: **Found** (paste a link, get a card with preview, data files and note), **Post** (caption and image ready; Bluesky from the app with a confirm step, X by copy and open) and **Mine** (status of the stories and datasets in a Factory directory). Nothing in the app or in `PRODUCT.md` checks a pinned source for changes. So the site has been selling a feature that isn't planned, which is one reason every build felt vague: the picture had to show something the product doesn't do.
+| Version | Line | Reader | Rufus |
+|---|---|---|---|
+| Product direction (28 Nov, `PRODUCT.md`) | "Mission control and social manager for your data": Mine, Found, Post | A person running many datasets and stories | Approved for the app |
+| Draft 1 (28 Nov) | "The deck for people who keep data and share what they find." Big ideas: A mission control, B found → kept → posted, C Lightroom for data; recommended A+B told through C | Four audiences at once | Critic called it the safe middle |
+| Draft 2 (`cb6614e`) | "When your data changes, the post is already written" ("Strava for your data") | Maintainers of 20–100 public datasets | "I don't know a lot of people who maintain data… it's people who are data curators… more like Cosmos or Pinterest… for data people"; wanted A and B together again |
+| Draft 3 (`4c809f8`) | "Pinterest for data. The pins update." One live collection | **Data curators**; inner ring: people who wrangle data in public | Agreed; "The pins update. I like that idea." |
+| Morning draft (`7e18b7f`) | "Pinterest for data, with the post already written" | "Someone who posts a chart a week" | "I don't get with the post already written… I thought we'd done this really well… we're going back over stuff" |
+| **Draft 4 (now)** | **"Pinterest for data."** | **Data curators**, inner ring as in draft 3 | |
 
-Two more gaps of the same kind: Mine reads only a Factory directory today (GitHub repos and local folders are in `PRODUCT.md` as plans), and the app is macOS 15+ with no signed release yet, while draft 3 said Mac, Windows and Linux.
+## The line
 
-The narrative below follows the app. Each gap becomes a decision for Rufus, not an assumption.
+**Pinterest for data.** Nothing added to it for now.
 
-## The sentence
+## What it is
 
-**Recommended headline: "Pinterest for data, with the post already written."** It keeps the hook Rufus warmed to ("it's not Pinterest quite for data… well, but it is, maybe"), and swaps the unbuilt twist for one the app does today.
+A place to save the **data insights** you find (a chart, a dataset, a data story), keep them together, and share them if you want to. "Data insights" rather than "datasets": what people collect is the insight, with the data behind it.
 
-**Subhead: "Keep the data you find, track the data you publish, post about both."** One verb per job.
-
-Alternatives considered: "Everything you make and find with data, on one deck, ready to post" (awkward, overclaims, no hook); "Mission control for your data, with the post already written" (closest to `PRODUCT.md`, but colder, and invites the dashboard look Rufus called ugly); "Pinterest for data. The pins update." (see decision 1).
-
-This is the meaning; final copy is written at build time.
+Three verbs, in order: **find and save**, **keep**, **share if you want**. Sharing is optional, as on Pinterest; most people collect.
 
 ## The reader
 
-**Someone who posts a chart a week**: a data newsletter writer, a climate or economics writer, an open-data person. Their finds live in tabs and bookmarks, and posting means hunting for the chart and writing a caption from scratch.
+**Data curators**: people who collect and keep an eye on data they care about (world GDP, CO₂, a field they work in), the way people collect on Pinterest or Cosmos. Most of them don't publish.
 
-**Inner ring: people who publish datasets and stories in a pipeline.** For them DataDeck is also mission control. Rufus is the first (a Factory with 129 publications).
+**Inner ring: people who wrangle data in public.** Their own datasets and stories sit on the same deck (Mine). This is Rufus's own case and a quiet line on the page, not the headline.
 
-## What the page says, in order
+## Later, not now
 
-1. **What it is.** The sentence, and one picture: the **Wall**, every item as a card with its chart or preview, your finds and your own work side by side. It is the real deck and the closest thing to Pinterest.
-2. **Keep what you find.** Paste or drop a link and it becomes a card: title, preview, the data files on the page, your note (typed or dictated). Plain Markdown in a folder you own.
-3. **Post it.** Any card becomes a post: image, caption, link. You check it and send it; DataDeck never posts on its own. The moment to show: **Triage**, one story at a time, Enter to post.
-4. **See where your own data stands.** For people who publish: every story and dataset grouped by what needs you (ready to post, stuck, broken link, last push), one search box. Wording depends on decision 2.
+- "The pins update" (saved items that notice when their data changes): a possible feature, not on the page.
+- Mine for any GitHub repo or folder; Windows and Linux; a signed download. The page's download wording follows whatever exists at launch.
 
-Then a short proof strip, not a section each: **fast and native** (GPUI, the framework behind Zed; no browser inside) and **yours** (Markdown files; no DataDeck account, you add your own Bluesky app password). Then get it: wording depends on decision 4.
+## Two directions for the front page
 
-## Left out
+Mixing the two failed every time, so the front page goes one way and the other material lives on its own page.
 
-- **"Data moving the world forward"** and the historic timeline (decision 3).
-- The table viewer and cleaning recipes: real, but not the headline (`PRODUCT.md`).
-- Factory, `publications.csv` and other internals.
-- Change detection on pinned sources, unless decision 1 says otherwise.
-- Teams, enterprise, catalogues, BI.
+1. **Sell the app.** A classic app landing page: "Pinterest for data", a picture of the deck full of saved insights, then find and save, keep, share, and download. "Data insights through the ages" is its own page, linked once.
+2. **Sell the feel.** The front page is "data insights through the ages": why people have always collected data insights (John Snow's cholera map, Nightingale, Booth, Minard, Du Bois), each shown as a saved insight, arriving at today and your own deck. Like Apple pages that sell a feeling before a product. The app's details are on a second page, one click away.
 
-## Decisions for Rufus
+Recommendation: **2, sell the feel.** The complaint about the app-style builds was "no character", and the historic images are what Rufus has liked most all along. The risk is that a visitor can't tell what the app does; one plain sentence near the top and the app page one click away cover that.
 
-1. **"The pins update": in or out?** You liked it ("The pins update. I like that idea"), but it isn't in the product plan. Recommend **out of the page for now, kept as a feature idea**: put it in Beads with a rough cost (re-check each card's source, show what changed when the data can be read, "page changed" otherwise). If it gets built, the headline can grow back into it.
-2. **Mine: describe it as it is, or make "any repo or folder" a product decision first?** Today it reads one Factory directory, which few readers have. Recommend **describe it generically ("your publishing pipeline") and put Mine-for-any-GitHub-repo into Beads as the next product step**; until then the page keeps Mine as section 4, short.
-3. **Does "data moving the world forward" belong on the product page?** Recommend **its own page**, "Data through the ages", linked once from the close. Every build that put history in the hero mixed two styles and blurred what the app does; on its own it can be as beautiful as it likes. The product page keeps at most one line of it.
-4. **Platforms and download.** The app is macOS 15+ only and the first signed release is still to do (datadeck-89q). Recommend the page says **"For Mac. Windows and Linux later."** and the button reads "Join the waitlist" or "Get the preview" until the signed build exists.
-5. **The sentence.** Recommend the headline and subhead above.
+## Next: style within the chosen direction
+
+Feel phrase, type, colour, pictures, and how much to take from the app. Recommendation: the site can differ from the app; share only the name, the wordmark and maybe the accent colour. Done as a small mood board per direction first (4–6 references, 1–2 anti-references), then one static hero each, then logos.
