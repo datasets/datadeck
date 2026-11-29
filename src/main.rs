@@ -12,6 +12,7 @@ mod library_view;
 mod navigation;
 mod notes_editor;
 mod overview;
+mod post_tool;
 mod query;
 mod source;
 mod theme;
@@ -1258,6 +1259,12 @@ Environment:
                            A Bluesky account that overrides the saved one (both needed)
   DATADECK_BLUESKY_SERVICE Bluesky service URL (default https://bsky.social)
 
+Preferences for Factory stories (files in ~/Library/Application Support/DataDeck):
+  post-tool                The owner's post tool (default
+                           ~/src/datopian/marketing/tools/post/post.mjs)
+  post-tool-env            Secrets file for dotenvx (default
+                           ~/src/rufuspollock/secrets/.env)
+
 Bluesky account and posting (see README, Posting):
   datadeck account bluesky set --handle HANDLE --password-env VAR
                          Save the handle, and the app password read from the
@@ -1471,6 +1478,7 @@ fn startup(launch: &launch::Launch) -> deck_view::Startup {
         channel: launch.channel,
         confirm_post: launch.confirm_post,
         accounts: launch.accounts,
+        check_tool: launch.check_tool,
         open: launch.open,
     }
 }

@@ -299,7 +299,11 @@ fn fenced(id: Channel, raw: &[Raw]) -> Result<Section, String> {
                         continue;
                     }
                 }
-                label = LABEL.captures(line).map(|l| l[1].trim().to_lowercase());
+                // An empty label counts as none (copy), as in the tool.
+                label = LABEL
+                    .captures(line)
+                    .map(|l| l[1].trim().to_lowercase())
+                    .filter(|l| !l.is_empty());
             }
         }
     }

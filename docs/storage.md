@@ -30,6 +30,7 @@ The only required frontmatter field is `url`. DataDeck adds metadata as it becom
 | `files` | Data resources that can be opened in the viewer. |
 | `images`, `visualizations` | Discovered links with a title and URL. |
 | `thumbnail` | Relative path to a cached image under `assets/`. |
+| `posted` | Posts made from DataDeck about this capture: a list of `channel` (such as `bluesky`), `url` (the post's page) and `date` (`YYYY-MM-DD`). |
 | `datadeck` | Bookkeeping for app-created files, including stable identification and edit tracking. Other readers can ignore it. |
 
 Custom frontmatter fields, such as `tags` or `project`, survive app edits. Saving through DataDeck can normalize YAML quoting and formatting and remove YAML comments. Store annotations you want to keep in a field or in the Markdown body. An unreadable capture file is left in place while the Library loads the other entries.
@@ -72,6 +73,12 @@ for captured_at, title, url, first_line in sorted(entries, reverse=True):
 ## Existing installations
 
 An upgrade imports the earlier bookmark library from `~/Library/Application Support/DataDeck/library.sqlite3` on macOS. DataDeck reads a consistent snapshot, leaves the original database in place and records the completed migration. If a Markdown capture already has the same URL and a different note, the Markdown file wins and the differing legacy note is preserved under `inbox/Recovered Notes/`. Continue capturing in the new version after the import. If the old version saved conflicting drafts, its `Recovered Notes/` folder remains alongside that database.
+
+## Posts and the Bluesky account
+
+Each post made from DataDeck is one JSON line in `~/Library/Application Support/DataDeck/posts.jsonl`, with `item` (`found:<id>`, `story:<slug>`, `dataset:<slug>` or `cli`), `channel`, `url`, `time` (RFC 3339) and `handle`. Lines are only ever appended. A capture's posts also go into its own `posted:` frontmatter, so other tools can see them.
+
+The Bluesky handle is the `bluesky-handle` preference file in the same directory. The app password is in the macOS Keychain, service `org.datadeck.bluesky`, account = the handle; it is never written to a file. Stories posted through the owner's post tool are recorded by the tool, in the story's `PROMOTION.md`.
 
 ## Opened tables and SQL
 

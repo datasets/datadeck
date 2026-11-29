@@ -120,6 +120,15 @@ impl Header {
     }
 
     pub fn add_posted(&mut self, mark: PostedMark) -> Result<(), String> {
+        if let Some(existing) = self.extra.get("posted")
+            && !existing.is_null()
+            && serde_yaml_ng::from_value::<Vec<PostedMark>>(existing.clone()).is_err()
+        {
+            return Err(
+                "Its posted: field is not a list of channel, url and date, so it was left alone."
+                    .into(),
+            );
+        }
         let mut posted = self.posted();
         posted.push(mark);
         let value = serde_yaml_ng::to_value(posted).map_err(message)?;

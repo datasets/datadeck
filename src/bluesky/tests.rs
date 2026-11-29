@@ -569,3 +569,26 @@ fn rejects_bad_command_lines() {
     .unwrap_err();
     assert!(!error.contains("secret"));
 }
+
+#[test]
+fn an_upload_reply_without_a_blob_stops_before_the_post() {
+    let (base, server) = stub(vec![
+        session_reply(),
+        (200, json!({"ok": true}).to_string()),
+    ]);
+    let draft = PostDraft {
+        text: "Hi".into(),
+        image: Some(PreparedImage {
+            bytes: b"x".to_vec(),
+            mime: "image/png",
+            width: 2,
+            height: 1,
+        }),
+        alt: "A".into(),
+    };
+    let message = post_to(&base, &creds(), &draft, NOW)
+        .unwrap_err()
+        .to_string();
+    assert_eq!(server.join().unwrap().len(), 2);
+    assert!(message.contains("no blob"), "{message}");
+}

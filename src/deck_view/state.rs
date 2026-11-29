@@ -716,8 +716,13 @@ pub fn count_label(channel: Channel, text: &str) -> (String, bool) {
 /// where no compose link exists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Primary {
-    Open { label: &'static str, url: String },
+    Open {
+        label: &'static str,
+        url: String,
+    },
     PostBluesky,
+    /// A Factory story whose post-tool dry run cleared every gate.
+    PostViaTool,
     CopyText,
 }
 
@@ -726,6 +731,7 @@ impl Primary {
         match self {
             Self::Open { label, .. } => label,
             Self::PostBluesky => "Post to Bluesky…",
+            Self::PostViaTool => "Post via post tool…",
             Self::CopyText => "Copy text",
         }
     }

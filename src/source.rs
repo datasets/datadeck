@@ -384,7 +384,13 @@ impl UrlInput {
                 Purpose::Field(_) | Purpose::Capture | Purpose::Search(_)
             )
         {
-            cx.emit(UrlEvent::Open(value.to_owned()));
+            // A password field never hands its value to subscribers.
+            let value = if self.masked {
+                String::new()
+            } else {
+                value.to_owned()
+            };
+            cx.emit(UrlEvent::Open(value));
         }
     }
 

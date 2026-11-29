@@ -84,8 +84,10 @@ impl DeckView {
             .state
             .send
             .as_ref()
-            .is_some_and(|s| s.item == *id && s.step == SendStep::Sending)
+            .is_some_and(|s| s.step == SendStep::Sending)
         {
+            // One post at a time: its result must be recorded before the next.
+            self.flash(id, "Wait for the post on its way", cx);
             return;
         }
         if let Some(post) = self.state.post.as_mut() {
@@ -117,6 +119,16 @@ impl DeckView {
     /// "Post now": sends on the background executor. The password is read from the
     /// Keychain there and never leaves that task.
     fn send_now(&mut self, id: ItemId, cx: &mut Context<Self>) {
+        // Only from the confirm step on screen for this item: a second click lands
+        // on "Sending" and does nothing.
+        if self
+            .state
+            .send
+            .as_ref()
+            .is_none_or(|s| s.item != id || s.step != SendStep::Confirm)
+        {
+            return;
+        }
         let Some(out) = self.outgoing(&id) else {
             return;
         };
@@ -152,10 +164,12 @@ impl DeckView {
             };
             Ok::<_, String>((posted.url, entry, recorded))
         });
-        self.send_task = Some(cx.spawn(async move |this, cx| {
+        // Detached, so the result is always recorded, even if the panel moves on.
+        cx.spawn(async move |this, cx| {
             let result = job.await;
             this.update(cx, |this, cx| this.sent(id, result, cx)).ok();
-        }));
+        })
+        .detach();
     }
 
     fn sent(

@@ -246,6 +246,7 @@ fn side(view: &DeckView, item: &MineItem, cx: &mut Context<DeckView>) -> Div {
             .child(caption_box(&copy.text))
             .child(meta_line(view, &id, &draft, &copy))
             .child(channel_list(&draft, None, cx))
+            .children(super::tool::render(view, &id, copy.id, cx))
             .child(div().flex_1())
             .child(actions(view, &id, &copy.text, copy.id, cx));
     }
@@ -282,6 +283,16 @@ fn actions(
                 .child(key_hint("c"))
                 .on_click(cx.listener(move |this, _, _, cx| this.copy_text(&copy_id, channel, cx))),
         )
+        .when(view.tool_applies(id, channel), |s| {
+            let check_id = id.clone();
+            s.child(
+                plain_button("deck-triage-check-tool", "Check with post tool")
+                    .h(px(38.))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.check_with_tool(&check_id, channel, cx)
+                    })),
+            )
+        })
         .child(
             plain_button("deck-triage-skip", "Skip")
                 .h(px(38.))

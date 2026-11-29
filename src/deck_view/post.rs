@@ -43,7 +43,8 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
             .child(caption_box(&copy.text))
             .child(meta_line(view, &id, &draft, &copy))
             .child(state_line(&copy.state))
-            .children(account_hint(view, &id, copy.id, cx)),
+            .children(account_hint(view, &id, copy.id, cx))
+            .children(super::tool::render(view, &id, copy.id, cx)),
     };
     div()
         .size_full()
@@ -411,6 +412,14 @@ fn footer(
             link_action("deck-post-open", open_label(id))
                 .on_click(cx.listener(move |this, _, _, cx| this.open_story(&story_id, cx))),
         )
+        .when(view.tool_applies(id, channel), |s| {
+            let check_id = id.clone();
+            s.child(
+                link_action("deck-post-check-tool", "Check with post tool").on_click(
+                    cx.listener(move |this, _, _, cx| this.check_with_tool(&check_id, channel, cx)),
+                ),
+            )
+        })
         .child(div().flex_1())
         .when(with_primary, |s| {
             s.child(

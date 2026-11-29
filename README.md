@@ -14,9 +14,37 @@ The same items have three views. **List** (⌘1) is the ledger above. **Wall** (
 
 **Search** (⌘K) filters Mine and Found together. Filters are words: `mine:`, `found:`, `is:review`, `is:unposted`, `is:404`, `is:live`. Move with the arrow keys or J and K, switch columns with Tab, and press Enter to open an item.
 
-**Post** (P) opens a panel beside the list for the selected item: its chart, one tab per channel with the caption from the story's `PROMOTION.md` (or a draft from a title or note), the X character count and where each channel stands. **Copy text**, **Copy image**, **Open story** and **Open in X** or **Open in Bluesky** put the caption in your hands; DataDeck sends nothing and writes nothing to Factory.
+**Post** (P) opens a panel beside the list for the selected item: its chart, one tab per channel with the caption from the story's `PROMOTION.md` (or a draft from a title or note), the X character count and where each channel stands. **Copy text**, **Copy image**, **Open story** and **Open in X** or **Open in Bluesky** put the caption in your hands. DataDeck never writes to Factory; see [Posting](#posting) for what it can post.
 
 **Factory directory.** Mine is read from `~/src/datasets/factory` (`publications.csv`, `inventory/datasets-repos.csv` and `releases/<slug>/PROMOTION.md`). Set `DATADECK_FACTORY_DIR`, or write a path to the `factory-dir` preference file in `~/Library/Application Support/DataDeck/`, to use another directory. Without one, Mine says where it looked. Press ⌘R to read it again.
+
+## Posting
+
+What posts where:
+
+- **Captures and Mine items without a `PROMOTION.md`** can post to Bluesky from the app, once you add a Bluesky account. The Post panel's Bluesky tab then shows **Post to Bluesky…**. Without an account it shows **Open in Bluesky ↗** and an **Add Bluesky account** link. A capture's post is the first paragraph of its note (or its title) and its link, with the preview attached when it is big enough and the title as alt text.
+- **Factory stories with a `PROMOTION.md`** go through the owner's post tool (`datopian/marketing` `tools/post/post.mjs`), never through the app's own posting. See below.
+- **X** stays copy and open: **Open in X ↗** fills in X's compose page and you post there.
+
+**The confirm step.** **Post to Bluesky…** posts nothing. It opens a step in the panel: "Post as @handle?", the final text with its count (Bluesky allows 300 characters; a longer post is blocked), the image and its alt text, and **Post now** and **Cancel**. Only **Post now** sends. The panel then shows **Posted · Open post ↗** with the link, or a plain message and **Try again**. An item posted before says when and asks once more first.
+
+**Add a Bluesky account in the app.** Choose **DataDeck → Accounts…**, or **Add Bluesky account** in the Post panel. Enter your handle and an app password, then **Save**. Create the app password in Bluesky: Settings → Privacy and security → App passwords ([bsky.app/settings/app-passwords](https://bsky.app/settings/app-passwords)). Saving checks nothing over the network; the first post shows whether the password works. **Remove** deletes both.
+
+**Add it from the command line.** The password is read from an environment variable you name, so it never appears in the command line or in any output:
+
+```sh
+dotenvx run --quiet --strict -f ~/src/rufuspollock/secrets/.env -- datadeck account bluesky set --handle <handle> --password-env BLUESKY_RUFUSPOLLOCK_APP_PASSWORD
+datadeck account bluesky status    # the handle and whether a password is stored
+datadeck account bluesky remove
+```
+
+`datadeck post bluesky --text TEXT [--image PATH --alt ALT]` prints the exact record it would send and the image size. It sends only with `--send`.
+
+**Where things are kept.** The handle is the `bluesky-handle` preference in `~/Library/Application Support/DataDeck/`. The app password is in the macOS Keychain as a generic password, service `org.datadeck.bluesky`, account = the handle. `DATADECK_BLUESKY_HANDLE` and `DATADECK_BLUESKY_APP_PASSWORD`, when both are set, take precedence over the saved account; on other systems they are the only way. Each post is added to `posts.jsonl` beside the preferences, and a capture also gets a `posted:` entry in its Markdown file ([storage](docs/storage.md)).
+
+**Factory stories and the post tool.** For a story with a `PROMOTION.md`, the channels the tool posts itself (its `POSTERS`: Bluesky and Discord today) get **Check with post tool** in the Post panel and Triage. It runs the tool's dry run (`node post.mjs PROMOTION.md --channel <id> --json`; its only network call reads the story link) and shows whether the checks pass, the pack hash, and whether the posting rule clears and why not: no fact-check stamp, no `approve:` hash, the kill switch, already posted, a missing secrets file. When every gate clears, the primary button becomes **Post via post tool…**, which asks "Post to Bluesky as the DataHub account via the post tool? It will write the post URL into PROMOTION.md." **Post now** runs `dotenvx run --quiet --strict -f <env> -- node post.mjs PROMOTION.md --channel <id> --post`, shows the tool's output and reads Factory again. The tool checks its credentials and writes `posted:` itself; DataDeck never writes `PROMOTION.md`. When the gates do not clear there is no post action, only the reasons and Copy and Open.
+
+The tool is found with two preferences: `post-tool` (default `~/src/datopian/marketing/tools/post/post.mjs`) and `post-tool-env` (default `~/src/rufuspollock/secrets/.env`, passed to `dotenvx run -f`). If the tool file or `node` is missing, **Check with post tool** is not shown.
 
 ## Capture a link and jot down a note
 

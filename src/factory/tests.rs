@@ -559,6 +559,14 @@ fn fence_errors_match_the_post_tool() {
 }
 
 #[test]
+fn an_empty_label_marks_copy_as_in_the_tool() {
+    let text =
+        "---\ntitle: T\nurl: https://a.test/t\n---\n\n## bluesky\n\n  :\n\n```\nCopy.\n```\n";
+    let promo = parse_promotion(text, Path::new("/r")).expect("parse");
+    assert_eq!(promo.channel(Channel::Bluesky).unwrap().body, "Copy.");
+}
+
+#[test]
 fn channel_links_replace_existing_utm_tags() {
     assert_eq!(
         promotion::channel_link("https://a.test/p?utm_source=old&q=1", "bluesky", "c 1"),

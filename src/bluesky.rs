@@ -370,6 +370,13 @@ pub fn post_to(
                     image.mime,
                     image.bytes.clone(),
                 )?;
+                if !uploaded["blob"].is_object() {
+                    return Err(PostError::Refused {
+                        step: "image upload",
+                        status: 200,
+                        message: "the reply has no blob".into(),
+                    });
+                }
                 Some(ImageMeta {
                     blob: uploaded["blob"].clone(),
                     width: image.width,

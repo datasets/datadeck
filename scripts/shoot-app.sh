@@ -12,6 +12,9 @@
 # Usage: scripts/shoot-app.sh [OUT_DIR]   (default docs/mockups/shots)
 # Needs: macOS, and Screen Recording permission for the terminal that runs it.
 # WAIT=seconds sets the pause before each capture (default 6).
+# SCENES=posting shoots the posting scenes instead (bsky-*.png): the Post panel
+# and confirm step with a fake account from the environment (nothing is sent),
+# the accounts sheet, and a story after "Check with post tool" (a dry run).
 
 set -u
 cd "${0:A:h}/.."
@@ -36,13 +39,16 @@ mkdir -p "$out"
 work=$(mktemp -d "${TMPDIR:-/tmp}/datadeck-shots.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT
 
+# Extra environment for the next scene, as NAME=value words.
+extra=()
+
 shoot() {
   local name=$1; shift
   local config=$work/config-$name
   mkdir -p "$config"
   cp -R tests/fixtures/config/. "$config/"
   env XDG_CONFIG_HOME="$config" DATADECK_FACTORY_DIR="$factory" DATADECK_TODAY=2026-11-28 \
-    ./target/release/datadeck --window-size 1280x800 --print-window-id "$@" \
+    "${extra[@]}" ./target/release/datadeck --window-size 1280x800 --print-window-id "$@" \
     > "$work/$name.out" 2> "$work/$name.err" &
   local pid=$!
   sleep "$wait"
@@ -65,6 +71,18 @@ shoot() {
   fi
   echo "shot $out/$name.png"
 }
+
+if [[ ${SCENES:-} == posting ]]; then
+  # A fake account: the handle is not real and the password is a dummy.
+  extra=(DATADECK_BLUESKY_HANDLE=datadeck-test.invalid DATADECK_BLUESKY_APP_PASSWORD=dummy-not-a-password)
+  shoot bsky-panel --view list --select "$penguins" --post --channel bluesky
+  shoot bsky-confirm --view list --select "$penguins" --confirm-post
+  extra=()
+  shoot bsky-accounts --view list --accounts
+  wait=$(( wait + 6 ))
+  shoot bsky-tool --view list --select arctic-sea-ice --post --channel bluesky --check-tool
+  exit 0
+fi
 
 shoot app-1 --view list
 shoot app-2 --view wall

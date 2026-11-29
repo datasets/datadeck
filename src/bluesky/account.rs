@@ -61,7 +61,7 @@ impl EnvAccount {
     fn both(&self) -> Option<Credentials> {
         Some(Credentials {
             handle: normalize_handle(self.handle.as_deref()?),
-            password: self.password.clone()?,
+            password: self.password.as_deref()?.trim().to_owned(),
         })
     }
 }

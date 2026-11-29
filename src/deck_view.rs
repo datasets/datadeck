@@ -10,6 +10,7 @@ mod send;
 pub mod state;
 mod style;
 pub mod thumbs;
+mod tool;
 mod topbar;
 mod triage;
 mod wall;
@@ -127,6 +128,8 @@ pub struct Startup {
     pub confirm_post: bool,
     /// Open the accounts sheet.
     pub accounts: bool,
+    /// Run the post tool's dry run for the selected story's channel.
+    pub check_tool: bool,
     /// Open the selected item as Enter would (a capture's panel).
     pub open: bool,
 }
@@ -172,7 +175,11 @@ pub struct DeckView {
     pub posts: Vec<crate::bluesky::record::PostRecord>,
     accounts: Option<accounts::AccountSheet>,
     focus_accounts: bool,
-    send_task: Option<Task<()>>,
+    /// The owner's post tool, when it and `node` are on this Mac.
+    pub tool_config: Option<crate::post_tool::ToolConfig>,
+    /// The post tool's last dry run or post, for one story and channel.
+    pub tool: Option<tool::ToolRun>,
+    tool_task: Option<Task<()>>,
 }
 
 impl EventEmitter<DeckEvent> for DeckView {}
@@ -231,7 +238,9 @@ impl DeckView {
                 .unwrap_or_default(),
             accounts: None,
             focus_accounts: false,
-            send_task: None,
+            tool_config: crate::post_tool::config(),
+            tool: None,
+            tool_task: None,
         }
     }
 
@@ -390,6 +399,9 @@ impl DeckView {
             .is_some_and(|s| s.step != state::SendStep::Sending)
         {
             self.cancel_send(cx);
+            return;
+        }
+        if self.cancel_tool_confirm(cx) {
             return;
         }
         if self.state.capture.is_some() {
@@ -649,6 +661,9 @@ impl DeckView {
     /// The primary action for an item's channel, with the Deck's own Bluesky posting
     /// when the copy is drafted and an account is set up.
     pub fn primary_for(&self, id: &ItemId, channel: Channel, text: &str) -> Primary {
+        if self.tool_clears(id, channel) {
+            return Primary::PostViaTool;
+        }
         state::primary_action(channel, text, self.can_post_bluesky(id))
     }
 
@@ -753,6 +768,7 @@ impl DeckView {
         match self.primary_for(id, channel, &text) {
             Primary::Open { url, .. } => cx.open_url(&url),
             Primary::PostBluesky => self.start_send(id, cx),
+            Primary::PostViaTool => self.confirm_tool_post(cx),
             Primary::CopyText => self.copy_text(id, channel, cx),
         }
     }
@@ -1094,9 +1110,13 @@ impl DeckView {
                 if let Some(channel) = startup.channel {
                     post.channel = channel;
                 }
+                let channel = post.channel;
                 self.state.post = Some(post);
                 if startup.confirm_post {
                     self.start_send(&id, cx);
+                }
+                if startup.check_tool {
+                    self.check_with_tool(&id, channel, cx);
                 }
             }
             Some(_) => {}

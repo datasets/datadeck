@@ -612,3 +612,21 @@ fn recorded_posts_go_into_the_frontmatter_and_keep_the_note() {
     assert_eq!(rows[0].posted, [mark.clone(), mark]);
     assert_eq!(rows[0].notes, "Follow up on units");
 }
+
+#[test]
+fn a_posted_field_in_another_shape_is_left_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Library::open(dir.path().join("inbox")).unwrap();
+    let saved = db.save(draft("https://example.test/other")).unwrap();
+    let text = std::fs::read_to_string(&saved.path).unwrap();
+    let edited = text.replacen("---\n", "---\nposted: yesterday on Mastodon\n", 1);
+    std::fs::write(&saved.path, &edited).unwrap();
+    let mark = PostedMark {
+        channel: "bluesky".into(),
+        url: "https://bsky.app/profile/a.test/post/1".into(),
+        date: "2026-11-29".into(),
+    };
+    assert!(db.record_post(saved.id, mark).is_err());
+    let after = std::fs::read_to_string(&saved.path).unwrap();
+    assert!(after.contains("posted: yesterday on Mastodon"));
+}
