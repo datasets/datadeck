@@ -1336,7 +1336,7 @@ mod tests {
         let x = draft.channel(Channel::X).unwrap();
         assert_eq!(
             x.text,
-            "Ice minimum: 4.60. Data: https://datahub.io/blog/ice"
+            "Ice minimum: 4.60. Data: https://datahub.io/blog/ice?utm_source=x&utm_medium=social"
         );
         assert_eq!(x.state, ChannelState::DraftReady);
         assert_eq!(
@@ -1350,7 +1350,10 @@ mod tests {
         // A channel the file lacks falls back to the first tab.
         assert_eq!(draft.channel(Channel::Reddit).unwrap().id, Channel::X);
         let links = crate::factory::link_ranges(&x.text);
-        assert_eq!(&x.text[links[0].clone()], "https://datahub.io/blog/ice");
+        assert_eq!(
+            &x.text[links[0].clone()],
+            "https://datahub.io/blog/ice?utm_source=x&utm_medium=social"
+        );
     }
 
     #[test]

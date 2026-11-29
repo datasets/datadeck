@@ -390,14 +390,15 @@ fn parses_only_whitelisted_channels() {
 fn channel_bodies_are_cleaned_and_expanded() {
     let promo = parse_promotion(PROMO, Path::new("/r")).expect("parse");
     let x = promo.channel(Channel::X).expect("x");
-    assert_eq!(x.body, "Ice is low. Data: https://datahub.io/blog/sea-ice");
+    // `{link}` carries the channel's UTM tags, as the post tool expands it.
+    assert_eq!(
+        x.body,
+        "Ice is low. Data: https://datahub.io/blog/sea-ice?utm_source=x&utm_medium=social&utm_campaign=ice"
+    );
     let reddit = promo.channel(Channel::Reddit).expect("reddit");
     assert_eq!(reddit.body, "I work on DataHub.");
-    // Only Reddit drops `title:`; HN's whole copy is its title line.
-    assert_eq!(
-        promo.channel(Channel::Hn).expect("hn").body,
-        "title: Sea ice"
-    );
+    // Hacker News posts a title and a link, so its caption is the title.
+    assert_eq!(promo.channel(Channel::Hn).expect("hn").body, "Sea ice");
 }
 
 #[test]
@@ -419,7 +420,10 @@ fn posted_without_approve_does_not_leak_into_the_caption() {
     let text = "---\ntitle: T\nurl: https://a.test/t\n---\n\n## x\n\nShort copy. {link}\n\nposted: https://x.com/datahub/status/9\n\n## bluesky\n\nOther copy.\nposted:\napprove: abc\n";
     let promo = parse_promotion(text, Path::new("/r")).expect("parse");
     let x = promo.channel(Channel::X).expect("x");
-    assert_eq!(x.body, "Short copy. https://a.test/t");
+    assert_eq!(
+        x.body,
+        "Short copy. https://a.test/t?utm_source=x&utm_medium=social"
+    );
     assert_eq!(x.posted.as_deref(), Some("https://x.com/datahub/status/9"));
     assert_eq!(x.approve, None);
     let bluesky = promo.channel(Channel::Bluesky).expect("bluesky");
@@ -461,9 +465,106 @@ fn parses_real_promotion_files() {
     assert!(
         linkedin
             .body
-            .ends_with("Read the story: https://datahub.io/blog/2026-temperature-record-hurdle")
+            .ends_with("Read the story: https://datahub.io/blog/2026-temperature-record-hurdle?utm_source=linkedin&utm_medium=social&utm_campaign=temperature_hurdle_2026")
     );
     assert!(!linkedin.body.contains("Notes (not posted)"));
+}
+
+fn promotion_fixture(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/promotion")
+        .join(name)
+}
+
+/// The text the post tool's dry run (`--json`) says it would post for each channel:
+/// `text`, Discord's `content`, Reddit's `first_comment` and HN's `title`.
+fn tool_texts(report: &str) -> Vec<(String, String)> {
+    let text = fs::read_to_string(promotion_fixture(report)).expect("report fixture");
+    let reports: Vec<serde_json::Value> = serde_json::from_str(&text).expect("report JSON");
+    reports
+        .iter()
+        .map(|r| {
+            let payload = &r["payload"];
+            let text = ["text", "content", "first_comment", "title"]
+                .iter()
+                .find_map(|k| payload[*k].as_str())
+                .expect("payload text");
+            (r["channel"].as_str().unwrap().to_owned(), text.to_owned())
+        })
+        .collect()
+}
+
+fn assert_matches_tool(promo: &Promotion, report: &str) {
+    let expected = tool_texts(report);
+    assert_eq!(promo.channels.len(), expected.len(), "{report}");
+    for (channel, text) in expected {
+        let id = Channel::from_id(&channel).expect("channel id");
+        let copy = promo.channel(id).expect("channel in promotion");
+        assert_eq!(copy.body, text, "{report}: {channel}");
+    }
+}
+
+#[test]
+fn unfenced_captions_equal_what_the_post_tool_would_post() {
+    // temperature-report.json: `post.mjs PROMOTION.md --json --offline` on a copy of
+    // the real file (tests/fixtures/factory/releases/2026-temperature-record-hurdle).
+    let dir = fixture_dir().join("releases/2026-temperature-record-hurdle");
+    let text = fs::read_to_string(dir.join(PROMOTION)).expect("fixture");
+    let promo = parse_promotion(&text, &dir).expect("parse");
+    assert_matches_tool(&promo, "temperature-report.json");
+}
+
+#[test]
+fn fenced_captions_equal_what_the_post_tool_would_post() {
+    let dir = promotion_fixture("fenced");
+    let text = fs::read_to_string(dir.join(PROMOTION)).expect("fixture");
+    let promo = parse_promotion(&text, &dir).expect("parse");
+    assert_matches_tool(&promo, "fenced-report.json");
+    // Notes outside the fences, the hand-pasted r/opendata title and the `# Notes`
+    // fence are never copy; quotes around a frontmatter value are dropped.
+    assert!(
+        promo
+            .channels
+            .iter()
+            .all(|c| !c.body.contains("never posted"))
+    );
+    assert!(
+        !promo
+            .channels
+            .iter()
+            .any(|c| c.body.contains("pasted by hand"))
+    );
+    assert_eq!(
+        promo.title,
+        "The 20 lowest Arctic sea ice minimums all came after 2006"
+    );
+    let bluesky = promo.channel(Channel::Bluesky).expect("bluesky");
+    assert_eq!(bluesky.approve.as_deref(), Some("0123456789ab"));
+    let x = promo.channel(Channel::X).expect("x");
+    assert_eq!(
+        x.posted.as_deref(),
+        Some("https://x.com/datahubio/status/1 2026-11-20T10:00:00.000Z")
+    );
+}
+
+#[test]
+fn fence_errors_match_the_post_tool() {
+    let head = "---\ntitle: T\nurl: https://a.test/t\n---\n\n";
+    let two = format!("{head}## x\n\n```\none\n```\n\n```\ntwo\n```\n");
+    assert!(parse_promotion(&two, Path::new("/r")).is_err());
+    let open = format!("{head}## x\n\n```\nnever closed\n");
+    assert!(parse_promotion(&open, Path::new("/r")).is_err());
+    let twice = format!("{head}## x\n\none\n\n## x\n\ntwo\n");
+    assert!(parse_promotion(&twice, Path::new("/r")).is_err());
+}
+
+#[test]
+fn channel_links_replace_existing_utm_tags() {
+    assert_eq!(
+        promotion::channel_link("https://a.test/p?utm_source=old&q=1", "bluesky", "c 1"),
+        "https://a.test/p?utm_source=bluesky&q=1&utm_medium=social&utm_campaign=c+1"
+    );
+    assert_eq!(promotion::channel_link("not a url", "x", ""), "not a url");
 }
 
 #[test]
