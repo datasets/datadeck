@@ -1,5 +1,5 @@
 ---
-title: "DataDeck — collect data, charts and insights, in one deck"
+title: "Collect data, charts and insights, in one deck"
 description: "Collect data, charts and insights, in one deck. Curate data and insights from anywhere as cards: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want."
 image: /img/og-home.jpg
 layout: plain
