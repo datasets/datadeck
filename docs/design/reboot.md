@@ -24,3 +24,19 @@ Two directions, each as a small mood board and then ONE static hero specimen. No
 - **B. The original, refined.** The first build's calm white page and deck animation, with its "middle of the road" problem fixed by sharper type and one strong idea, not by adding a second style.
 
 Rufus picks one (or says what to take from each) before anything is built.
+
+## For a fresh session (start here)
+
+This session ran long and its context is full of rejected builds, so the reboot should start in a new one. Branch `site`, worktree `~/.config/superpowers/worktrees/datadeck/site`, task `datadeck-m5o` in Beads.
+
+Read, in this order, and nothing else at first:
+
+1. This file.
+2. `docs/design/brief.md`, only the sections that quote Rufus (his reactions are the most valuable thing here; the build descriptions between them can be skipped).
+3. `~/Downloads/datopian-brand-ideas.pdf` (direction A's source) and the original build at `site/index.html` (direction B's source).
+4. The real app: `docs/mockups/shots/app-1..6.png` and `DESIGN.md` on `main`.
+5. The mood board `docs/design/mood/board.html` with his per-picture reactions in `brief.md`.
+
+Rules for the new session: follow the designing-look-and-feel skill stage by stage with Rufus's gate at each one; one small thing at a time, shown to him before the next; no page builds and no animation until the narrative and one feel direction are signed off; study the real app before drawing anything that claims to be it; critique with a subagent before showing.
+
+First deliverable: the core narrative on one page (a sentence, the reader, three or four things the page says in order, what is left out), with the open question answered or put to Rufus: does "data moving the world forward" belong on the product page, or on its own page.
