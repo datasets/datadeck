@@ -15,9 +15,9 @@
   <div class="log">
 
     <header class="top">
-      <p class="brand"><a href="#top" aria-label="DataDeck, top of page"><b>DATADECK</b><span class="blk" aria-hidden="true"></span></a><br>
-        <span>DECK.LOG</span><br>
-        <span>CHECKED <time id="clock">06:42</time></span></p>
+      <p class="brand"><img class="mark" src="img/elephant-a.svg" alt="" width="32" height="24"><a href="#top" aria-label="DataDeck, top of page"><b>DATADECK</b></a>
+        <span><time datetime="2027-03-02">2 MAR 2027</time></span>
+        <span>CHECKED <time datetime="2027-03-02T06:42">06:42</time></span></p>
       <nav aria-label="Site">
         <a href="#get">[ DOWNLOAD ]</a>
         <a href="https://github.com/datasets/datadeck">[ GITHUB ]</a>
@@ -27,9 +27,9 @@
 
     <main id="top">
       <section class="row hero" data-scene="all">
-        <div class="m"><div class="mi"><span class="no">000</span><span class="ts">card</span></div></div>
+        <div class="m"><div class="mi"><span class="no">000</span></div></div>
         <div class="c">
-          <p class="orn" aria-hidden="true">~*~ one night in a deck of 168 cards ~*~</p>
+          <p class="orn">One night in a deck of 168 cards</p>
           <h1><span>Pinterest for data.</span> <span>The pins <mark>update.</mark></span></h1>
           <p class="standfirst">A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.</p>
           <p class="cta">
@@ -87,17 +87,17 @@
       </section>
 
       <section class="row" id="fast" data-scene="fast">
-        <div class="m"><div class="mi"><span class="no">004</span><span class="ts">gpu</span></div></div>
+        <div class="m"><div class="mi"><span class="no">004</span></div></div>
         <div class="c">
           <p class="k"># FAST</p>
           <h2>Thousands of cards filter as you type.</h2>
           <p>Native, built on GPUI, the GPU framework behind the Zed editor. No browser inside. Mac, Windows, Linux.</p>
-          <p class="keys" aria-label="Keyboard shortcuts"><span><kbd>&#8984;K</kbd> search or paste</span><span><kbd>&#8984;1</kbd> list</span><span><kbd>&#8984;2</kbd> wall</span><span><kbd>&#8984;3</kbd> triage</span><span><kbd>return</kbd> post</span></p>
+          <p class="keys" aria-label="Keyboard shortcuts"><span><kbd>Ctrl/&#8984; K</kbd> search or paste</span><span><kbd>Ctrl/&#8984; 1 2 3</kbd> list, wall, triage</span><span><kbd>return</kbd> post</span></p>
         </div>
       </section>
 
       <section class="row" id="yours" data-scene="yours">
-        <div class="m"><div class="mi"><span class="no">005</span><span class="ts">~/deck</span></div></div>
+        <div class="m"><div class="mi"><span class="no">005</span></div></div>
         <div class="c">
           <p class="k"># YOURS</p>
           <h2>Cards are Markdown files in a folder you own.</h2>
@@ -106,15 +106,15 @@
 ---
 title:   CO<sub>2</sub> at Mauna Loa
 source:  https://gml.noaa.gov/ccgg/trends/
-checked: 2026-11-29 06:14
+checked: 2027-03-02 06:14
 latest:  426.9 ppm
 ---
 The one chart I show everyone first.</pre>
         </div>
       </section>
 
-      <section class="row get" id="get" data-scene="all">
-        <div class="m"><div class="mi"><span class="no">006</span><span class="ts">get it</span></div></div>
+      <section class="row get" id="get" data-scene="overview">
+        <div class="m"><div class="mi"><span class="no">006</span></div></div>
         <div class="c">
           <p class="k"># DOWNLOAD</p>
           <h2>Start your deck tonight.</h2>
@@ -129,24 +129,24 @@ The one chart I show everyone first.</pre>
     </main>
 
     <footer class="row foot">
-      <div class="m"><div class="mi"><span class="no">EOF</span></div></div>
+      <div class="m"></div>
       <div class="c">
-        <p class="orn" aria-hidden="true">~*~</p>
         <p>DataDeck is open source: <a href="https://github.com/datasets/datadeck">github.com/datasets/datadeck</a></p>
-        <p>People have been pinning data up since 1786. <a href="#">Data through the ages <span class="ar"></span></a></p>
+        <p>People have been pinning data up since 1786. <a href="../index.html">Data through the ages <span class="ar"></span></a></p>
         <p class="credits">Two old cards hide in the deck. Florence Nightingale, <i>Diagram of the Causes of Mortality in the Army in the East</i>, 1858 (David Rumsey Map Collection scan; public domain). W. E. B. Du Bois, <i>City and Rural Population, 1890</i>, shown in Paris in 1900 (Library of Congress; public domain). Type: IBM Plex, SIL Open Font License.</p>
+        <p class="alt">Other versions of this page: <a href="../index.html">Hybrid</a> &middot; <a href="../plates/index.html">Plates</a></p>
       </div>
     </footer>
   </div>
 
   <aside class="stage-wrap" aria-label="The deck, animated">
     <div class="stage" id="stage">
-      <p class="vh">An animation of DataDeck. A deep deck of 168 data cards recedes into the distance. A link is pasted and becomes a new card. A filter brings forward the cards that moved overnight, and one changes from 426.5 to 426.9 parts per million. That card opens into a drafted post with its chart, which is then sent.</p>
+      <p class="vh">An animation of DataDeck. A deck of 168 data cards recedes into the distance. A link is pasted and becomes a new card. A filter brings forward the cards that moved overnight, and one changes from 426.5 to 426.9 parts per million. That card opens into a drafted post with its chart, which is then sent.</p>
       <button class="pause" id="pause" type="button" aria-pressed="false">[ pause ]</button>
 
       <div class="scene" aria-hidden="true">
         <div class="cap">
-          <div class="rail" id="rail"><span>00 deck</span><span>01 collect</span><span>02 moved</span><span>03 share</span></div>
+          <div class="rail" id="rail"><span>01 collect</span><span>02 moved</span><span>03 share</span><span class="w">04 fast</span><span class="w">05 yours</span></div>
           <p class="cap-line" id="capLine">Everything you follow, on one deck.</p>
           <p class="tally"><span><b id="tCards">168</b> cards</span><span class="mv"><b>3</b> moved<span class="x"> overnight</span></span><span id="tPostWrap"><b>1</b> <span id="tPost">post ready</span></span><time id="sClock">06:42</time></p>
         </div>
@@ -163,7 +163,7 @@ The one chart I show everyone first.</pre>
               </svg>
               <span class="cover" id="cover"></span>
               <span class="lbl l1">317 ppm<br><i>1960</i></span>
-              <span class="lbl l2"><b>426.9 ppm</b><br><i>Oct 2026</i></span>
+              <span class="lbl l2"><b>426.9 ppm</b><br><i>Feb 2027</i></span>
               <span class="dot"></span>
             </div>
             <p class="post-cap" id="postCap"></p>

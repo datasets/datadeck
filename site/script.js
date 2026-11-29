@@ -1,10 +1,10 @@
 /* DataDeck "Hybrid" page. Vanilla JS, no dependencies.
    - draws the small charts
    - split-flap cells
-   - three looping demos (hero pin, Collect, See what moved): transform/opacity only,
+   - three looping demos (hero deck, Collect, See what moved): transform/opacity only,
      run only while on screen and the tab is visible, with a pause control,
      and composed stills under prefers-reduced-motion
-   - the timeline: spine progress, current year, plates reveal
+   - the timeline: current year, plates reveal, sticky columns
    - the Fast filter, the draft post, platform name */
 (function () {
   'use strict';
@@ -42,10 +42,10 @@
   }
 
   var CHARTS = {
-    co2: function () {
+    co2: function () {              // monthly, 2017 to early 2027: a rising trend with a gentle yearly wave
       var v = [], t;
-      for (var i = 38 * 12; i <= 66 * 12 + 2; i += 1) { t = i / 12; v.push(317 + 0.8 * t + 0.0128 * t * t + 3.1 * Math.sin(2 * Math.PI * (t - 0.13))); }
-      var p = scale(v, W, H, PAD);
+      for (var m = 0; m <= 120; m++) { t = m / 12; v.push(402 + 2.3 * t + 0.02 * t * t + 2.1 * Math.sin(2 * Math.PI * (t - 0.12)) + 0.45 * Math.sin(4 * Math.PI * (t - 0.02))); }
+      var p = scale(v, W, H, [20, 14, 20, 10]);
       return '<path class="ln" d="' + d(p) + '"/>' + mark(p[p.length - 1]);
     },
     temp: function () {
@@ -135,15 +135,6 @@
   }
   $$('.flap').forEach(function (el) { setFlap(el, 'to'); });
 
-  /* today's date in the last stop of the timeline */
-  (function () {
-    var el = $('#todayFlap'); if (!el) return;
-    var n = new Date(), mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][n.getMonth()];
-    var t = ('0' + n.getDate()).slice(-2) + ' ' + mon + ' ' + n.getFullYear();
-    el.setAttribute('data-to', t); buildFlap(el, t, null);
-    var yb = $('.stop.today'); if (yb) yb.setAttribute('data-year', String(n.getFullYear()));
-  })();
-
   /* ---------------- demos ---------------- */
   var paused = false, demos = [];
   function Demo(el, def) {
@@ -168,22 +159,60 @@
     })();
   };
 
-  /* hero: the pinned card re-checks its source */
+  /* hero: the deck does its three things. Collect, see what moved, share. */
   var heroWord = $('#heroWord');
   var heroEl = $('#demoHero');
+  var HERO_URL = 'https://data.giss.nasa.gov/gistemp/';
+  function heroLog(el, key) {              // key: the active line; null = everything done (the still)
+    var hit = false;
+    $$('.hlog li', el).forEach(function (li) {
+      var me = li.getAttribute('data-s') === key;
+      li.classList.toggle('act', me);
+      li.classList.toggle('done', key === null || (!me && !hit && key !== ''));
+      if (me) hit = true;
+    });
+  }
+  function heroField(el, text) { $('.field', el).classList.toggle('typing', text !== null); $('.typed', el).textContent = text || ''; }
   if (heroEl) new Demo(heroEl, {
-    still: function (el) { $('.card', el).classList.add('on'); setFlap($('.val .flap', el), 'to'); $('[data-status]', el).textContent = 'checked 06:14'; if (heroWord) setFlap(heroWord, 'to'); },
-    reset: function (el) { $('.card', el).classList.remove('on'); setFlap($('.val .flap', el), 'from'); $('[data-status]', el).textContent = 'checked 05:14'; },
+    still: function (el) {                 // all three states at once
+      var sh = $('.c-share', el);
+      heroField(el, null); $('.slot', el).classList.add('filled');
+      $('.c-moved', el).classList.add('on'); setFlap($('.c-moved .flap', el), 'to');
+      sh.classList.add('drafted', 'open'); sh.classList.remove('hit', 'sent');
+      heroLog(el, null); if (heroWord) setFlap(heroWord, 'to');
+    },
+    reset: function (el) {
+      heroField(el, null); $('.slot', el).classList.remove('filled');
+      $('.c-moved', el).classList.remove('on'); setFlap($('.c-moved .flap', el), 'from');
+      $('.c-share', el).classList.remove('drafted', 'open', 'hit', 'sent');
+      heroLog(el, '');
+    },
     play: async function (el, sleep, alive) {
-      var st = $('[data-status]', el), fl = $('.val .flap', el);
-      await sleep(1700);
-      st.textContent = 'checking gml.noaa.gov…';
-      await sleep(1100);
+      var fl = $('.c-moved .flap', el), sh = $('.c-share', el);
+      heroLog(el, 'collect');                                   // 23:58 a link becomes a card
+      await sleep(500);
+      heroField(el, '');
+      await sleep(220);
+      heroField(el, HERO_URL);
+      await sleep(650);
+      heroField(el, null); $('.slot', el).classList.add('filled');
+      await sleep(900);
+      heroLog(el, 'moved');                                     // 06:14 the value flips
+      await sleep(200);
       flapTo(fl, fl.getAttribute('data-to'), alive);
       if (heroWord) flapTo(heroWord, 'update.', alive, { all: true, stagger: 55, step: 55 });
       await sleep(520);
-      $('.card', el).classList.add('on'); st.textContent = 'moved 06:14';
-      await sleep(5600);
+      $('.c-moved', el).classList.add('on');
+      await sleep(1100);
+      heroLog(el, 'share');                                     // 06:42 the post is drafted; you send it
+      sh.classList.add('drafted');
+      await sleep(600);
+      sh.classList.add('open');
+      await sleep(1700);
+      sh.classList.add('hit');
+      await sleep(280);
+      sh.classList.remove('hit'); sh.classList.add('sent');
+      await sleep(3800);
     }
   });
 
@@ -191,8 +220,8 @@
   var URL_ = 'https://data.giss.nasa.gov/gistemp/';
   var colEl = $('#demoCollect');
   if (colEl) new Demo(colEl, {
-    still: function (el) { $('.slot', el).classList.add('filled'); $('.field', el).classList.remove('typing'); $('.typed', el).textContent = ''; $('[data-count]', el).textContent = '15'; $('.enter', el).classList.remove('hit'); },
-    reset: function (el) { $('.slot', el).classList.remove('filled'); $('.field', el).classList.remove('typing'); $('.typed', el).textContent = ''; $('[data-count]', el).textContent = '14'; $('.enter', el).classList.remove('hit'); },
+    still: function (el) { $('.slot', el).classList.add('filled'); $('.field', el).classList.remove('typing'); $('.typed', el).textContent = ''; $('[data-count]', el).textContent = '15'; $('[data-tracked]', el).textContent = '10'; $('.enter', el).classList.remove('hit'); },
+    reset: function (el) { $('.slot', el).classList.remove('filled'); $('.field', el).classList.remove('typing'); $('.typed', el).textContent = ''; $('[data-count]', el).textContent = '14'; $('[data-tracked]', el).textContent = '9'; $('.enter', el).classList.remove('hit'); },
     play: async function (el, sleep) {
       var typed = $('.typed', el), field = $('.field', el), key = $('.enter', el);
       await sleep(1300);
@@ -203,7 +232,7 @@
       key.classList.add('hit');
       await sleep(260);
       key.classList.remove('hit'); field.classList.remove('typing'); typed.textContent = '';
-      $('.slot', el).classList.add('filled'); $('[data-count]', el).textContent = '15';
+      $('.slot', el).classList.add('filled'); $('[data-count]', el).textContent = '15'; $('[data-tracked]', el).textContent = '10';
       await sleep(6200);
     }
   });
@@ -247,12 +276,12 @@
   if (motionBtn) motionBtn.addEventListener('click', function () {
     paused = !paused;
     motionBtn.setAttribute('aria-pressed', String(paused));
-    motionBtn.firstChild.nodeValue = paused ? 'Play' : 'Pause';
+    $('span', motionBtn).textContent = paused ? 'Play' : 'Pause';
     syncAll();
   });
 
   /* ---------------- timeline: reveal, spine, current year ---------------- */
-  var stops = $$('.stop'), cols = $('.cols'), spine = $('.spine i'), tip = $('.spine b'), ybYear = $('#ybYear'), ybName = $('#ybName');
+  var stops = $$('.stop'), cols = $('.cols'), ybYear = $('#ybYear'), ybName = $('#ybName');
   if ('IntersectionObserver' in window) {
     var seen = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } });
@@ -263,11 +292,8 @@
   var ticking = false, lastNow = null;
   function onScroll() {
     ticking = false;
-    if (!cols || !spine) return;
-    var r = cols.getBoundingClientRect(), mid = window.innerHeight * 0.42;
-    var p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
-    spine.style.setProperty('--p', p.toFixed(4));
-    if (tip) tip.style.transform = 'translateY(' + (p * r.height).toFixed(1) + 'px)';
+    if (!cols || !stops.length) return;
+    var mid = window.innerHeight * 0.42;
     var now = stops[0];
     stops.forEach(function (s) {
       var passed = s.getBoundingClientRect().top + 33 < mid;
@@ -285,6 +311,19 @@
   window.addEventListener('resize', req);
   onScroll();
 
+  /* a column that is taller than the window sticks by its bottom edge instead of its top,
+     so neither column leaves a blank stretch beside the other */
+  var inners = $$('.cols .inner');
+  function stick() {
+    var bar = 48, top = bar + 52, vh = window.innerHeight;
+    inners.forEach(function (n) { n.style.top = Math.min(top, vh - n.offsetHeight - 28) + 'px'; });
+  }
+  stick();
+  window.addEventListener('resize', stick);
+  window.addEventListener('load', stick);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(stick);
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(stick); inners.forEach(function (n) { ro.observe(n); }); }
+
   /* ---------------- fast: 150 cards, filtered as you type ---------------- */
   (function () {
     var wall = $('#tiny'), q = $('#q'), qn = $('#qn'), qms = $('#qms'); if (!wall || !q) return;
@@ -299,7 +338,7 @@
         var host = mine ? 'github.com/you' : HOST[(a * 3 + b) % HOST.length];
         var y = 10 + r() * 6, slope = (r() - 0.35) * 0.9, path = '';
         for (var i = 0; i < 12; i++) { y = Math.max(2, Math.min(16, y - slope + (r() - 0.5) * 4)); path += (i ? 'L' : 'M') + (i * 5.2 + 1).toFixed(1) + ' ' + y.toFixed(1); }
-        html += '<div class="t' + (mine ? ' mine' : '') + (mv ? ' mv' : '') + '" data-k="' + ind + ' ' + (ALSO[ind] || '') + ' ' + reg + ' ' + host + (mine ? ' mine yours' : ' found') + (mv ? ' moved' : '') + '" title="' + ind + ' · ' + reg + ' · ' + host + '"><svg viewBox="0 0 60 18" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + '"/></svg><b>' + ind + '</b><span>' + reg + '</span></div>';
+        html += '<div class="t' + (mine ? ' mine' : '') + (mv ? ' mv' : '') + '" data-k="' + ind + ' ' + (ALSO[ind] || '') + ' ' + reg + ' ' + host + (mine ? ' yours' : ' tracked') + (mv ? ' moved' : '') + '" title="' + ind + ' · ' + reg + ' · ' + host + '"><svg viewBox="0 0 60 18" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + '"/></svg><b>' + ind + '</b><span>' + reg + '</span></div>';
         n++;
       });
     });
