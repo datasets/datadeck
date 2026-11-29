@@ -1,0 +1,41 @@
+/* Variant C: IBM Plex throughout. Plex Serif for reading and headlines, big Plex Mono for the years. Loaded after style.css. */
+
+@font-face { font-family: "IBM Plex Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/ibm-plex-serif-400.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Serif"; font-style: normal; font-weight: 500; font-display: swap; src: url(../fonts/ibm-plex-serif-500.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/ibm-plex-serif-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(../fonts/ibm-plex-mono-500.woff2) format("woff2"); }
+
+.type-c {
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --display: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  font-size: 17.5px;
+}
+
+.type-c .wordmark { font: 500 16px/1 var(--mono); letter-spacing: -0.01em; }
+
+.type-c h1, .type-c h2, .type-c .moment-line { font-weight: 400 !important; letter-spacing: -0.022em; }
+.type-c h1 { font-size: clamp(34px, 3.4vw, 50px); line-height: 1.1; }
+
+/* the years: a rule, then a big tabular mono numeral */
+.type-c .year {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: clamp(64px, 7.6vw, 112px);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum", "zero";
+  padding-top: 20px;
+}
+.type-c .year--small { font-size: clamp(48px, 4.4vw, 68px); }
+.type-c .year--ancient { font-size: clamp(58px, 6.2vw, 96px); }
+/* units ("c.", "BCE") set as a small mono label riding the top of the figure */
+.type-c .year .era {
+  font-size: 13px; letter-spacing: 0.04em; line-height: 1;
+  vertical-align: top; position: relative; top: 0.4em;
+  margin: 0 0.6em 0 0; color: var(--mute);
+}
+.type-c .year .era:last-child { margin: 0 0 0 0.7em; }
+
+.type-c .moment-line { font-size: clamp(22px, 2vw, 27px) !important; }
+.type-c .go { font-size: 18px; }
