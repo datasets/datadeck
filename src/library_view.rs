@@ -42,6 +42,10 @@ pub struct FoundItem {
     pub note: String,
     /// A small PNG (at most 320 × 200).
     pub thumbnail: Option<Arc<Image>>,
+    /// The note's first paragraph, its lines joined, for a post's text.
+    pub paragraph: String,
+    /// Posts about this capture, from its `posted:` frontmatter.
+    pub posted: Vec<crate::library::PostedMark>,
 }
 
 pub enum LibraryEvent {
@@ -113,6 +117,8 @@ impl Entry {
             files: self.item.files.clone(),
             note: catalog::note_excerpt(&self.item.notes),
             thumbnail: self.preview.clone(),
+            paragraph: catalog::first_paragraph(&self.item.notes),
+            posted: self.item.posted.clone(),
         }
     }
 
@@ -253,6 +259,29 @@ impl LibraryView {
         (self.selected == Some(id))
             .then(|| self.notes.get(&id).map(|n| n.editor.clone()))
             .flatten()
+    }
+
+    /// Adds a post to the capture's `posted:` frontmatter off the main thread, then
+    /// reads the inbox again so the Deck sees it.
+    pub fn record_post(
+        &mut self,
+        id: i64,
+        mark: crate::library::PostedMark,
+        cx: &mut Context<Self>,
+    ) -> Task<Result<(), String>> {
+        let Some(database) = self.database.clone() else {
+            return Task::ready(Err("The inbox is not open yet.".into()));
+        };
+        let job = cx
+            .background_executor()
+            .spawn(async move { database.record_post(id, mark) });
+        cx.spawn(async move |this, cx| {
+            let result = job.await.map(|_| ());
+            if result.is_ok() {
+                this.update(cx, |this, cx| this.refresh(cx)).ok();
+            }
+            result
+        })
     }
 
     /// Fetches a capture's title, thumbnail and data files again.

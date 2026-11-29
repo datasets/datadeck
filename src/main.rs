@@ -1,3 +1,4 @@
+mod bluesky;
 mod capture;
 mod cli;
 mod data;
@@ -54,7 +55,8 @@ actions!(
         CloseWindow,
         Quickstart,
         ShowLibrary,
-        ShowDeck
+        ShowDeck,
+        ShowAccounts
     ]
 );
 const PAPER: u32 = 0xffffff;
@@ -88,6 +90,23 @@ fn save_preference(key: &str, value: &str) -> std::io::Result<()> {
         std::fs::write(path, value)?;
     }
     Ok(())
+}
+
+fn remove_preference(key: &str) -> std::io::Result<()> {
+    if PREFERENCES_READ_ONLY.load(Ordering::Relaxed) {
+        return Ok(());
+    }
+    match preference_path(key).map(std::fs::remove_file) {
+        Some(Err(error)) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+fn preferences_read_only() -> bool {
+    PREFERENCES_READ_ONLY.load(Ordering::Relaxed)
+}
+/// The app's own directory for preferences and `posts.jsonl`.
+fn config_dir() -> Option<std::path::PathBuf> {
+    dirs::config_dir().map(|dir| dir.join("DataDeck"))
 }
 
 fn caption(source: &str) -> String {
@@ -959,6 +978,10 @@ impl Render for Deck {
             .on_action(cx.listener(Self::paste_data))
             .on_action(cx.listener(Self::toggle_library))
             .on_action(cx.listener(Self::show_deck))
+            .on_action(cx.listener(|s, _: &ShowAccounts, w, cx| {
+                s.show_deck(&ShowDeck, w, cx);
+                s.deck.update(cx, |deck, cx| deck.open_accounts(cx));
+            }))
             .on_action(cx.listener(Self::choose))
             .on_action(cx.listener(Self::choose_folder))
             .on_action(cx.listener(Self::url))
@@ -1219,6 +1242,11 @@ Deck and screenshot options (these leave your preferences unchanged):
   --query TEXT             Start with this search
   --select SLUG            Select a story or dataset slug, or found:ID for a capture
   --post                   Open the Post panel for the selected item
+  --channel ID             The Post panel's channel tab: x, bluesky, discord, ...
+  --confirm-post           Open the Bluesky confirm step for the selected item
+                           (shows what would be posted; nothing is sent)
+  --accounts               Open the accounts sheet
+  --check-tool             Run the post tool's dry run for the selected story
   --open                   Open the selected capture's panel, as Enter would
   --window-size WxH        Window size in points, such as 1280x800
   --print-window-id        Print `window-id: N` for `screencapture -l N` (macOS)
@@ -1226,6 +1254,18 @@ Deck and screenshot options (these leave your preferences unchanged):
 Environment:
   DATADECK_FACTORY_DIR     Factory directory (default ~/src/datasets/factory)
   DATADECK_TODAY           Fix today's date as YYYY-MM-DD, for stable ages
+  DATADECK_BLUESKY_HANDLE, DATADECK_BLUESKY_APP_PASSWORD
+                           A Bluesky account that overrides the saved one (both needed)
+  DATADECK_BLUESKY_SERVICE Bluesky service URL (default https://bsky.social)
+
+Bluesky account and posting (see README, Posting):
+  datadeck account bluesky set --handle HANDLE --password-env VAR
+                         Save the handle, and the app password read from the
+                         environment variable VAR, in the macOS Keychain
+  datadeck account bluesky status   Show the handle and whether a password is stored
+  datadeck account bluesky remove   Remove the handle and its password
+  datadeck post bluesky --text TEXT [--image PATH --alt ALT] [--send]
+                         Print the exact post record (a dry run); --send posts it
 
 Run a saved SQL recipe and write CSV to stdout:
   datadeck run RECIPE.sql FILE_OR_URL [--sheet NAME] [--delimiter comma|tab|semicolon|pipe] [--header yes|no]
@@ -1245,6 +1285,17 @@ fn main() {
                 eprintln!("DataDeck: {error}");
                 std::process::exit(1);
             }
+        }
+        return;
+    }
+    if args
+        .first()
+        .is_some_and(|s| matches!(s.as_str(), "account" | "post"))
+    {
+        let result = bluesky::cli::parse(&args).and_then(bluesky::cli::run);
+        if let Err(e) = result {
+            eprintln!("DataDeck: {e}");
+            std::process::exit(1)
         }
         return;
     }
@@ -1317,7 +1368,11 @@ fn main() {
         cx.set_menus(vec![
             Menu {
                 name: "DataDeck".into(),
-                items: vec![MenuItem::action("Quit DataDeck", Quit)],
+                items: vec![
+                    MenuItem::action("Accounts…", ShowAccounts),
+                    MenuItem::separator(),
+                    MenuItem::action("Quit DataDeck", Quit),
+                ],
             },
             Menu {
                 name: "File".into(),
@@ -1413,6 +1468,9 @@ fn startup(launch: &launch::Launch) -> deck_view::Startup {
     deck_view::Startup {
         select: launch.select.clone(),
         post: launch.post,
+        channel: launch.channel,
+        confirm_post: launch.confirm_post,
+        accounts: launch.accounts,
         open: launch.open,
     }
 }

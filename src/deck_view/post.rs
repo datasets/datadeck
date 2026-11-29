@@ -29,6 +29,22 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
     let Some(copy) = draft.channel(post.channel).cloned() else {
         return div().into_any_element();
     };
+    let send = view
+        .state
+        .send
+        .clone()
+        .filter(|s| s.item == id && copy.id == Channel::Bluesky);
+    let body = match &send {
+        Some(send) => div().child(super::send::render(view, send, cx)),
+        None => div()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(caption_box(&copy.text))
+            .child(meta_line(view, &id, &draft, &copy))
+            .child(state_line(&copy.state))
+            .children(account_hint(view, &id, copy.id, cx)),
+    };
     div()
         .size_full()
         .min_w_0()
@@ -49,11 +65,9 @@ pub(super) fn render(view: &DeckView, _: &mut Window, cx: &mut Context<DeckView>
                 .gap(px(12.))
                 .children(chart(view, &id))
                 .child(tabs(&draft, copy.id, cx))
-                .child(caption_box(&copy.text))
-                .child(meta_line(view, &id, &draft, &copy))
-                .child(state_line(&copy.state)),
+                .child(body),
         )
-        .child(footer(view, &id, &copy, cx))
+        .child(footer(view, &id, &copy, send.is_none(), cx))
         .into_any_element()
 }
 
@@ -336,9 +350,38 @@ pub(super) fn open_label(id: &ItemId) -> &'static str {
     }
 }
 
-fn footer(view: &DeckView, id: &ItemId, copy: &DraftChannel, cx: &mut Context<DeckView>) -> Div {
+/// "Add Bluesky account": drafted copy can be posted from the app once there is one.
+fn account_hint(
+    view: &DeckView,
+    id: &ItemId,
+    channel: Channel,
+    cx: &mut Context<DeckView>,
+) -> Option<Div> {
+    (channel == Channel::Bluesky && view.wants_bluesky_account(id)).then(|| {
+        div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .font_family(SANS)
+            .text_size(px(12.5))
+            .text_color(rgb(MID))
+            .child(
+                link_action("deck-post-add-account", "Add Bluesky account")
+                    .on_click(cx.listener(|this, _, _, cx| this.open_accounts(cx))),
+            )
+            .child("to post from here.")
+    })
+}
+
+fn footer(
+    view: &DeckView,
+    id: &ItemId,
+    copy: &DraftChannel,
+    with_primary: bool,
+    cx: &mut Context<DeckView>,
+) -> Div {
     let channel = copy.id;
-    let primary = super::state::primary_action(channel, &copy.text);
+    let primary = view.primary_for(id, channel, &copy.text);
     let has_image = post_image(view, id).is_some();
     let (copy_id, image_id, story_id, primary_id) =
         (id.clone(), id.clone(), id.clone(), id.clone());
@@ -369,21 +412,19 @@ fn footer(view: &DeckView, id: &ItemId, copy: &DraftChannel, cx: &mut Context<De
                 .on_click(cx.listener(move |this, _, _, cx| this.open_story(&story_id, cx))),
         )
         .child(div().flex_1())
-        .child(
-            accent_button(
-                "deck-post-primary",
-                match primary {
-                    Primary::Open { label, .. } => label,
-                    Primary::CopyText => "Copy text",
-                },
+        .when(with_primary, |s| {
+            s.child(
+                accent_button("deck-post-primary", primary.label())
+                    .child(
+                        div()
+                            .font_family(MONO)
+                            .text_size(px(11.))
+                            .opacity(0.8)
+                            .child("⌘↵"),
+                    )
+                    .on_click(
+                        cx.listener(move |this, _, _, cx| this.primary(&primary_id, channel, cx)),
+                    ),
             )
-            .child(
-                div()
-                    .font_family(MONO)
-                    .text_size(px(11.))
-                    .opacity(0.8)
-                    .child("⌘↵"),
-            )
-            .on_click(cx.listener(move |this, _, _, cx| this.primary(&primary_id, channel, cx))),
-        )
+        })
 }

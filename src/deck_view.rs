@@ -2,9 +2,11 @@
 //! items (Mine) and captures (Found). Each view lives in its own file and draws into
 //! the body via `render(&DeckView, window, cx)`.
 
+mod accounts;
 mod capture;
 mod list;
 mod post;
+mod send;
 pub mod state;
 mod style;
 pub mod thumbs;
@@ -119,6 +121,12 @@ pub enum DeckEvent {
 pub struct Startup {
     pub select: Option<String>,
     pub post: bool,
+    /// The Post panel's channel tab (`--channel bluesky`).
+    pub channel: Option<Channel>,
+    /// Open the Bluesky confirm step (screenshots; nothing is sent).
+    pub confirm_post: bool,
+    /// Open the accounts sheet.
+    pub accounts: bool,
     /// Open the selected item as Enter would (a capture's panel).
     pub open: bool,
 }
@@ -158,6 +166,13 @@ pub struct DeckView {
     /// A brief confirmation ("Copied") for the item it was about.
     pub flash: Option<(ItemId, String)>,
     flash_task: Option<Task<()>>,
+    /// The Bluesky account, without its password; `None` when none is set up.
+    pub account: Option<crate::bluesky::account::Account>,
+    /// `posts.jsonl`: posts made from DataDeck.
+    pub posts: Vec<crate::bluesky::record::PostRecord>,
+    accounts: Option<accounts::AccountSheet>,
+    focus_accounts: bool,
+    send_task: Option<Task<()>>,
 }
 
 impl EventEmitter<DeckEvent> for DeckView {}
@@ -207,6 +222,16 @@ impl DeckView {
             thumbs: HashMap::new(),
             flash: None,
             flash_task: None,
+            // Read once here (an environment check, a preference and a Keychain
+            // lookup of attributes only, never the password), so a scripted launch
+            // can show the Bluesky actions at once.
+            account: crate::bluesky::account::status().unwrap_or_default(),
+            posts: crate::bluesky::record::path()
+                .map(|p| crate::bluesky::record::read(&p))
+                .unwrap_or_default(),
+            accounts: None,
+            focus_accounts: false,
+            send_task: None,
         }
     }
 
@@ -354,6 +379,19 @@ impl DeckView {
 
     /// Esc: close the capture panel, else the Post panel, else clear the search.
     fn back(&mut self, _: &Back, window: &mut Window, cx: &mut Context<Self>) {
+        if self.accounts.is_some() {
+            self.close_accounts(cx);
+            return;
+        }
+        if self
+            .state
+            .send
+            .as_ref()
+            .is_some_and(|s| s.step != state::SendStep::Sending)
+        {
+            self.cancel_send(cx);
+            return;
+        }
         if self.state.capture.is_some() {
             self.close_capture(window, cx);
             return;
@@ -415,7 +453,9 @@ impl DeckView {
             },
             // Esc in the field closes an open panel first, then clears the search.
             UrlEvent::Cancel => {
-                if !self.close_panel(cx) {
+                if self.accounts.is_some() {
+                    self.close_accounts(cx);
+                } else if !self.close_panel(cx) {
                     self.search
                         .update(cx, |field, cx| field.set_text(String::new(), cx));
                     self.focus_list = true;
@@ -532,6 +572,12 @@ impl DeckView {
         {
             self.state.post = Some(PostState::new(selected.clone()));
         }
+        if self.state.send.as_ref().is_some_and(|s| {
+            s.step != state::SendStep::Sending
+                && self.state.post.as_ref().map(|p| &p.item) != Some(&s.item)
+        }) {
+            self.state.send = None;
+        }
     }
 
     /// `P`: the Post panel for the selected item.
@@ -572,10 +618,12 @@ impl DeckView {
     /// The copy for an item: from `PROMOTION.md`, or drafted from its title or note.
     pub fn draft(&self, id: &ItemId) -> Option<Draft> {
         match id {
-            ItemId::Mine(..) => self.mine_item(id).map(state::mine_draft),
+            ItemId::Mine(..) => self
+                .mine_item(id)
+                .map(|item| state::mine_draft(item, self.last_post(id))),
             ItemId::Found(found) => self
                 .found_item(*found)
-                .map(|f| state::found_draft(&f.title, &f.url, &f.note)),
+                .map(|f| state::found_draft(&f.title, &f.url, &f.paragraph, self.last_post(id))),
         }
     }
 
@@ -596,6 +644,12 @@ impl DeckView {
             post.channel = channel;
             cx.notify();
         }
+    }
+
+    /// The primary action for an item's channel, with the Deck's own Bluesky posting
+    /// when the copy is drafted and an account is set up.
+    pub fn primary_for(&self, id: &ItemId, channel: Channel, text: &str) -> Primary {
+        state::primary_action(channel, text, self.can_post_bluesky(id))
     }
 
     /// The item and channel the copy and open keys act on: the Post panel's, or in
@@ -696,8 +750,9 @@ impl DeckView {
         let Some((channel, text)) = self.caption(id, channel) else {
             return;
         };
-        match state::primary_action(channel, &text) {
+        match self.primary_for(id, channel, &text) {
             Primary::Open { url, .. } => cx.open_url(&url),
+            Primary::PostBluesky => self.start_send(id, cx),
             Primary::CopyText => self.copy_text(id, channel, cx),
         }
     }
@@ -1020,7 +1075,12 @@ impl DeckView {
         let Some(startup) = self.startup.take() else {
             return;
         };
-        let Some(select) = startup.select else { return };
+        if startup.accounts {
+            self.open_accounts(cx);
+        }
+        let Some(select) = startup.select.clone() else {
+            return;
+        };
         let selected = ItemId::resolve(&select, &self.factory.items).filter(|id| match id {
             ItemId::Found(found) => self.found_item(*found).is_some(),
             ItemId::Mine(..) => true,
@@ -1029,7 +1089,16 @@ impl DeckView {
         match selected {
             None => self.notice = Some(format!("Nothing named “{select}” to select.")),
             Some(ItemId::Found(id)) if startup.open => self.open_capture(id, cx),
-            Some(id) if startup.post => self.state.post = Some(PostState::new(id)),
+            Some(id) if startup.post || startup.confirm_post => {
+                let mut post = PostState::new(id.clone());
+                if let Some(channel) = startup.channel {
+                    post.channel = channel;
+                }
+                self.state.post = Some(post);
+                if startup.confirm_post {
+                    self.start_send(&id, cx);
+                }
+            }
             Some(_) => {}
         }
         self.keep_selection();
@@ -1097,6 +1166,7 @@ impl DeckView {
         if std::mem::take(&mut self.focus_list) {
             window.focus(&self.focus);
         }
+        self.focus_accounts_field(window, cx);
         if self.focus_note
             && let Some(id) = self.state.capture
             && let Some(editor) = self.library.read(cx).note_editor(id)
@@ -1104,6 +1174,13 @@ impl DeckView {
             self.focus_note = false;
             editor.focus_handle(cx).focus(window);
         }
+    }
+
+    /// The accounts sheet, when open: it takes the right column from the other panels.
+    pub(crate) fn accounts_panel(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.accounts
+            .as_ref()
+            .map(|sheet| accounts::render(self, sheet, cx))
     }
 
     fn body(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -1169,7 +1246,9 @@ impl Render for DeckView {
         // add the panel at the side.
         let side = (self.state.mode != ViewMode::List)
             .then(|| {
-                if self.state.post.is_some() && self.state.mode != ViewMode::Triage {
+                if let Some(panel) = self.accounts_panel(cx) {
+                    Some(panel)
+                } else if self.state.post.is_some() && self.state.mode != ViewMode::Triage {
                     Some(post::render(self, window, cx))
                 } else {
                     self.state

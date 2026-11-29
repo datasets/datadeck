@@ -27,7 +27,9 @@ pub(super) fn render(
     window: &mut Window,
     cx: &mut Context<DeckView>,
 ) -> AnyElement {
-    let right = if view.state.post.is_some() {
+    let right = if let Some(panel) = view.accounts_panel(cx) {
+        panel
+    } else if view.state.post.is_some() {
         super::post::render(view, window, cx)
     } else if view.state.capture.is_some() {
         super::capture::render(view, window, cx)

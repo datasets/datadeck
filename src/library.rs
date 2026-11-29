@@ -59,6 +59,16 @@ pub struct FoundLink {
     pub url: String,
 }
 
+/// One post about a capture, kept in its frontmatter as a `posted:` list so other
+/// tools can see it.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct PostedMark {
+    pub channel: String,
+    pub url: String,
+    /// `YYYY-MM-DD`.
+    pub date: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct Bookmark {
     pub path: PathBuf,
@@ -75,6 +85,8 @@ pub struct Bookmark {
     pub image: Option<Vec<u8>>,
     pub images: Vec<FoundLink>,
     pub visualizations: Vec<FoundLink>,
+    /// Posts made about this capture (frontmatter `posted`).
+    pub posted: Vec<PostedMark>,
 }
 
 #[derive(Clone)]
@@ -418,6 +430,17 @@ impl Library {
         doc.write()
             .map_err(|reason| self.note_conflict(id, notes, &reason))?;
         Ok(doc.header.datadeck.notes_revision)
+    }
+
+    /// Adds a post to the capture's `posted:` frontmatter list. The note and the
+    /// other fields are left as they are.
+    pub fn record_post(&self, id: i64, mark: PostedMark) -> Result<Bookmark, String> {
+        let _lock = self.lock(Duration::from_secs(5))?;
+        let mut doc = self.document(id)?;
+        doc.header.add_posted(mark)?;
+        doc.header.datadeck.revision = doc.header.datadeck.revision.saturating_add(1);
+        doc.write()?;
+        Ok(doc.bookmark())
     }
 
     fn note_conflict(&self, id: i64, notes: &str, message: &str) -> String {

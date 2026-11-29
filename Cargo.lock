@@ -1426,6 +1426,7 @@ dependencies = [
  "regex",
  "rusqlite",
  "scraper",
+ "security-framework",
  "serde",
  "serde_json",
  "serde_yaml_ng",

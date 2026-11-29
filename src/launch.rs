@@ -1,6 +1,7 @@
 //! Desktop launch arguments: an optional path plus the Deck and screenshot flags.
 
 use crate::deck_view::state::ViewMode;
+use crate::factory::Channel;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Launch {
@@ -13,6 +14,14 @@ pub struct Launch {
     /// A Mine slug, or `found:ID` for a capture.
     pub select: Option<String>,
     pub post: bool,
+    /// The Post panel's channel tab.
+    pub channel: Option<Channel>,
+    /// Open the Bluesky confirm step for the selected item (nothing is sent).
+    pub confirm_post: bool,
+    /// Open the accounts sheet.
+    pub accounts: bool,
+    /// Run the post tool's dry run for the selected story's channel.
+    pub check_tool: bool,
     /// Open the selected item as Enter would: a capture's panel.
     pub open: bool,
     pub window_size: Option<(f32, f32)>,
@@ -26,6 +35,10 @@ impl Launch {
             || self.query.is_some()
             || self.select.is_some()
             || self.post
+            || self.channel.is_some()
+            || self.confirm_post
+            || self.accounts
+            || self.check_tool
             || self.open
             || self.window_size.is_some()
             || self.print_window_id
@@ -53,6 +66,17 @@ pub fn parse(args: &[String]) -> Result<Launch, String> {
             "--query" => launch.query = Some(value("--query")?),
             "--select" => launch.select = Some(value("--select")?),
             "--post" => launch.post = true,
+            "--channel" => {
+                let id = value("--channel")?;
+                launch.channel = Some(Channel::from_id(&id).ok_or_else(|| {
+                    format!(
+                        "--channel must be x, bluesky, discord, reddit, hn or linkedin, not {id}"
+                    )
+                })?);
+            }
+            "--confirm-post" => launch.confirm_post = true,
+            "--accounts" => launch.accounts = true,
+            "--check-tool" => launch.check_tool = true,
             "--open" => launch.open = true,
             "--window-size" => launch.window_size = Some(window_size(&value("--window-size")?)?),
             "--print-window-id" => launch.print_window_id = true,
@@ -110,6 +134,19 @@ mod tests {
         assert!(launch.post && launch.open && launch.print_window_id);
         assert_eq!(launch.window_size, Some((1280., 800.)));
         assert!(launch.is_scripted());
+    }
+
+    #[test]
+    fn posting_flags_parse_and_mark_the_launch_as_scripted() {
+        let launch = parse(&args(
+            "--select found:1 --channel bluesky --confirm-post --accounts --check-tool",
+        ))
+        .unwrap();
+        assert_eq!(launch.channel, Some(Channel::Bluesky));
+        assert!(launch.confirm_post && launch.accounts && launch.check_tool);
+        assert!(launch.is_scripted());
+        assert!(parse(&args("--accounts")).unwrap().is_scripted());
+        assert!(parse(&args("--channel mastodon")).is_err());
     }
 
     #[test]

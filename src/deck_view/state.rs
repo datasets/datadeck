@@ -76,6 +76,46 @@ impl ItemId {
         }
         items.iter().find(|item| item.slug == value).map(Self::of)
     }
+
+    /// The item's id in `posts.jsonl`: `found:42`, `story:<slug>`, `dataset:<slug>`.
+    pub fn key(&self) -> String {
+        match self {
+            Self::Found(id) => format!("found:{id}"),
+            Self::Mine(MineKind::Story, slug) => format!("story:{slug}"),
+            Self::Mine(MineKind::Dataset, slug) => format!("dataset:{slug}"),
+        }
+    }
+}
+
+/// Posting drafted copy to Bluesky from the Post panel, one step at a time. Nothing
+/// is sent before "Post now".
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SendStep {
+    /// Already posted (the value says where and when): asks once more first.
+    Again(String),
+    /// "Post as @handle?" with the final text, image and alt text.
+    Confirm,
+    Sending,
+    Done {
+        url: String,
+    },
+    Failed(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SendState {
+    pub item: ItemId,
+    pub step: SendStep,
+}
+
+impl SendState {
+    /// The first step: an extra question when the item was posted before.
+    pub fn start(item: ItemId, posted: Option<String>) -> Self {
+        Self {
+            item,
+            step: posted.map_or(SendStep::Confirm, SendStep::Again),
+        }
+    }
 }
 
 /// One row of the Mine column: a group heading with its full count, or an item index.
@@ -534,7 +574,7 @@ pub enum ChannelState {
 impl ChannelState {
     pub fn label(&self) -> String {
         match self {
-            Self::Posted(at) => format!("posted {}", bare_url(at)),
+            Self::Posted(at) => posted_label(at),
             Self::Approved => "approved".into(),
             Self::DraftReady => "draft ready".into(),
             Self::Drafted => "drafted here, not saved".into(),
@@ -570,8 +610,10 @@ impl Draft {
     }
 }
 
-/// A story's copy from `PROMOTION.md`; otherwise "<title> <link>" drafted for X.
-pub fn mine_draft(item: &MineItem) -> Draft {
+/// A story's copy from `PROMOTION.md`; otherwise "<title> <link>" drafted for X and
+/// Bluesky. `posted` is where the drafted Bluesky post went, if it was posted from
+/// the Deck (`posts.jsonl`).
+pub fn mine_draft(item: &MineItem, posted: Option<String>) -> Draft {
     if let Some(promo) = item.promotion.as_ref().filter(|p| !p.channels.is_empty()) {
         let mut channels: Vec<DraftChannel> = promo
             .channels
@@ -599,21 +641,22 @@ pub fn mine_draft(item: &MineItem) -> Draft {
     } else {
         &item.title
     };
-    drafted(title, item.url.as_deref(), DraftSource::Title)
+    drafted(title, item.url.as_deref(), DraftSource::Title, posted)
 }
 
-/// A capture's note (or title when there is no note) with its link, for X.
-pub fn found_draft(title: &str, url: &str, note: &str) -> Draft {
+/// A capture's note (its first paragraph, or the title when there is no note) with
+/// its link, for X and Bluesky. `posted` is the last Bluesky post about it.
+pub fn found_draft(title: &str, url: &str, note: &str, posted: Option<String>) -> Draft {
     let note = note.trim();
     let (text, source) = if note.is_empty() {
         (title, DraftSource::Title)
     } else {
         (note, DraftSource::Note)
     };
-    drafted(text, Some(url), source)
+    drafted(text, Some(url), source, posted)
 }
 
-fn drafted(text: &str, url: Option<&str>, source: DraftSource) -> Draft {
+fn drafted(text: &str, url: Option<&str>, source: DraftSource, posted: Option<String>) -> Draft {
     let text = text.trim();
     let text = match url.map(str::trim).filter(|u| !u.is_empty()) {
         Some(url) if !text.is_empty() => format!("{text} {url}"),
@@ -621,25 +664,45 @@ fn drafted(text: &str, url: Option<&str>, source: DraftSource) -> Draft {
         None => text.to_owned(),
     };
     Draft {
-        channels: vec![DraftChannel {
-            id: Channel::X,
-            text,
-            state: ChannelState::Drafted,
-        }],
+        channels: vec![
+            DraftChannel {
+                id: Channel::X,
+                text: text.clone(),
+                state: ChannelState::Drafted,
+            },
+            DraftChannel {
+                id: Channel::Bluesky,
+                text,
+                state: posted.map_or(ChannelState::Drafted, ChannelState::Posted),
+            },
+        ],
         source,
         has_alt: false,
     }
 }
 
+/// Whether the Deck itself can post this draft's Bluesky copy: drafted copy only.
+/// A story with `PROMOTION.md` goes through the owner's post tool instead.
+pub fn can_post_bluesky(draft: &Draft) -> bool {
+    draft.source != DraftSource::Promotion
+        && draft.channels.iter().any(|c| c.id == Channel::Bluesky)
+}
+
 /// X's limit, counting each link as 23.
 pub const X_LIMIT: usize = 280;
 
-/// "X · 267 / 280" (and whether it is over the limit), or a plain character count.
+/// "X · 267 / 280" or "Bluesky · 120 / 300" (and whether it is over the limit), or a
+/// plain character count.
 pub fn count_label(channel: Channel, text: &str) -> (String, bool) {
     match channel {
         Channel::X => {
             let n = crate::factory::x_length(text);
             (format!("X · {n} / {X_LIMIT}"), n > X_LIMIT)
+        }
+        Channel::Bluesky => {
+            let n = crate::bluesky::grapheme_len(text);
+            let limit = crate::bluesky::MAX_GRAPHEMES;
+            (format!("Bluesky · {n} / {limit}"), n > limit)
         }
         other => {
             let n = text.chars().count();
@@ -648,25 +711,53 @@ pub fn count_label(channel: Channel, text: &str) -> (String, bool) {
     }
 }
 
-/// The Post panel's primary button: open a compose page with the text filled in, or
-/// copy the text where no compose link exists. Nothing is ever posted from the app.
+/// The Post panel's primary button: open a compose page with the text filled in,
+/// post drafted copy to Bluesky from the app (after a confirm step), or copy the text
+/// where no compose link exists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Primary {
     Open { label: &'static str, url: String },
+    PostBluesky,
     CopyText,
 }
 
-pub fn primary_action(channel: Channel, text: &str) -> Primary {
+impl Primary {
+    pub fn label(&self) -> &'static str {
+        match self {
+            Self::Open { label, .. } => label,
+            Self::PostBluesky => "Post to Bluesky…",
+            Self::CopyText => "Copy text",
+        }
+    }
+}
+
+/// `can_post` is true when the copy is drafted (no `PROMOTION.md`) and a Bluesky
+/// account is set up.
+pub fn primary_action(channel: Channel, text: &str, can_post: bool) -> Primary {
     match channel {
         Channel::X => Primary::Open {
             label: "Open in X ↗",
             url: crate::factory::x_intent_url(text),
         },
+        Channel::Bluesky if can_post => Primary::PostBluesky,
         Channel::Bluesky => Primary::Open {
             label: "Open in Bluesky ↗",
             url: crate::factory::bluesky_intent_url(text),
         },
         _ => Primary::CopyText,
+    }
+}
+
+/// A `posted:` value as a label: "posted 2026-11-29 · bsky.app/profile/…" when it
+/// carries a date or time after the link, else "posted x.com/…".
+pub fn posted_label(value: &str) -> String {
+    let mut words = value.split_whitespace();
+    let url = words.next().map(bare_url).unwrap_or_default();
+    match words.next().map(|w| w.chars().take(10).collect::<String>()) {
+        Some(date) if date.len() == 10 && date.as_bytes()[4] == b'-' => {
+            format!("posted {date} · {url}")
+        }
+        _ => format!("posted {url}"),
     }
 }
 
@@ -679,6 +770,8 @@ pub struct DeckState {
     /// still equals it, a Found default gives way to Mine once Factory loads.
     pub defaulted: Option<ItemId>,
     pub post: Option<PostState>,
+    /// Posting the Post panel's Bluesky copy: confirm, sending, done or failed.
+    pub send: Option<SendState>,
     /// The Found capture shown in the capture panel (List's right column).
     pub capture: Option<i64>,
     /// Capped groups the user expanded with "show all".
@@ -775,6 +868,13 @@ impl DeckState {
         {
             self.capture = None;
         }
+        // A confirm step belongs to its item; a post on its way is left to finish.
+        if let Some(send) = &self.send
+            && send.step != SendStep::Sending
+            && self.post.as_ref().map(|p| &p.item) != Some(&send.item)
+        {
+            self.send = None;
+        }
     }
 
     /// Drops skips for stories that are no longer waiting (posted, or gone after a
@@ -796,7 +896,7 @@ pub fn triage_channel(draft: &Draft) -> Option<Channel> {
             .filter(|c| !matches!(c.state, ChannelState::Posted(_)))
     };
     unposted()
-        .find(|c| matches!(primary_action(c.id, ""), Primary::Open { .. }))
+        .find(|c| matches!(primary_action(c.id, "", false), Primary::Open { .. }))
         .or_else(|| unposted().next())
         .or_else(|| draft.channels.first())
         .map(|c| c.id)
@@ -1201,7 +1301,7 @@ mod tests {
 
     #[test]
     fn triage_offers_the_first_channel_not_yet_posted() {
-        let mut draft = mine_draft(&promoted());
+        let mut draft = mine_draft(&promoted(), None);
         // X, Bluesky (approved), Discord (posted).
         assert_eq!(triage_channel(&draft), Some(Channel::X));
         draft.channels[0].state = ChannelState::Posted("https://x.com/1".into());
@@ -1328,7 +1428,7 @@ mod tests {
 
     #[test]
     fn promoted_drafts_put_x_first_and_keep_links_and_states() {
-        let draft = mine_draft(&promoted());
+        let draft = mine_draft(&promoted(), None);
         let ids: Vec<Channel> = draft.channels.iter().map(|c| c.id).collect();
         assert_eq!(ids, [Channel::X, Channel::Bluesky, Channel::Discord]);
         assert_eq!(draft.source, DraftSource::Promotion);
@@ -1358,7 +1458,7 @@ mod tests {
 
     #[test]
     fn channel_tabs_cycle_both_ways() {
-        let draft = mine_draft(&promoted());
+        let draft = mine_draft(&promoted(), None);
         let mut post = PostState::new(ItemId::Found(1));
         post.cycle_channel(&draft, 1);
         assert_eq!(post.channel, Channel::Bluesky);
@@ -1374,23 +1474,43 @@ mod tests {
         let mut dataset = item("oil-prices", MineKind::Dataset, MineGroup::Datasets);
         dataset.title = "Oil prices".into();
         dataset.url = Some("https://datahub.io/core/oil-prices".into());
-        let draft = mine_draft(&dataset);
+        let draft = mine_draft(&dataset, None);
         assert_eq!(draft.source, DraftSource::Title);
-        assert_eq!(draft.channels.len(), 1);
+        assert_eq!(draft.channels.len(), 2);
+        assert_eq!(draft.channels[1].id, Channel::Bluesky);
+        assert!(can_post_bluesky(&draft));
         assert_eq!(
             draft.channels[0].text,
             "Oil prices https://datahub.io/core/oil-prices"
         );
         assert_eq!(draft.channels[0].state, ChannelState::Drafted);
         dataset.url = None;
-        assert_eq!(mine_draft(&dataset).channels[0].text, "Oil prices");
+        assert_eq!(mine_draft(&dataset, None).channels[0].text, "Oil prices");
 
-        let note = found_draft("Penguins", "https://a.org/p", "  Bills and flippers. ");
+        let note = found_draft(
+            "Penguins",
+            "https://a.org/p",
+            "  Bills and flippers. ",
+            None,
+        );
         assert_eq!(note.source, DraftSource::Note);
         assert_eq!(note.channels[0].text, "Bills and flippers. https://a.org/p");
-        let title = found_draft("Penguins", "https://a.org/p", "");
+        assert_eq!(note.channels[1].text, "Bills and flippers. https://a.org/p");
+        assert_eq!(note.channels[1].state, ChannelState::Drafted);
+        let title = found_draft("Penguins", "https://a.org/p", "", None);
         assert_eq!(title.source, DraftSource::Title);
         assert_eq!(title.channels[0].text, "Penguins https://a.org/p");
+        let posted = found_draft(
+            "P",
+            "https://a.org/p",
+            "",
+            Some("https://bsky.app/profile/a.test/post/1 2026-11-29".into()),
+        );
+        assert_eq!(
+            posted.channels[1].state.label(),
+            "posted 2026-11-29 · bsky.app/profile/a.test/post/1"
+        );
+        assert!(!can_post_bluesky(&mine_draft(&promoted(), None)));
     }
 
     #[test]
@@ -1410,7 +1530,7 @@ mod tests {
             ("Discord · 5 characters".into(), false)
         );
         assert_eq!(
-            primary_action(Channel::X, "Ice & snow https://a.b/c?d=1"),
+            primary_action(Channel::X, "Ice & snow https://a.b/c?d=1", true),
             Primary::Open {
                 label: "Open in X ↗",
                 url: "https://x.com/intent/post?text=Ice%20%26%20snow%20https%3A%2F%2Fa.b%2Fc%3Fd%3D1"
@@ -1418,13 +1538,25 @@ mod tests {
             }
         );
         assert_eq!(
-            primary_action(Channel::Bluesky, "km² #data"),
+            primary_action(Channel::Bluesky, "km² #data", false),
             Primary::Open {
                 label: "Open in Bluesky ↗",
                 url: "https://bsky.app/intent/compose?text=km%C2%B2%20%23data".into()
             }
         );
-        assert_eq!(primary_action(Channel::Reddit, "x"), Primary::CopyText);
+        assert_eq!(
+            primary_action(Channel::Reddit, "x", true),
+            Primary::CopyText
+        );
+        assert_eq!(
+            primary_action(Channel::Bluesky, "km²", true).label(),
+            "Post to Bluesky…"
+        );
+        let over = "é".repeat(301);
+        assert_eq!(
+            count_label(Channel::Bluesky, &over),
+            ("Bluesky · 301 / 300".into(), true)
+        );
     }
 
     #[test]

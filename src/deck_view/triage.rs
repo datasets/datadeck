@@ -7,7 +7,7 @@
 use super::DeckView;
 use super::list::{pipe, pipe_marks};
 use super::post::{caption_box, channel_list, meta_line};
-use super::state::{ItemId, Primary, bare_url, primary_action, triage_label, triage_position};
+use super::state::{ItemId, bare_url, triage_label, triage_position};
 use super::style::*;
 use super::thumbs::{NEXT_THUMB, TRIAGE_THUMB, fit_inside, png_size};
 use crate::factory::{Channel, MineItem, age_label};
@@ -247,17 +247,20 @@ fn side(view: &DeckView, item: &MineItem, cx: &mut Context<DeckView>) -> Div {
             .child(meta_line(view, &id, &draft, &copy))
             .child(channel_list(&draft, None, cx))
             .child(div().flex_1())
-            .child(actions(&id, &copy.text, copy.id, cx));
+            .child(actions(view, &id, &copy.text, copy.id, cx));
     }
     side
 }
 
 /// "Open in X ↗ ↵" (wide, accent), "Copy text c", "Skip →".
-fn actions(id: &ItemId, text: &str, channel: Channel, cx: &mut Context<DeckView>) -> Div {
-    let label = match primary_action(channel, text) {
-        Primary::Open { label, .. } => label,
-        Primary::CopyText => "Copy text",
-    };
+fn actions(
+    view: &DeckView,
+    id: &ItemId,
+    text: &str,
+    channel: Channel,
+    cx: &mut Context<DeckView>,
+) -> Div {
+    let label = view.primary_for(id, channel, text).label();
     let (open_id, copy_id) = (id.clone(), id.clone());
     div()
         .flex_none()

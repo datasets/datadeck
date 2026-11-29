@@ -586,3 +586,29 @@ fn markdown_paths_and_externally_authored_links_are_safe_to_open() {
             .ends_with("Renamed document")
     );
 }
+
+#[test]
+fn recorded_posts_go_into_the_frontmatter_and_keep_the_note() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Library::open(dir.path().join("inbox")).unwrap();
+    let saved = db.save(draft("https://example.test/penguins")).unwrap();
+    let mark = PostedMark {
+        channel: "bluesky".into(),
+        url: "https://bsky.app/profile/a.test/post/3abc".into(),
+        date: "2026-11-29".into(),
+    };
+    let updated = db.record_post(saved.id, mark.clone()).unwrap();
+    assert_eq!(updated.posted, std::slice::from_ref(&mark));
+    assert!(updated.revision > saved.revision);
+    let text = std::fs::read_to_string(&updated.path).unwrap();
+    assert!(text.contains("posted:\n- channel: bluesky\n"), "{text}");
+    assert!(text.ends_with("Follow up on units"), "{text}");
+    let again = db.record_post(saved.id, mark.clone()).unwrap();
+    assert_eq!(again.posted.len(), 2);
+    let rows = Library::open(dir.path().join("inbox"))
+        .unwrap()
+        .list()
+        .unwrap();
+    assert_eq!(rows[0].posted, [mark.clone(), mark]);
+    assert_eq!(rows[0].notes, "Follow up on units");
+}

@@ -1,6 +1,6 @@
 //! The Markdown document is the record. Internal fingerprints distinguish an editor's
 //! changes from older asynchronous results without requiring a separate database.
-use super::{Bookmark, FoundLink, Kind, http_url, message};
+use super::{Bookmark, FoundLink, Kind, PostedMark, http_url, message};
 use chrono::{DateTime, Local, NaiveDate, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -108,6 +108,23 @@ impl Header {
         self.captured_at = time
             .and_then(DateTime::<Utc>::from_timestamp_millis)
             .map(|v| v.to_rfc3339_opts(SecondsFormat::Millis, true));
+    }
+
+    /// The `posted:` list. It lives with the other custom fields, so a file written
+    /// by an older DataDeck keeps it and its fingerprint is unchanged until a post.
+    pub fn posted(&self) -> Vec<PostedMark> {
+        self.extra
+            .get("posted")
+            .and_then(|v| serde_yaml_ng::from_value::<Vec<PostedMark>>(v.clone()).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn add_posted(&mut self, mark: PostedMark) -> Result<(), String> {
+        let mut posted = self.posted();
+        posted.push(mark);
+        let value = serde_yaml_ng::to_value(posted).map_err(message)?;
+        self.extra.insert("posted".into(), value);
+        Ok(())
     }
 
     pub fn user_files(&self) -> &[String] {
@@ -429,6 +446,7 @@ impl Document {
             images: web_links(&h.images),
             visualizations: web_links(&h.visualizations),
             image: thumbnail,
+            posted: h.posted(),
         }
     }
 }

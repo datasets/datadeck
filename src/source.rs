@@ -125,9 +125,19 @@ pub struct UrlInput {
     layout: Option<(Point<Pixels>, ShapedLine)>,
     scroll_x: Pixels,
     error: Option<&'static str>,
+    /// A password field: each character is drawn as a dot, and the text cannot be
+    /// copied or cut, or read back through the platform input handler.
+    masked: bool,
 }
 
 impl EventEmitter<UrlEvent> for UrlInput {}
+
+const DOT: char = '•';
+
+/// The dots drawn for a masked text.
+fn dots(text: &str) -> String {
+    text.chars().map(|_| DOT).collect()
+}
 
 /// Platform input uses UTF-16 code units. Rust string slicing requires scalar boundaries.
 fn byte_offset(text: &str, utf16: usize, round_up: bool) -> usize {
@@ -168,6 +178,37 @@ impl UrlInput {
             layout: None,
             scroll_x: px(0.),
             error: None,
+            masked: false,
+        }
+    }
+
+    /// A form field whose value is never drawn: an app password.
+    pub fn password(hint: &'static str, cx: &mut Context<Self>) -> Self {
+        Self {
+            masked: true,
+            ..Self::field(hint, cx)
+        }
+    }
+
+    /// Byte position in the drawn line for byte position `index` in the text.
+    fn shown_index(&self, index: usize) -> usize {
+        if self.masked {
+            self.text[..index].chars().count() * DOT.len_utf8()
+        } else {
+            index
+        }
+    }
+
+    /// Byte position in the text for byte position `index` in the drawn line.
+    fn text_index(&self, index: usize) -> usize {
+        if self.masked {
+            let n = index / DOT.len_utf8();
+            self.text
+                .char_indices()
+                .nth(n)
+                .map_or(self.text.len(), |(i, _)| i)
+        } else {
+            index
         }
     }
 
@@ -320,7 +361,7 @@ impl UrlInput {
 
     fn copy(&self, cx: &mut App) {
         let selection = self.selection();
-        if !selection.is_empty() {
+        if !selection.is_empty() && !self.masked {
             cx.write_to_clipboard(ClipboardItem::new_string(self.text[selection].to_owned()));
         }
     }
@@ -354,7 +395,7 @@ impl UrlInput {
 
     fn hit(&self, position: Point<Pixels>) -> usize {
         self.layout.as_ref().map_or(0, |(origin, line)| {
-            line.closest_index_for_x(position.x - origin.x)
+            self.text_index(line.closest_index_for_x(position.x - origin.x))
                 .min(self.text.len())
         })
     }
@@ -370,6 +411,9 @@ impl EntityInputHandler for UrlInput {
     ) -> Option<String> {
         let bytes = byte_range(&self.text, range);
         *adjusted = Some(self.utf16_range(bytes.clone()));
+        if self.masked {
+            return Some(dots(&self.text[bytes]));
+        }
         Some(self.text[bytes].to_owned())
     }
 
@@ -431,11 +475,12 @@ impl EntityInputHandler for UrlInput {
         _: &mut Window,
         _: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
-        let (origin, line) = self.layout.as_ref()?;
         let range = byte_range(&self.text, range);
+        let (start, end) = (self.shown_index(range.start), self.shown_index(range.end));
+        let (origin, line) = self.layout.as_ref()?;
         Some(Bounds::from_corners(
-            point(origin.x + line.x_for_index(range.start), bounds.top()),
-            point(origin.x + line.x_for_index(range.end), bounds.bottom()),
+            point(origin.x + line.x_for_index(start), bounds.top()),
+            point(origin.x + line.x_for_index(end), bounds.bottom()),
         ))
     }
 
@@ -477,6 +522,8 @@ impl Render for UrlInput {
                     // Replacing each line break with a one-byte space keeps byte positions aligned.
                     let display: SharedString = if editor.text.is_empty() {
                         hint.into()
+                    } else if editor.masked {
+                        dots(&editor.text).into()
                     } else {
                         editor.text.replace(['\n', '\r'], " ").into()
                     };
@@ -497,7 +544,7 @@ impl Render for UrlInput {
                     let line = window
                         .text_system()
                         .shape_line(display, text_size, &[run], None);
-                    let caret_x = line.x_for_index(editor.caret);
+                    let caret_x = line.x_for_index(editor.shown_index(editor.caret));
                     let width = (bounds.size.width - px(2.)).max(px(1.));
                     editor.scroll_x = editor
                         .scroll_x
@@ -508,8 +555,8 @@ impl Render for UrlInput {
                     let origin = point(bounds.left() - editor.scroll_x, bounds.top());
                     let selection = editor.selection();
                     if editor.focus.is_focused(window) && !selection.is_empty() {
-                        let start = line.x_for_index(selection.start);
-                        let end = line.x_for_index(selection.end);
+                        let start = line.x_for_index(editor.shown_index(selection.start));
+                        let end = line.x_for_index(editor.shown_index(selection.end));
                         window.paint_quad(fill(
                             Bounds::new(
                                 point(origin.x + start, origin.y),
@@ -678,6 +725,12 @@ impl Render for UrlInput {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn masked_text_is_drawn_as_one_dot_per_character() {
+        assert_eq!(dots("ab-é"), "••••");
+        assert_eq!(dots(""), "");
+    }
 
     #[test]
     fn macos_text_ranges_select_whole_unicode_characters() {

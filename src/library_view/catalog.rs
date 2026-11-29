@@ -29,6 +29,17 @@ pub(super) fn note_excerpt(text: &str) -> String {
         .collect()
 }
 
+/// The first paragraph of a note, its lines joined with spaces. A heading line is
+/// skipped.
+pub(crate) fn first_paragraph(text: &str) -> String {
+    text.lines()
+        .map(str::trim)
+        .skip_while(|line| line.is_empty() || line.starts_with('#'))
+        .take_while(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 impl LibraryView {
     pub(super) fn catalog(
         &self,
