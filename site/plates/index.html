@@ -13,14 +13,14 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/elephant-a.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="wrap bar">
-  <a class="wordmark" href="#top" aria-label="DataDeck, top of page">DataDeck</a>
+  <a class="wordmark" href="#top" aria-label="DataDeck, top of page"><img class="mark" src="img/elephant-a.svg" width="32" height="24" alt="">DataDeck</a>
   <nav aria-label="Sections">
     <a href="#collect">Collect</a>
     <a href="#moved">What moved</a>
@@ -38,61 +38,48 @@
   <div class="hero-grid">
     <div class="pitch">
       <p class="stand">A fast desktop app for the data you follow and the data you make. Paste a link, and DataDeck tells you when the numbers change, with the post already drafted.</p>
-      <div>
+      <div class="cta">
         <a class="btn" data-dl href="https://github.com/datasets/datadeck/releases"><svg viewBox="0 0 13 14" aria-hidden="true"><path d="M6.5 0v9.5M2 5.5l4.5 4.5L11 5.5M0 13.5h13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span data-dl-label>Download for Mac</span></a>
         <p class="fine" data-dl-also>Also for Windows and Linux. Free.</p>
       </div>
-
-      <nav class="index" aria-label="List of plates">
-        <h2>List of plates</h2>
-        <ol>
-          <li><a href="#lineage"><span>I</span><span>1786</span><span>Playfair draws trade as a line</span></a></li>
-          <li><a href="#share"><span>II</span><span>1858</span><span>Nightingale&rsquo;s rose</span></a></li>
-          <li><a href="#moved"><span>III</span><span>1869</span><span>Minard&rsquo;s thinning army</span></a></li>
-          <li><a href="#collect"><span>IV</span><span>1889</span><span>Booth, street by street</span></a></li>
-          <li><a href="#lineage"><span>V</span><span>1900</span><span>Du Bois in Paris</span></a></li>
-          <li><a href="#clerk"><span>VI</span><span>1920</span><span>A room of clerks</span></a></li>
-          <li><a href="#download"><span>VII</span><span>1934</span><span>The Golden Gate, half built</span></a></li>
-          <li><a href="#top"><span>VIII</span><span>2027</span><span>Your deck</span></a></li>
-        </ol>
-      </nav>
+      <a class="descend" href="#p1786"><span>1786 &darr; 2027<br>eight plates, then yours</span></a>
     </div>
 
     <figure class="hero-plate">
       <div class="yr" aria-hidden="true"><span>2027</span><i></i><em>your deck</em></div>
 
       <ol class="steps all" id="steps">
-        <li data-step="1"><i class="prog"></i><b><span>1</span>Collect</b>Paste a link. It becomes a card.</li>
-        <li data-step="2"><i class="prog"></i><b><span>2</span>See what moved</b>Two sources changed. The cards flip.</li>
-        <li data-step="3"><i class="prog"></i><b><span>3</span>Share</b>Already drafted. One keystroke sends it.</li>
+        <li data-step="1"><i class="prog"></i><b><span>1</span>Collect</b><small>Paste a link. It becomes a card.</small></li>
+        <li data-step="2"><i class="prog"></i><b><span>2</span>See what moved</b><small>Two sources changed. The cards flip.</small></li>
+        <li data-step="3"><i class="prog"></i><b><span>3</span>Share</b><small>Already drafted. One keystroke sends it.</small></li>
       </ol>
 
-      <div class="deck is-added is-co2 is-gdp is-slip" id="deck" role="img" aria-label="Animation of a DataDeck deck of ten cards, historic data graphics beside live data. First a pasted link becomes a new card. Then the carbon dioxide card flips from 426.5 to 426.9 parts per million and is marked moved, and the World GDP card gains the year 2026 at plus 2.1 percent. Last, the GDP card opens a drafted post, which is sent and stamped posted.">
+      <div class="deck is-added is-co2 is-gdp is-slip" id="deck" role="img" aria-label="Animation of a DataDeck deck: live data cards for inflation, a tracked web page, carbon dioxide, sea ice, life expectancy, world GDP, oil prices and two of your own repositories. First a pasted link becomes a new card. Then the carbon dioxide card flips from 426.5 to 426.9 parts per million and is marked moved, and the World GDP card gains the year 2026 at plus 2.1 percent. Last, the GDP card opens a drafted post, which is sent and stamped posted.">
         <div class="chrome" aria-hidden="true">
           <span class="nm">DataDeck</span>
           <div class="paste" id="paste"><span class="ph">Search, or paste a link</span><span class="typed"></span><i class="caret"></i><kbd><svg class="ret" viewBox="0 0 11 9"><path d="M10 .5v4.5H2M4.5 2.5 2 5l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>pin</span></kbd></div>
           <div class="views"><span>List</span><span class="on">Wall</span><span>Triage</span></div>
         </div>
         <div class="tally" aria-hidden="true">
-          <span><span class="n swap s-added"><span class="a">9</span><span class="b">10</span></span>cards</span>
+          <span><span class="n swap s-added"><span class="a"><span class="on-d">9</span><span class="on-m">4</span></span><span class="b"><span class="on-d">10</span><span class="on-m">5</span></span></span>cards</span>
           <span><span class="n swap s-co2 three"><span class="a">1</span><span class="b">2</span><span class="c">3</span></span>moved overnight</span>
           <span><span class="swap s-slip"><span class="a"><span class="n">0</span>posts ready</span><span class="b"><span class="swap s-posted"><span class="a"><span class="n">1</span>post ready</span><span class="b"><span class="n">1</span>posted</span></span></span></span></span>
-          <span class="right">checked 06:14</span>
+          <span class="right">2 Mar 2027 &middot; checked 06:14</span>
         </div>
 
         <div class="cards" aria-hidden="true">
           <article class="card m-hide">
-            <div class="corner"><span>No. 001</span><span>plate</span></div>
-            <div class="th hist"><img src="img/playfair-sm.jpg" width="480" height="289" alt="" style="object-position:80% 50%"></div>
-            <div class="ti">Trade, England and America</div>
-            <div class="me">archive.org &middot; 1786</div>
+            <div class="corner"><span>No. 001</span><span>checked 06:13</span></div>
+            <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><line class="z" x1="6" x2="194" y1="70" y2="70"/><path class="l" d="M6 66L20 68L34 64L48 66L62 60L74 50L86 34L96 18L104 12L112 16L122 30L132 44L142 54L152 60L162 58L172 62L182 64L194 62"/></svg></div>
+            <div class="ti">UK inflation, CPI</div>
+            <div class="me">ons.gov.uk &middot; monthly</div>
           </article>
 
-          <article class="card">
-            <div class="corner"><span>No. 002</span><span>plate</span></div>
-            <div class="th hist"><img src="img/nightingale-sm.jpg" width="480" height="454" alt="" style="object-position:55% 40%"></div>
-            <div class="ti">Mortality of the army in the East</div>
-            <div class="me">archive.org &middot; 1858</div>
+          <article class="card m-hide">
+            <div class="corner"><span>No. 002</span><span>checked 06:13</span></div>
+            <div class="th live page"><b>3.75%</b><i></i><i></i><i style="width:58%"></i></div>
+            <div class="ti">Bank Rate</div>
+            <div class="me">bankofengland.co.uk &middot; tracked page</div>
           </article>
 
           <article class="card wide r-end c-co2">
@@ -108,25 +95,25 @@
             </div>
           </article>
 
-          <article class="card m-r">
-            <div class="corner"><span>No. 004</span><span>plate</span></div>
-            <div class="th hist"><img src="img/minard-sm.jpg" width="480" height="351" alt="" style="object-position:70% 30%"></div>
-            <div class="ti">Carte figurative: Russia, 1812&ndash;13</div>
-            <div class="me">gallica.bnf.fr &middot; 1869</div>
+          <article class="card m-b">
+            <div class="corner"><span>No. 004</span><span>checked 06:12</span></div>
+            <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="l" d="M6.0 30.0L10.0 23.5L14.0 26.8L18.0 32.2L22.0 19.5L26.0 28.1L30.0 27.2L34.0 29.0L38.0 29.9L42.0 34.1L46.0 36.1L50.0 28.8L54.0 39.3L58.0 36.3L62.0 33.8L66.0 30.8L70.0 39.2L74.0 45.1L78.0 43.9L82.0 36.2L86.0 39.5L90.0 41.1L94.0 43.4L98.0 48.4L102.0 48.2L106.0 41.0L110.0 55.1L114.0 53.0L118.0 47.6L122.0 46.3L126.0 58.9L130.0 53.7L134.0 46.3L138.0 53.3L142.0 61.4L146.0 53.8L150.0 48.9L154.0 60.6L158.0 51.8L162.0 67.6L166.0 56.9L170.0 56.3L174.0 54.9L178.0 67.0L182.0 69.9L186.0 60.3L190.0 58.8L194.0 63.4"/></svg></div>
+            <div class="ti">Arctic sea ice extent</div>
+            <div class="me">nsidc.org &middot; September minimum</div>
           </article>
 
           <article class="card m-hide">
-            <div class="corner"><span>No. 005</span><span>plate</span></div>
-            <div class="th hist"><img src="img/booth-sm.jpg" width="480" height="303" alt=""></div>
-            <div class="ti">Descriptive map of London poverty</div>
-            <div class="me">wellcomecollection.org &middot; 1889</div>
+            <div class="corner"><span>No. 005</span><span>checked 06:12</span></div>
+            <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="l" d="M6 72L20 68L34 64L48 60L62 56L76 52L90 48L104 44L118 40L132 37L140 36L148 46L156 42L164 33L178 30L194 27"/></svg></div>
+            <div class="ti">Life expectancy, world</div>
+            <div class="me">ourworldindata.org &middot; yearly</div>
           </article>
 
           <article class="card c-gdp">
             <div class="corner"><span>No. 006</span><span class="swap end s-gdp"><span class="a">checked 02:40</span><span class="b chip">moved 02:40</span></span></div>
             <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><line class="z" x1="6" x2="194" y1="58.0" y2="58.0"/><rect class="bar" x="7.6" y="34.7" width="8.6" height="23.3"/><rect class="bar" x="19.4" y="38.9" width="8.6" height="19.1"/><rect class="bar" x="31.1" y="38.2" width="8.6" height="19.8"/><rect class="bar" x="42.9" y="36.1" width="8.6" height="21.9"/><rect class="bar" x="54.6" y="36.1" width="8.6" height="21.9"/><rect class="bar" x="66.3" y="38.2" width="8.6" height="19.8"/><rect class="bar" x="78.1" y="34.0" width="8.6" height="24.0"/><rect class="bar" x="89.8" y="34.7" width="8.6" height="23.3"/><rect class="bar" x="101.6" y="39.6" width="8.6" height="18.4"/><rect class="bar" x="113.3" y="58.0" width="8.6" height="20.5"/><rect class="bar" x="125.1" y="13.5" width="8.6" height="44.5"/><rect class="bar" x="136.8" y="36.1" width="8.6" height="21.9"/><rect class="bar" x="148.6" y="38.2" width="8.6" height="19.8"/><rect class="bar" x="160.3" y="38.2" width="8.6" height="19.8"/><rect class="bar" x="172.1" y="38.9" width="8.6" height="19.1"/><rect class="newbar" x="183.8" y="43.2" width="8.6" height="14.8"/></svg></div>
             <div class="ti">World GDP growth</div>
-            <div class="me"><span class="swap s-gdp"><span class="a">data.worldbank.org &middot; 2025</span><span class="b chip">new year 2026 &middot; +2.1%</span></span></div>
+            <div class="me"><span class="swap s-gdp"><span class="a">worldbank.org &middot; 2025</span><span class="b chip">new year 2026 &middot; +2.1%</span></span></div>
           </article>
 
           <article class="card r-end c-un m-r">
@@ -137,20 +124,20 @@
           </article>
 
           <article class="card b-end m-hide">
-            <div class="corner"><span>No. 008</span><span>plate</span></div>
-            <div class="th hist"><img src="img/dubois-spiral-sm.jpg" width="480" height="622" alt="" style="object-position:50% 84%"></div>
-            <div class="ti">City and rural population, 1890</div>
-            <div class="me">loc.gov &middot; 1900</div>
+            <div class="corner"><span>No. 008</span><span>checked 06:10</span></div>
+            <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><rect class="pk" x="8" y="10" width="40" height="5"/><rect class="pk" x="62" y="10" width="24" height="5"/><rect class="pk" x="100" y="10" width="24" height="5"/><rect class="pk" x="138" y="10" width="48" height="5"/><line class="z" x1="0" x2="200" y1="22" y2="22"/><rect class="pm" x="8" y="30" width="34" height="4"/><rect class="pm" x="62" y="30" width="14" height="4"/><rect class="pm" x="100" y="30" width="18" height="4"/><rect class="pm" x="138" y="30" width="30" height="4"/><rect class="pm" x="8" y="43" width="28" height="4"/><rect class="pm" x="62" y="43" width="14" height="4"/><rect class="pm" x="100" y="43" width="18" height="4"/><rect class="pm" x="138" y="43" width="44" height="4"/><rect class="pm" x="8" y="56" width="38" height="4"/><rect class="pm" x="62" y="56" width="14" height="4"/><rect class="pm" x="100" y="56" width="18" height="4"/><rect class="pm" x="138" y="56" width="26" height="4"/><rect class="pm" x="8" y="69" width="30" height="4"/><rect class="pm" x="62" y="69" width="14" height="4"/><rect class="pm" x="100" y="69" width="18" height="4"/><rect class="pm" x="138" y="69" width="38" height="4"/><rect class="pm" x="8" y="82" width="36" height="4"/><rect class="pm" x="62" y="82" width="14" height="4"/><rect class="pm" x="100" y="82" width="18" height="4"/><rect class="pm" x="138" y="82" width="32" height="4"/></svg></div>
+            <div class="ti">Country codes 1.3.2</div>
+            <div class="me"><span class="yours-mark"></span>yours &middot; github.com/you/country-codes</div>
           </article>
 
           <article class="card b-end m-hide">
-            <div class="corner"><span>No. 009</span><span>checked 06:12</span></div>
-            <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="l" d="M6.0 30.0L10.0 23.5L14.0 26.8L18.0 32.2L22.0 19.5L26.0 28.1L30.0 27.2L34.0 29.0L38.0 29.9L42.0 34.1L46.0 36.1L50.0 28.8L54.0 39.3L58.0 36.3L62.0 33.8L66.0 30.8L70.0 39.2L74.0 45.1L78.0 43.9L82.0 36.2L86.0 39.5L90.0 41.1L94.0 43.4L98.0 48.4L102.0 48.2L106.0 41.0L110.0 55.1L114.0 53.0L118.0 47.6L122.0 46.3L126.0 58.9L130.0 53.7L134.0 46.3L138.0 53.3L142.0 61.4L146.0 53.8L150.0 48.9L154.0 60.6L158.0 51.8L162.0 67.6L166.0 56.9L170.0 56.3L174.0 54.9L178.0 67.0L182.0 69.9L186.0 60.3L190.0 58.8L194.0 63.4"/></svg></div>
-            <div class="ti">Arctic sea ice extent</div>
-            <div class="me">nsidc.org &middot; September minimum</div>
+            <div class="corner"><span>No. 009</span><span>checked 06:10</span></div>
+            <div class="th live"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="l" d="M6 40L14 46L22 36L30 44L38 30L46 38L54 26L62 34L70 22L78 40L86 56L94 62L102 50L110 58L118 44L126 52L134 38L142 46L150 34L158 44L166 50L174 42L182 54L194 48"/></svg></div>
+            <div class="ti">Brent crude price</div>
+            <div class="me">eia.gov &middot; daily</div>
           </article>
 
-          <article class="card b-end cell-new m-b">
+          <article class="card b-end cell-new m-b m-r">
             <div class="vac">
               <div class="corner"><span>vacant</span></div>
               <div class="plus"></div>
@@ -164,7 +151,7 @@
             </div>
           </article>
 
-          <article class="card b-end r-end vac m-b m-r">
+          <article class="card b-end r-end vac m-hide">
             <div class="corner"><span>vacant</span></div>
             <div class="plus"></div>
             <p>paste a link to fill it</p>
@@ -186,78 +173,52 @@
       </div>
 
       <figcaption class="cap deck-cap">
-        <span><b>Pl. VIII</b> Your deck, on a loop: a link becomes a card, two cards move, one becomes a post.</span>
+        <span><b>Pl. VIII, a preview</b> Your deck on 2 March 2027, on a loop: a link becomes a card, two cards move, one becomes a post.</span>
         <button class="pp" id="pp" type="button" aria-pressed="false" hidden><i></i><span>Pause</span></button>
       </figcaption>
     </figure>
   </div>
 </section>
 
-<!-- ================= LINEAGE ================= -->
-<section class="wrap lineage" id="lineage">
-  <p class="line">Data has been moving the world forward for centuries. <em>Here&rsquo;s where you keep yours.</em></p>
+<!-- ================= TIME, DOWN THE PAGE ================= -->
+<div class="wrap time" id="time">
 
-  <div class="strip">
-    <figure class="plate">
-      <div class="yr"><span>1786</span><i></i></div>
-      <p>William Playfair draws a nation&rsquo;s trade as a line through time. Nobody had seen money move before.</p>
-      <div class="fr"><img src="img/playfair.jpg" width="900" height="542" loading="lazy" alt="Playfair's chart of exports and imports between England and America, 1700 to 1780: two lines crossing, the gap between them shaded." style="object-position:88% 50%"></div>
+<!-- 1786 -->
+<section class="stop" id="p1786">
+  <div class="yr"><span>1786</span><i></i><b class="tag">Pl. I &middot; W. Playfair</b></div>
+  <div class="body g">
+    <div class="lead">
+      <p class="line">Data has been moving the world forward for centuries. <em>Here&rsquo;s where you keep yours.</em></p>
+      <p class="sub">Eight plates, in order. Seven come from the people who drew data first. The eighth is your deck.</p>
+    </div>
+    <figure class="pl first">
+      <p class="say">William Playfair draws a nation&rsquo;s trade as a line through time. Nobody had seen money move before.</p>
+      <div class="crop"><img src="img/playfair.jpg" width="900" height="542" loading="lazy" alt="Playfair's chart of exports and imports between England and America, 1700 to 1780: two lines crossing, the gap between them shaded." style="object-position:88% 50%"></div>
       <figcaption class="cap"><b>Pl. I</b> W. Playfair, Commercial and Political Atlas. From the French edition, 1789.</figcaption>
-    </figure>
-    <figure class="plate">
-      <div class="yr"><span>1858</span><i></i></div>
-      <p>Florence Nightingale shows Parliament what killed the army in the East: not wounds, but the hospitals.</p>
-      <div class="fr"><img src="img/nightingale.jpg" width="900" height="851" loading="lazy" alt="Nightingale's rose diagram: blue wedges for deaths from preventable disease dwarf the red wedges for wounds." style="object-position:62% 50%"></div>
-      <figcaption class="cap"><b>Pl. II</b> F. Nightingale, Diagram of the Causes of Mortality in the Army in the East.</figcaption>
-    </figure>
-    <figure class="plate">
-      <div class="yr"><span>1869</span><i></i></div>
-      <p>Charles Minard puts an army on one sheet: 422,000 men walk into Russia, 10,000 walk out.</p>
-      <div class="fr"><img src="img/minard.jpg" width="900" height="658" loading="lazy" alt="Minard's map of the Russian campaign: a wide tan band, the army, narrows on its way to Moscow." style="object-position:78% 40%"></div>
-      <figcaption class="cap"><b>Pl. III</b> C. J. Minard, Carte figurative des pertes successives en hommes de l&rsquo;arm&eacute;e fran&ccedil;aise.</figcaption>
-    </figure>
-    <figure class="plate">
-      <div class="yr"><span>1900</span><i></i></div>
-      <p>W. E. B. Du Bois and his students carry Black America to the Paris Exposition, drawn by hand, chart by chart.</p>
-      <div class="fr"><img src="img/dubois-spiral.jpg" width="900" height="1166" loading="lazy" alt="Du Bois's chart of city and rural population: coloured bars that end in a tight red spiral." style="object-position:50% 78%"></div>
-      <figcaption class="cap"><b>Pl. V</b> W. E. B. Du Bois, The Georgia Negro: City and Rural Population, 1890.</figcaption>
-    </figure>
-    <figure class="plate today">
-      <div class="yr"><em>Today</em><i></i></div>
-      <p>You paste a link. The deck keeps it, checks it, and tells you when it moves.</p>
-      <div class="fr" role="img" aria-label="A small deck of nine cells: six cards, one of them yellow because it changed, and three vacant.">
-        <div><svg viewBox="0 0 40 30" preserveAspectRatio="none"><path d="M1 26 L5 22 L9 24 L13 19 L17 21 L21 15 L25 17 L29 11 L33 13 L37 6 L39 8"/></svg></div>
-        <div class="hot"><svg viewBox="0 0 40 30" preserveAspectRatio="none"><path d="M1 24 L8 23 L13 25 L19 20 L24 21 L30 13 L35 9 L39 4"/></svg></div>
-        <div><svg viewBox="0 0 40 30" preserveAspectRatio="none"><path d="M3 22 V12 M9 22 V13 M15 22 V15 M21 22 V28 M27 22 V4 M33 22 V13 M38 22 V16"/></svg></div>
-        <div><svg viewBox="0 0 40 30" preserveAspectRatio="none"><path d="M1 27 C12 26 18 18 24 10 S34 4 39 4"/></svg></div>
-        <div><svg viewBox="0 0 40 30" preserveAspectRatio="none"><path d="M1 6 L6 9 L10 7 L15 13 L20 11 L25 18 L30 16 L35 23 L39 21"/></svg></div>
-        <div><svg viewBox="0 0 40 30" preserveAspectRatio="none"><path d="M1 20 L7 20 L7 14 L16 14 L16 17 L25 17 L25 9 L33 9 L33 5 L39 5"/></svg></div>
-        <div class="empty"></div><div class="empty"></div><div class="empty"></div>
-      </div>
-      <figcaption class="cap"><b>Pl. VIII</b> Yours. Six cards so far, one moved, room for the next.</figcaption>
     </figure>
   </div>
 </section>
 
-<!-- ================= COLLECT ================= -->
-<section class="wrap verb" id="collect">
-  <div class="grid12">
+<!-- 1858 : COLLECT -->
+<section class="stop" id="collect">
+  <span class="gap">72 years on</span>
+  <div class="yr"><span>1858</span><i></i><b class="tag">Pl. II &middot; F. Nightingale</b></div>
+  <div class="body g">
     <div class="v-text">
+      <p class="kick">What it does &middot; 1 of 3</p>
       <h2>Collect</h2>
       <p>Paste a link or drop a file and it becomes a card: title, chart, the data files on the page and your note.</p>
       <p>Point DataDeck at your GitHub repos or folders and your own datasets join the same deck, marked as yours.</p>
     </div>
 
-    <figure class="bigplate c-anc">
-      <div class="yr"><span>1889</span><i></i></div>
-      <p>The ancestor. Charles Booth and his team took London street by street, and coloured each one by how the people in it lived.</p>
-      <div class="crop"><img src="img/booth.jpg" width="900" height="569" loading="lazy" alt="Detail of Booth's poverty map of London: every street and block hand-coloured, from black and dark blue for the poorest to red and yellow for the well-off."></div>
-      <figcaption class="cap"><b>Pl. IV, detail</b> C. Booth, Descriptive Map of London Poverty. Bloomsbury and Holborn. Wellcome Collection, CC BY 4.0.</figcaption>
+    <figure class="pl anc">
+      <p class="say"><span class="lab">Ancestor</span>Florence Nightingale gathers two years of army death returns onto one sheet, and shows Parliament what killed the men: not wounds, but the hospitals.</p>
+      <div class="crop"><img src="img/nightingale.jpg" width="900" height="851" loading="lazy" alt="Nightingale's rose diagram: blue wedges for deaths from preventable disease dwarf the red wedges for wounds." style="object-position:60% 45%"></div>
+      <figcaption class="cap"><b>Pl. II</b> F. Nightingale, Diagram of the Causes of Mortality in the Army in the East. Lithograph by Harrison &amp; Sons, London.</figcaption>
     </figure>
 
-    <figure class="bigplate c-now">
-      <div class="yr"><span>2027</span><i></i></div>
-      <p>The descendant. You paste; the card is made.</p>
+    <figure class="pl dsc">
+      <p class="say"><span class="lab">Descendant</span>You paste; the card is made.</p>
       <div class="made" role="img" aria-label="A pasted link, data.giss.nasa.gov/gistemp, and the card made from it: a title, a chart, two data files and a note. Below it, one of your own repositories on the same deck, marked yours.">
         <div class="paste has-text" aria-hidden="true"><span class="typed">data.giss.nasa.gov/gistemp/</span><kbd><svg class="ret" viewBox="0 0 11 9"><path d="M10 .5v4.5H2M4.5 2.5 2 5l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>pin</span></kbd></div>
         <div class="arrow" aria-hidden="true"><span>&darr; becomes</span><span>one keystroke</span></div>
@@ -278,34 +239,36 @@
   </div>
 </section>
 
-<!-- ================= SEE WHAT MOVED ================= -->
-<section class="wrap verb" id="moved">
-  <div class="grid12">
+<!-- 1869 : SEE WHAT MOVED -->
+<section class="stop" id="moved">
+  <span class="gap">11 years on</span>
+  <div class="yr"><span>1869</span><i></i><b class="tag">Pl. III &middot; C. J. Minard</b></div>
+  <div class="body g">
     <div class="v-text">
+      <p class="kick">What it does &middot; 2 of 3</p>
       <h2>See what moved</h2>
       <p>Every card re-checks its source. When the data changes, the card shows what moved: a new year, a new row, a new release.</p>
       <p>When it can&rsquo;t read the data, it tells you the page changed.</p>
     </div>
 
-    <figure class="bigplate m-minard">
-      <div class="yr"><span>1869</span><i></i></div>
-      <p>The ancestor. Minard&rsquo;s line is as wide as the army is large; you watch it thin, town by town, on the road to Moscow and back.</p>
-      <div class="crop"><img src="img/minard.jpg" width="900" height="658" loading="lazy" alt="Detail of Minard's map: the tan line of the advancing army narrows towards Moscow; the black line of the retreat narrows further." style="object-position:50% 38%"></div>
-      <figcaption class="cap"><b>Pl. III, detail</b> Smolensk to Moscow. Tan, the advance; black, the retreat; below, the temperature.</figcaption>
+    <figure class="pl anc">
+      <p class="say"><span class="lab">Ancestor</span>Minard&rsquo;s line is as wide as the army is large; you watch it thin, town by town, on the road to Moscow and back.</p>
+      <div class="crop"><img src="img/minard.jpg" width="900" height="658" loading="lazy" alt="Detail of Minard's map of the Russian campaign: the tan line of the advancing army narrows towards Moscow; the black line of the retreat narrows further." style="object-position:50% 38%"></div>
+      <figcaption class="cap"><b>Pl. III, detail</b> C. J. Minard, Carte figurative des pertes successives en hommes de l&rsquo;arm&eacute;e fran&ccedil;aise. Smolensk to Moscow.</figcaption>
     </figure>
 
-    <figure class="bigplate m-clerk" id="clerk">
-      <div class="yr"><span>1920</span><i></i></div>
-      <p>Keeping the figures current once took a room of clerks, one punched card at a time.</p>
-      <img src="img/hollerith.jpg" width="900" height="640" loading="lazy" alt="A woman operating a Hollerith pantograph card punch, with open ledgers on the desk beside her.">
-      <figcaption class="cap"><b>Pl. VI</b> Hollerith pantograph punch, Washington, c. 1915&ndash;23. Harris &amp; Ewing, Library of Congress.</figcaption>
-    </figure>
+    <div class="dsc legend">
+      <p class="say"><span class="lab">Descendant</span>The cards check themselves, and the change is the first thing you read.</p>
+      <dl class="facts">
+        <div><dt><span class="chip">yellow</span></dt><dd>changed since yesterday</dd></div>
+        <div><dt><span class="chip plain">outlined</span></dt><dd>page changed, data unreadable</dd></div>
+        <div><dt>grey</dt><dd>no change</dd></div>
+      </dl>
+    </div>
 
-    <figure class="bigplate m-board">
-      <div class="yr"><span>2027</span><i></i></div>
-      <p>The descendant. The cards check themselves, and the change is the first thing you read.</p>
+    <figure class="pl boardwrap">
       <div class="board" id="board" role="table" aria-label="Moved overnight: what each card's source did since yesterday">
-        <div class="hd"><h3>Moved overnight</h3><span>deck checked 06:14 &middot; 10 cards</span></div>
+        <div class="hd"><h3>Moved overnight</h3><span>2 Mar 2027 &middot; deck checked 06:14 &middot; 10 cards</span></div>
         <div class="row head" role="row"><span role="columnheader">checked</span><span role="columnheader">card</span><span role="columnheader">was</span><span role="columnheader">now</span><span role="columnheader">what moved</span></div>
         <div class="row is-on" role="row">
           <span class="t" role="cell">06:14</span>
@@ -330,41 +293,79 @@
         </div>
         <div class="row cant" role="row">
           <span class="t" role="cell">06:12</span>
-          <span class="c" role="cell">Arctic sea ice extent<small>No. 009 &middot; nsidc.org</small></span>
+          <span class="c" role="cell">Arctic sea ice extent<small>No. 004 &middot; nsidc.org</small></span>
           <span class="what" role="cell"><span class="chip plain">page changed &middot; couldn&rsquo;t read the data</span></span>
         </div>
         <div class="row same" role="row">
-          <span class="t" role="cell">06:12</span>
-          <span class="c" role="cell">Carte figurative: Russia, 1812&ndash;13<small>No. 004 &middot; gallica.bnf.fr</small></span>
-          <span class="was" role="cell"><span class="flaps mute">1869</span></span>
-          <span class="now" role="cell"><span class="flaps mute">1869</span></span>
-          <span class="what" role="cell">no change since 1869</span>
+          <span class="t" role="cell">06:13</span>
+          <span class="c" role="cell">Bank Rate<small>No. 002 &middot; bankofengland.co.uk</small></span>
+          <span class="was" role="cell"><span class="flaps mute">3.75</span></span>
+          <span class="now" role="cell"><span class="flaps mute">3.75</span></span>
+          <span class="what" role="cell">no change</span>
         </div>
       </div>
-      <figcaption class="cap"><b>Pl. VIII, detail</b> The morning after. Yellow is the only thing that is new; the white row is a page DataDeck couldn&rsquo;t read, and says so.</figcaption>
+      <figcaption class="cap"><b>Pl. VIII, detail</b> The morning of 2 March. Yellow is the only thing that is new; the white row is a page DataDeck couldn&rsquo;t read, and says so.</figcaption>
     </figure>
   </div>
 </section>
 
-<!-- ================= SHARE ================= -->
-<section class="wrap verb" id="share">
-  <div class="grid12">
+<!-- 1889 : YOURS -->
+<section class="stop" id="yours">
+  <span class="gap">20 years on</span>
+  <div class="yr"><span>1889</span><i></i><b class="tag">Pl. IV &middot; C. Booth</b></div>
+  <div class="body g">
     <div class="v-text">
+      <p class="kick">Who owns it</p>
+      <h2>Yours</h2>
+      <p>Each card is a plain Markdown file in a folder you own. Your own data stays in your own repos.</p>
+      <p>There&rsquo;s no DataDeck account, and it&rsquo;s free. You can leave whenever you like, and take everything with you.</p>
+    </div>
+
+    <figure class="pl anc">
+      <p class="say"><span class="lab">Ancestor</span>Charles Booth and his team took London street by street, wrote it all down, and coloured each street by how the people in it lived.</p>
+      <div class="crop"><img src="img/booth.jpg" width="900" height="569" loading="lazy" alt="Detail of Booth's poverty map of London: every street and block hand-coloured, from black and dark blue for the poorest to red and yellow for the well-off."></div>
+      <figcaption class="cap"><b>Pl. IV, detail</b> C. Booth, Descriptive Map of London Poverty. Bloomsbury and Holborn. Wellcome Collection, CC BY 4.0.</figcaption>
+    </figure>
+
+    <figure class="pl dsc">
+      <p class="say"><span class="lab">Descendant</span>Your deck is written down too. Each card is a file you can read.</p>
+      <div class="file">
+        <div class="name"><span>~/DataDeck/co2-mauna-loa.md</span><span>412 bytes</span></div>
+<pre><span class="k">---</span>
+<span class="k">title:</span>   CO&#8322; at Mauna Loa
+<span class="k">url:</span>     gml.noaa.gov/ccgg/trends/
+<span class="k">pinned:</span>  2026-09-14
+<span class="k">checked:</span> 2027-03-02 06:14
+<span class="k">latest:</span>  <mark>426.9 ppm</mark>
+<span class="k">moved:</span>   <mark>new reading, +0.4</mark>
+<span class="k">---</span>
+The series everyone cites. Watch for the May peak.</pre>
+      </div>
+      <figcaption class="cap"><b>Pl. VIII, verso</b> Card No. 003 is this file. Open it in any editor; keep the folder wherever you keep things.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 1900 : SHARE -->
+<section class="stop" id="share">
+  <span class="gap">11 years on</span>
+  <div class="yr"><span>1900</span><i></i><b class="tag">Pl. V &middot; W. E. B. Du Bois</b></div>
+  <div class="body g">
+    <div class="v-text">
+      <p class="kick">What it does &middot; 3 of 3</p>
       <h2>Share</h2>
       <p>When your data changes, the post is already written: the chart drawn from the new data, the change in plain words, the link.</p>
       <p>You edit it and you send it, to X, Bluesky or DataHub, with one keystroke. <span class="aside">It never posts on its own.</span></p>
     </div>
 
-    <figure class="bigplate s-anc">
-      <div class="yr"><span>1858</span><i></i></div>
-      <p>The ancestor. Nightingale drew her rose to persuade, had it printed, and sent it to Parliament.</p>
-      <div class="crop"><img src="img/nightingale.jpg" width="900" height="851" loading="lazy" alt="Nightingale's rose diagram, printed for circulation: each wedge is a month of the war, its area the number of deaths." style="object-position:60% 45%"></div>
-      <figcaption class="cap"><b>Pl. II</b> Lithograph by Harrison &amp; Sons, London.</figcaption>
+    <figure class="pl anc">
+      <p class="say"><span class="lab">Ancestor</span>W. E. B. Du Bois and his students draw Black America by hand, chart by chart, and carry it to the Paris Exposition for the world to see.</p>
+      <div class="crop"><img src="img/dubois-spiral.jpg" width="900" height="1166" loading="lazy" alt="Du Bois's chart of city and rural population: coloured bars that end in a tight red spiral." style="object-position:50% 78%"></div>
+      <figcaption class="cap"><b>Pl. V</b> W. E. B. Du Bois, The Georgia Negro: City and Rural Population, 1890.</figcaption>
     </figure>
 
-    <figure class="bigplate s-now">
-      <div class="yr"><span>2027</span><i></i></div>
-      <p>The descendant. The draft waits on the card until you send it.</p>
+    <figure class="pl dsc">
+      <p class="say"><span class="lab">Descendant</span>The draft waits on the card until you send it.</p>
       <div class="draft" role="img" aria-label="A drafted post for the World GDP growth card: GDP 2026: plus 2.1 percent. A new year in the World Bank series. With a bar chart whose newest bar is yellow, a link to the source, a choice of Bluesky, X or DataHub, and a send key.">
         <div class="corner" aria-hidden="true"><span>Draft post &middot; for No. 006</span><span>you edit, you send</span></div>
         <p class="txt" aria-hidden="true"><b>GDP 2026: +2.1%.</b> A new year in the World Bank series.<i class="caret"></i></p>
@@ -377,95 +378,89 @@
   </div>
 </section>
 
-<!-- ================= FAST ================= -->
-<section class="wrap plain" id="fast">
-  <div class="grid12">
-    <div class="f-text"><h2>Fast</h2></div>
-    <div class="f-body">
+<!-- 1920 : FAST -->
+<section class="stop" id="fast">
+  <span class="gap">20 years on</span>
+  <div class="yr"><span>1920</span><i></i><b class="tag">Pl. VI &middot; a room of clerks</b></div>
+  <div class="body g">
+    <div class="v-text">
+      <p class="kick">How it&rsquo;s built</p>
+      <h2>Fast</h2>
       <p>Thousands of cards filter as fast as you type, because DataDeck is a real native app with no browser inside. It&rsquo;s built on GPUI, the GPU framework behind the Zed editor.</p>
     </div>
-    <dl class="facts f-facts">
-      <div><dt>runs on</dt><dd>Mac, Windows, Linux</dd></div>
-      <div><dt>built on</dt><dd>GPUI, in Rust</dd></div>
-      <div><dt>inside</dt><dd>no browser</dd></div>
-    </dl>
-  </div>
 
-  <div class="wall" id="wall">
-    <div class="chrome">
-      <span class="nm" aria-hidden="true">DataDeck</span>
-      <div class="paste"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Filter: try co2, uk, prices, mine" aria-label="Filter the wall of cards" aria-controls="tiles"></div>
-      <span class="count" id="count" aria-live="polite"></span>
-    </div>
-    <div class="tiles" id="tiles" role="list" aria-label="A wall of small cards"></div>
-  </div>
-  <p class="cap" style="padding-top:10px"><b>Try it.</b> This wall is a small one drawn by your browser. The app does the same with thousands, on the GPU.</p>
-</section>
+    <figure class="pl anc">
+      <p class="say"><span class="lab">Ancestor</span>Keeping the figures current once took a room of clerks, one punched card at a time.</p>
+      <div class="crop"><img src="img/hollerith.jpg" width="900" height="640" loading="lazy" alt="A woman operating a Hollerith pantograph card punch, with open ledgers on the desk beside her." style="object-position:50% 30%"></div>
+      <figcaption class="cap"><b>Pl. VI</b> Hollerith pantograph punch, Washington, c. 1915&ndash;23. Harris &amp; Ewing, Library of Congress.</figcaption>
+    </figure>
 
-<!-- ================= YOURS ================= -->
-<section class="wrap plain" id="yours">
-  <div class="grid12">
-    <div class="y-text">
-      <h2>Yours</h2>
-      <p>Each card is a plain Markdown file in a folder you own. Your own data stays in your own repos.</p>
-      <p>There&rsquo;s no DataDeck account, and it&rsquo;s free. You can leave whenever you like, and take everything with you.</p>
+    <div class="dsc f-facts">
+      <p class="say"><span class="lab">Descendant</span>The cards are still cards. Nobody punches them.</p>
+      <dl class="facts">
+        <div><dt>runs on</dt><dd>Mac, Windows, Linux</dd></div>
+        <div><dt>built on</dt><dd>GPUI, in Rust</dd></div>
+        <div><dt>inside</dt><dd>no browser</dd></div>
+        <div><dt>price</dt><dd>free</dd></div>
+      </dl>
     </div>
 
-    <div class="y-card">
-      <div class="solo" role="img" aria-label="The CO2 at Mauna Loa card: a chart, the reading 426.9 parts per million marked as moved, and a note.">
-        <div class="corner" aria-hidden="true"><span>No. 003</span><span class="chip">moved 06:14</span></div>
-        <div class="th live" aria-hidden="true"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="l" d="M6.0 77.7L7.6 74.2L9.2 70.1L10.7 66.5L12.3 64.3L13.9 63.8L15.5 65.1L17.1 67.8L18.6 70.9L20.2 73.5L21.8 74.9L23.4 74.4L25.0 72.1L26.5 68.6L28.1 64.5L29.7 60.9L31.3 58.7L32.9 58.2L34.4 59.5L36.0 62.2L37.6 65.3L39.2 67.9L40.8 69.3L42.3 68.8L43.9 66.5L45.5 63.0L47.1 58.9L48.7 55.4L50.2 53.1L51.8 52.6L53.4 54.0L55.0 56.6L56.6 59.7L58.1 62.4L59.7 63.7L61.3 63.2L62.9 61.0L64.5 57.4L66.0 53.3L67.6 49.8L69.2 47.5L70.8 47.0L72.4 48.4L73.9 51.0L75.5 54.1L77.1 56.8L78.7 58.1L80.3 57.6L81.8 55.4L83.4 51.8L85.0 47.7L86.6 44.2L88.2 41.9L89.7 41.4L91.3 42.8L92.9 45.4L94.5 48.5L96.1 51.2L97.6 52.5L99.2 52.0L100.8 49.8L102.4 46.2L103.9 42.2L105.5 38.6L107.1 36.3L108.7 35.9L110.3 37.2L111.8 39.8L113.4 43.0L115.0 45.6L116.6 46.9L118.2 46.5L119.7 44.2L121.3 40.6L122.9 36.6L124.5 33.0L126.1 30.7L127.6 30.3L129.2 31.6L130.8 34.2L132.4 37.4L134.0 40.0L135.5 41.3L137.1 40.9L138.7 38.6L140.3 35.0L141.9 31.0L143.4 27.4L145.0 25.1L146.6 24.7L148.2 26.0L149.8 28.7L151.3 31.8L152.9 34.4L154.5 35.7L156.1 35.3L157.7 33.0L159.2 29.4L160.8 25.4L162.4 21.8L164.0 19.6L165.6 19.1L167.1 20.4L168.7 23.1L170.3 26.2L171.9 28.8L173.5 30.2L175.0 29.7L176.6 27.4L178.2 23.9L179.8 19.8L181.4 16.2L182.9 14.0L184.5 13.5L186.1 14.8L187.7 17.5L189.3 20.6L190.8 23.2L192.4 24.6L194.0 24.1"/></svg></div>
-        <div class="ti" aria-hidden="true">CO&#8322; at Mauna Loa</div>
-        <div class="me" aria-hidden="true">gml.noaa.gov &middot; monthly mean</div>
-        <div class="val" aria-hidden="true"><span class="flaps on" style="--fs:26px">426.9</span><span class="unit">ppm</span></div>
-        <p class="note" aria-hidden="true">The series everyone cites. Watch for the May peak.</p>
+    <div class="wallwrap">
+      <div class="wall" id="wall">
+        <div class="chrome">
+          <span class="nm" aria-hidden="true">DataDeck</span>
+          <div class="paste"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Filter: try co2, uk, prices, mine" aria-label="Filter the wall of cards" aria-controls="tiles"></div>
+          <span class="count" id="count" aria-live="polite"></span>
+        </div>
+        <div class="tiles" id="tiles" role="list" aria-label="A wall of small cards"></div>
       </div>
+      <p class="cap" style="padding-top:10px"><b>Try it.</b> This wall is a small one drawn by your browser. The app does the same with thousands, on the GPU.</p>
     </div>
-
-    <div class="y-file">
-      <div class="file">
-        <div class="name"><span>~/DataDeck/co2-mauna-loa.md</span><span>412 bytes</span></div>
-<pre><span class="k">---</span>
-<span class="k">title:</span>   CO&#8322; at Mauna Loa
-<span class="k">url:</span>     https://gml.noaa.gov/ccgg/trends/
-<span class="k">pinned:</span>  2027-03-02
-<span class="k">checked:</span> 2027-11-04 06:14
-<span class="k">latest:</span>  <mark>426.9 ppm</mark>
-<span class="k">moved:</span>   <mark>new reading, +0.4</mark>
-<span class="k">---</span>
-The series everyone cites. Watch for the May peak.</pre>
-      </div>
-    </div>
-    <p class="cap pair-cap"><b>Pl. VIII, verso</b> The card, and the file it is. Open it in any editor; keep the folder wherever you keep things.</p>
   </div>
 </section>
 
-<!-- ================= CLOSE ================= -->
-<section class="close" id="download">
-  <figure class="bridge">
-    <img src="img/golden-gate-1934.jpg" width="1600" height="896" loading="lazy" alt="The Golden Gate Bridge under construction in 1934: one tower stands on the far shore; on the near shore a pier reaches out into the strait. Nothing yet spans the water.">
-    <div class="slab">
-      <div class="yr"><span>1934</span><i></i></div>
-      <h2>Still being built. <em>Your turn.</em></h2>
+<!-- 1934 : THE BRIDGE -->
+<section class="stop" id="bridge">
+  <span class="gap">14 years on</span>
+  <div class="yr"><span>1934</span><i></i><b class="tag">Pl. VII &middot; the Golden Gate</b></div>
+  <div class="body">
+    <figure class="bridge">
+      <div class="shot">
+        <img src="img/golden-gate-1934.jpg" width="1600" height="896" loading="lazy" alt="The Golden Gate Bridge under construction in 1934: one tower stands on the far shore; on the near shore a pier reaches out into the strait. Nothing yet spans the water.">
+        <p class="slab">Still being built.</p>
+      </div>
+      <figcaption class="cap"><b>Pl. VII. The Golden Gate, 16 July 1934.</b> One tower up, a pier started, no road yet. Photograph by Chas. M. Hiller for the Associated Oil Company. Library of Congress; public domain.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2027 : YOUR DECK -->
+<section class="stop last" id="download">
+  <span class="gap">93 years on</span>
+  <div class="yr"><span>2027</span><i></i><em>your deck</em></div>
+  <div class="body finale">
+    <h2><em>Your turn.</em></h2>
+    <div class="get">
       <p class="dl-for">Download DataDeck for</p>
       <div class="dls">
         <a class="btn" data-os="mac" href="https://github.com/datasets/datadeck/releases">Mac</a>
         <a class="btn alt" data-os="win" href="https://github.com/datasets/datadeck/releases">Windows</a>
         <a class="btn alt" data-os="linux" href="https://github.com/datasets/datadeck/releases">Linux</a>
       </div>
-      <p class="fine">Free. No DataDeck account.</p>
+      <p class="fine">Free. No DataDeck account. Pl. VIII is the one you make.</p>
     </div>
-    <figcaption class="cap"><b>Pl. VII. The Golden Gate, 16 July 1934.</b> One tower up, a pier started, no road yet. Photograph by Chas. M. Hiller for the Associated Oil Company. Library of Congress; public domain.</figcaption>
-  </figure>
+  </div>
 </section>
 
+</div>
 </main>
 
 <footer class="foot-bar">
   <div class="wrap">
-    <a class="wordmark" href="#top" aria-label="DataDeck, top of page">DataDeck</a>
+    <a class="wordmark" href="#top" aria-label="DataDeck, top of page"><img class="mark" src="img/elephant-a.svg" width="32" height="24" alt="">DataDeck</a>
     <a class="gh" href="https://github.com/datasets/datadeck">GitHub</a>
     <p class="cap credits">Booth&rsquo;s poverty map: Wellcome Collection, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped. All other plates are in the public domain. <a href="img/CREDITS.md">Image credits</a>. Fonts under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+    <p class="cap versions">Other versions of this page: <a href="../index.html">Hybrid</a> &middot; <a href="../deck/index.html">Deck</a></p>
   </div>
 </footer>
 

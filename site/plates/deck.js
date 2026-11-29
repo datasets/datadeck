@@ -2,6 +2,8 @@
 // 1. Split-flap tiles.  2. The hero deck: a looping, pausable timeline of three scenes
 // (collect, see what moved, share).  3. The "Moved overnight" board flips when it scrolls
 // into view.  4. The wall: a real filter-as-you-type demo.  5. Download label per platform.
+// 6. The vertical rule between the years inks in as you scroll down through time.
+// No clock is read anywhere: every date on the page is the story date, 2 March 2027.
 //
 // The HTML ships as the composed still (every state visible). With motion allowed, the
 // script rewinds to the start and plays; with prefers-reduced-motion it leaves the still.
@@ -248,7 +250,7 @@
   (function wall() {
     var tiles = $("#tiles"), q = $("#q"), count = $("#count");
     if (!tiles) return;
-    var N = window.matchMedia("(max-width: 760px)").matches ? 40 : window.matchMedia("(max-width: 1240px)").matches ? 120 : 150;
+    var N = window.matchMedia("(max-width: 760px)").matches ? 40 : 84;
 
     var SINGLES = [
       ["CO₂ at Mauna Loa", "gml.noaa.gov"], ["Global temperature anomaly", "data.giss.nasa.gov"],
@@ -358,5 +360,19 @@
     $$("[data-dl-label]").forEach(function (el) { el.textContent = "Download for " + NAME[os]; });
     $$("[data-dl-also]").forEach(function (el) { el.textContent = "Also for " + others.join(" and ") + ". Free."; });
     $$("[data-os]").forEach(function (a) { a.classList.toggle("alt", a.getAttribute("data-os") !== os); });
+  })();
+
+  /* ---------- 6. time runs down the page ---------- */
+
+  (function time() {
+    var stops = $$(".stop");
+    if (!stops.length || !canAnimate) return;     // without JS or motion the rule is simply ink
+    document.documentElement.classList.add("js-time");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -30% 0px" });
+    stops.forEach(function (s) { io.observe(s); });
   })();
 })();
