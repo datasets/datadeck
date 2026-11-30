@@ -904,6 +904,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "runs Unix shell tools")]
     fn runs_a_program_and_stops_one_that_hangs() {
         let ok = run(
             &["/bin/echo".into(), "hello".into()],
@@ -933,6 +934,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "runs Unix shell tools")]
     fn a_timeout_kills_the_children_too() {
         // Like `dotenvx run -- node …`: the program starts a child that outlives it
         // unless its whole process group is killed.

@@ -411,6 +411,9 @@ impl Document {
             file.persist_noclobber(&self.path)
         }
         .map_err(message)?;
+        // Make the rename durable. Unix only: Windows refuses to open a directory
+        // as a file ("Access is denied") and NTFS journals the rename itself.
+        #[cfg(unix)]
         File::open(directory)
             .and_then(|dir| dir.sync_all())
             .map_err(message)?;
@@ -542,6 +545,7 @@ fn write_once(directory: &Path, name: &str, image: &[u8]) -> Result<(), String> 
         file.write_all(image).map_err(message)?;
         file.as_file().sync_all().map_err(message)?;
         file.persist_noclobber(target).map_err(message)?;
+        #[cfg(unix)]
         File::open(directory)
             .and_then(|dir| dir.sync_all())
             .map_err(message)?;

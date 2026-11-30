@@ -15,6 +15,7 @@ fn draft(url: &str) -> BookmarkDraft {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses Unix absolute paths")]
 fn persists_offline_and_accepts_real_resource_paths() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("library.sqlite3");
@@ -550,6 +551,7 @@ fn markdown_is_canonical_and_external_edits_preserve_unknown_keys_and_conflicts(
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses Unix absolute paths")]
 fn markdown_paths_and_externally_authored_links_are_safe_to_open() {
     let dir = tempfile::tempdir().unwrap();
     let db = Library::open(dir.path().join("inbox")).unwrap();

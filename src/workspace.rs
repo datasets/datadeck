@@ -303,6 +303,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "creates symlinks and expects / separators")]
     fn folder_scan_skips_hidden_build_and_symlink_directories() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
