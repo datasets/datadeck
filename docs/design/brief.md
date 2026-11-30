@@ -120,3 +120,7 @@ His words: "the more i look at it the better i think it is actually. 'everything
 Rufus on marks round 2 (`marks-2/`): "I love this work… Totally agree with the results… go with your recommendations. They're perfect." Chosen: **the hand** (a fanned hand of thin cards) as the mark, **the solid hand** as the 16 px favicon, and **DATADECK in tracked Iosevka caps** as the wordmark. The fanned-open animation goes with the mark.
 
 He also liked the board page's own look as inspiration for the app and the site: "the writing… the way it's displayed, looks really beautiful… the weighting, the colouring… the black-and-white background for cards… even though the lettering is very small, it's extremely readable… it feels quite data-y." Not to change the main page now; a reference for later.
+
+## Headings (2026-11-30)
+
+Home page headings stay in Plex Sans semibold. Tried Iosevka 600 on the hero (too thin and tall, clashed with Plex Sans) and Plex Mono 600 (Rufus: go back to Plex Sans). The heavy mono he liked on tryinbox.app is a system fallback, not Iosevka. A full Iosevka setup (Aile, Etoile, weights) is being explored as a separate mockup. Story page: no picture captions or per-image credits (all public domain/CC0; sources in `site/feel/img/CREDITS.md`).
