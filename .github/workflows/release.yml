@@ -9,7 +9,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-    branches: [release-builds] # TEMPORARY: test builds before merge
   workflow_dispatch:
 
 permissions:
