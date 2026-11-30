@@ -1,0 +1,248 @@
+name: Release
+
+# A vX.Y.Z tag builds macOS (arm64, x86_64), Linux (x86_64) and Windows (x86_64)
+# and publishes them as a GitHub release. macOS images are signed and notarized when
+# the macos-release environment holds the Apple credentials; otherwise they carry an
+# ad-hoc signature and the download page explains how to open them.
+# Run it by hand (workflow_dispatch) for preview builds as workflow artifacts.
+
+on:
+  push:
+    tags: ['v*']
+    branches: [release-builds] # TEMPORARY: test builds before merge
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IS_TAG: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  version:
+    name: Check tag and version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: v
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cargo metadata --locked --format-version 1 --no-deps | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "datadeck"))')
+          if [[ $IS_TAG == true ]]; then
+            if [[ ! $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || $GITHUB_REF_NAME != "v$version" ]]; then
+              echo "The tag must match the stable Cargo.toml version v$version." >&2
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    environment: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && 'macos-release' || 'macos-preview' }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '15.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify native toolchain
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$ARCH"
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc -vV
+
+      - name: Test and build native application
+        run: |
+          cargo test --locked --release
+          scripts/package-macos.sh
+
+      - name: Package disk image (signed when Apple credentials are set)
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          APPLE_DEVELOPER_ID_P12_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
+          APPLE_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_NOTARY_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [[ $IS_TAG != true ]]; then
+            mode=preview
+          elif [[ -n $APPLE_DEVELOPER_ID_P12_BASE64 ]]; then
+            mode=release
+          else
+            mode=unsigned
+            echo "::warning::No Apple credentials: publishing an unsigned (ad-hoc signed) macOS image."
+          fi
+          scripts/macos-dmg.sh "$mode" target/release/DataDeck.app "$ARCH" dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: datadeck-macos-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  linux:
+    name: Linux x86_64
+    needs: version
+    # The oldest supported runner, so the binary runs on older glibc.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install GPUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev \
+            libfontconfig-dev libfreetype-dev libvulkan-dev libasound2-dev libzstd-dev
+          rustup update stable --no-self-update
+          rustup default stable
+      - name: Test and build
+        run: |
+          cargo test --locked --release
+          cargo build --locked --release --bin datadeck
+      - name: Package and smoke-test
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          name="DataDeck-$VERSION-linux-x86_64"
+          mkdir -p "stage/$name" dist
+          install -m 755 target/release/datadeck "stage/$name/datadeck"
+          install -m 644 assets/fonts/OFL.txt "stage/$name/IBM-Plex-License.txt"
+          install -m 644 README.md "stage/$name/README.md"
+          printf 'name,score\nA,3\nB,4\n' > stage/input.csv
+          printf 'SELECT SUM(score) AS total FROM data;\n' > stage/recipe.sql
+          test "$("stage/$name/datadeck" run stage/recipe.sql stage/input.csv)" = "$(printf 'total\n7')"
+          tar -C stage -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: datadeck-linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows x86_64
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test and build
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          cargo test --locked --release
+          cargo build --locked --release --bin datadeck
+      - name: Package and smoke-test
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          name="DataDeck-$VERSION-windows-x86_64"
+          mkdir -p "stage/$name" dist
+          cp target/release/datadeck.exe "stage/$name/DataDeck.exe"
+          cp assets/fonts/OFL.txt "stage/$name/IBM-Plex-License.txt"
+          cp README.md "stage/$name/README.md"
+          printf 'name,score\nA,3\nB,4\n' > stage/input.csv
+          printf 'SELECT SUM(score) AS total FROM data;\n' > stage/recipe.sql
+          test "$("stage/$name/DataDeck.exe" run stage/recipe.sql stage/input.csv | tr -d '\r')" = "$(printf 'total\n7')"
+          (cd stage && 7z a -tzip "../dist/$name.zip" "$name" >/dev/null)
+          (cd dist && sha256sum "$name.zip" > "$name.zip.sha256")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: datadeck-windows-x86_64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish release
+    needs: [version, macos, linux, windows]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: datadeck-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify downloads and publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd dist
+          tag=$GITHUB_REF_NAME
+          files=(
+            "DataDeck-$VERSION-macos-arm64.dmg"
+            "DataDeck-$VERSION-macos-x86_64.dmg"
+            "DataDeck-$VERSION-linux-x86_64.tar.gz"
+            "DataDeck-$VERSION-windows-x86_64.zip"
+          )
+          for file in "${files[@]}"; do
+            test -s "$file"
+            sha256sum -c "$file.sha256"
+          done
+          sha256sum "${files[@]}" > SHA256SUMS
+          # Version-free copies, so the website can link to
+          # releases/latest/download/<name> and never go stale.
+          latest=()
+          for file in "${files[@]}"; do
+            cp "$file" "${file/-$VERSION/}"
+            latest+=("${file/-$VERSION/}")
+          done
+
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            [[ $draft == true ]] || { echo "A public release already exists for $tag."; exit 1; }
+          else
+            gh release create "$tag" --draft --verify-tag --title "DataDeck $tag" --generate-notes \
+              --notes "Download instructions, including how to open the Mac app: https://datadeck.datahub.io/download"
+          fi
+          gh release upload "$tag" "${files[@]}" "${latest[@]}" SHA256SUMS --clobber
+          gh release edit "$tag" --draft=false --latest

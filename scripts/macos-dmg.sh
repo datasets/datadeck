@@ -3,9 +3,11 @@
 set -euo pipefail
 
 die() { echo "$*" >&2; exit 1; }
-[[ $# == 4 ]] || die "Usage: $0 preview|release BUNDLE ARCH OUTPUT_DIRECTORY"
+[[ $# == 4 ]] || die "Usage: $0 preview|unsigned|release BUNDLE ARCH OUTPUT_DIRECTORY"
 mode=$1; bundle=$2; arch=$3; output=$4
-[[ $mode == release || $mode == preview ]] || die 'Choose release or preview.'
+# preview: workflow artifact. unsigned: public download without Apple credentials
+# (ad-hoc signature, same filename as a signed release). release: signed and notarized.
+[[ $mode == release || $mode == preview || $mode == unsigned ]] || die 'Choose release, unsigned or preview.'
 [[ $arch == arm64 || $arch == x86_64 ]] || die 'Expected arm64 or x86_64.'
 [[ $(uname -m) == "$arch" ]] || die "This verification requires a native $arch Mac."
 [[ -d $bundle ]] || die "Missing application: $bundle"
@@ -39,8 +41,8 @@ mkdir "$work/image" "$mount"
 ln -s /Applications "$work/image/Applications"
 app="$work/image/DataDeck.app"
 name="DataDeck-$version-macos-$arch"
-if [[ $mode == preview ]]; then
-    name="$name-unsigned-preview"
+if [[ $mode != release ]]; then
+    if [[ $mode == preview ]]; then name="$name-unsigned-preview"; fi
     /usr/bin/codesign --force --sign - "$app"
 else
     # Restrict credential material to this temporary directory. Never enable shell tracing.
