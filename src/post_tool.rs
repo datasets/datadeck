@@ -11,6 +11,7 @@ use crate::factory::Channel;
 use serde::Deserialize;
 use std::ffi::OsString;
 use std::io::Read;
+#[cfg(unix)]
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -423,13 +424,16 @@ pub fn run(argv: &[OsString], timeout: Duration) -> Result<Output, RunError> {
         path.extend(std::env::split_paths(&existing));
     }
     let path = std::env::join_paths(path).map_err(|e| RunError::NotStarted(e.to_string()))?;
-    let mut child = Command::new(program)
+    let mut command = Command::new(program);
+    command
         .args(args)
         .env("PATH", path)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0)
+        .stderr(Stdio::piped());
+    #[cfg(unix)]
+    command.process_group(0);
+    let mut child = command
         .spawn()
         .map_err(|e| {
             RunError::NotStarted(format!(
@@ -437,16 +441,24 @@ pub fn run(argv: &[OsString], timeout: Duration) -> Result<Output, RunError> {
                 Path::new(program).display()
             ))
         })?;
-    let group = child.id() as libc::pid_t;
-    let kill_group = || {
-        // SAFETY: kill(2) with a negative pid signals that process group; the group
-        // is the child's own (process_group(0) above), never this app's.
-        unsafe {
-            libc::kill(-group, libc::SIGKILL);
+    #[cfg(unix)]
+    let kill_group = {
+        let group = child.id() as libc::pid_t;
+        move |_: &mut std::process::Child| {
+            // SAFETY: kill(2) with a negative pid signals that process group; the group
+            // is the child's own (process_group(0) above), never this app's.
+            unsafe {
+                libc::kill(-group, libc::SIGKILL);
+            }
         }
     };
+    // Windows has no process groups here: end the child itself.
+    #[cfg(not(unix))]
+    let kill_group = |child: &mut std::process::Child| {
+        child.kill().ok();
+    };
     let (Some(mut stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) else {
-        kill_group();
+        kill_group(&mut child);
         child.wait().ok();
         return Err(RunError::NotStarted("no output pipes".into()));
     };
@@ -466,20 +478,20 @@ pub fn run(argv: &[OsString], timeout: Duration) -> Result<Output, RunError> {
             Ok(Some(status)) => break status,
             Ok(None) => {}
             Err(_) => {
-                kill_group();
+                kill_group(&mut child);
                 child.wait().ok();
                 return Err(RunError::TimedOut(timeout));
             }
         }
         if started.elapsed() > timeout {
-            kill_group();
+            kill_group(&mut child);
             child.wait().ok();
             return Err(RunError::TimedOut(timeout));
         }
         std::thread::sleep(Duration::from_millis(100));
     };
     // Anything the program left behind in its group goes too.
-    kill_group();
+    kill_group(&mut child);
     Ok(Output {
         code: status.code(),
         stdout: out_reader.join().unwrap_or_default(),

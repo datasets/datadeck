@@ -90,7 +90,7 @@ To run from a checkout during development, use `cargo run --locked` or `cargo ru
 
 ### Download a release
 
-The first public macOS 15+ disk images require Apple signing and notarization. Once published, choose Apple silicon or Intel on the [releases page](https://github.com/datasets/datadeck/releases), open the disk image, and drag DataDeck into Applications. The [release guide](docs/releases.md) covers signing, tags and GitHub Actions preview builds.
+Download for Mac (macOS 15+), Windows or Linux from the [download page](https://datadeck.datahub.io/download), which also explains how to open the not-yet-signed Mac app. The [release guide](docs/releases.md) covers signing, tags and GitHub Actions preview builds.
 
 ![DataDeck displaying the field survey](docs/images/survey-rows.png)
 

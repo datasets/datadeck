@@ -24,8 +24,8 @@
       }
     ],
     "cta": {
-      "name": "Download for Mac",
-      "href": "https://github.com/datasets/datadeck/releases"
+      "name": "Download",
+      "href": "/download"
     }
   },
   "theme": {

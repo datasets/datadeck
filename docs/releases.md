@@ -1,4 +1,8 @@
-# Install DataDeck on macOS
+# Releases
+
+A `vX.Y.Z` tag builds DataDeck for macOS (Apple silicon and Intel), Linux (x86_64) and Windows (x86_64) and publishes a GitHub release ([workflow](../.github/workflows/release.yml)). Each release also carries version-free copies (`DataDeck-macos-arm64.dmg`, `DataDeck-macos-x86_64.dmg`, `DataDeck-linux-x86_64.tar.gz`, `DataDeck-windows-x86_64.zip`) so the [download page](https://datadeck.datahub.io/download) links to `releases/latest/download/<name>` and never goes stale. Until the Apple credentials below are set, macOS images carry an ad-hoc signature only and the download page explains how to open them; once the credentials are set, the same tags produce signed and notarized images with the same filenames. Windows and Linux builds are unsigned.
+
+## Install DataDeck on macOS
 
 When a tagged release is available, download the disk image for your Mac. Before the first signed release, you can [build and run DataDeck from source](../README.md#install-locally-on-macos). Choose **arm64** if About This Mac lists an Apple chip, or **x86_64** if it lists an Intel processor. Release builds require macOS 15 or later. Open the disk image, drag **DataDeck** into **Applications**, then eject the image and launch DataDeck. Public downloads carry a Developer ID signature and an Apple notarization ticket. [DataDeck releases](https://github.com/datasets/datadeck/releases)
 
@@ -12,7 +16,7 @@ shasum -a 256 --ignore-missing -c SHA256SUMS
 
 ## Preview a build
 
-From **Actions → macOS release → Run workflow**, choose the branch to test. Each native Mac builds DataDeck, runs its release-mode test suite, mounts the resulting image, and runs a small SQL recipe from the bundled executable. GitHub-hosted previews require macOS 15 or later. Download the artifact for the CPU you need and unzip it to find the DMG and its checksum. Preview filenames end in `-unsigned-preview.dmg`. They carry a local ad-hoc signature, so Gatekeeper can block a downloaded preview. Preview runs use no Apple credentials and produce workflow artifacts for 14 days. [Run a preview](https://github.com/datasets/datadeck/actions/workflows/release-macos.yml)
+From **Actions → Release → Run workflow**, choose the branch to test. Each native Mac builds DataDeck, runs its release-mode test suite, mounts the resulting image, and runs a small SQL recipe from the bundled executable. GitHub-hosted previews require macOS 15 or later. Download the artifact for the CPU you need and unzip it to find the DMG and its checksum. Preview filenames end in `-unsigned-preview.dmg`. They carry a local ad-hoc signature, so Gatekeeper can block a downloaded preview. Preview runs use no Apple credentials and produce workflow artifacts for 14 days. [Run a preview](https://github.com/datasets/datadeck/actions/workflows/release.yml)
 
 For a local preview on a Mac with Rust and Xcode Command Line Tools installed, run these commands from the checkout. Local builds inherit the toolchain’s deployment target.
 
@@ -53,6 +57,6 @@ git tag -a v0.2.0 -m "DataDeck 0.2.0"
 git push origin v0.2.0
 ```
 
-A tag starts two builds on GitHub-hosted macOS 15 runners, one for each CPU. The packaging job checks the version, CPU architecture, minimum macOS version, signature, system library dependencies, icon, installation shortcut and SQL output in each mounted disk image. A missing credential, rejected notarization or failure on either CPU blocks publication. Once both jobs pass, the publisher verifies both SHA-256 digests, uploads both images and `SHA256SUMS` to a draft, then makes it public. A failed upload leaves a draft that the same workflow can resume on rerun. A completed public release is left intact.
+A tag starts two builds on GitHub-hosted macOS 15 runners, one for each CPU. The packaging job checks the version, CPU architecture, minimum macOS version, signature, system library dependencies, icon, installation shortcut and SQL output in each mounted disk image. Without credentials the images are published unsigned; with them, a rejected notarization blocks publication. A failure on any platform blocks publication. Once all builds pass, the publisher verifies every SHA-256 digest, uploads the downloads, their version-free copies and `SHA256SUMS` to a draft, then makes it public and marks it latest. A failed upload leaves a draft that the same workflow can resume on rerun. A completed public release is left intact.
 
 For a certificate or key rotation, replace the corresponding `macos-release` secrets and keep the old credentials until the new ones are verified, unless revocation is needed for compromise. For a notarization rejection, inspect the submission ID and Apple diagnostic log in the failed job. GitHub has announced the retirement of its macOS 15 Intel runners for fall 2027. Maintaining native Intel verification beyond that point will require a replacement runner. [Apple notarization diagnostics](https://developer.apple.com/documentation/security/resolving-common-notarization-issues) · [GitHub Intel runner notice](https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/)

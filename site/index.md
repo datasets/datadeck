@@ -34,8 +34,8 @@ scripts:
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
 <div class="cta">
-<a class="btn" href="https://github.com/datasets/datadeck/releases">Download for Mac</a>
-<span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span>
+<a class="btn" href="/download">Download</a>
+<span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span>
 </div>
 </section>
 <section class="job" id="found" data-scene="found">
@@ -73,7 +73,7 @@ the baseline chart.</pre>
 <section id="speed">
 <div class="job-head"><span>Native</span><span class="state">GPUI</span></div>
 <h2>No browser inside.</h2>
-<p>DataDeck is built on GPUI, the framework behind the Zed editor. It is a native app with no browser inside. Every frame is drawn by your graphics card, so a big deck scrolls and filters as you type. Mac first; Windows and Linux to follow.</p>
+<p>DataDeck is built on GPUI, the framework behind the Zed editor. It is a native app with no browser inside. Every frame is drawn by your graphics card, so a big deck scrolls and filters as you type. Mac first; Windows and Linux in preview.</p>
 <figure class="shot">
 <img src="/img/saved.png" width="2280" height="1442" alt="DataDeck's Saved view: a list of six captured data links with notes and dates, and a Paste a link field." loading="lazy">
 <figcaption>Saved links, newest first.</figcaption>
@@ -83,7 +83,7 @@ the baseline chart.</pre>
 <h2>Get DataDeck.</h2>
 <p>Free, and open source. Your cards are plain files in a folder you own, so you can leave whenever you like and take everything with you.</p>
 <div class="cta">
-<a class="btn" href="https://github.com/datasets/datadeck/releases">Download for Mac</a>
+<a class="btn" href="/download">Download</a>
 <a class="fine" href="https://github.com/datasets/datadeck">Source on GitHub</a>
 </div>
 </section>

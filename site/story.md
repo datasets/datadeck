@@ -83,7 +83,7 @@ showToc: false
 <h2>Start curating your own.</h2>
 <p class="lede">Collect data, charts and insights, in one deck.</p>
 <p>Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
-<p class="links"><a class="go" href="/">See what DataDeck does →</a> <a class="go go--quiet" href="https://github.com/datasets/datadeck/releases">Download for Mac</a></p>
+<p class="links"><a class="go" href="/">See what DataDeck does →</a> <a class="go go--quiet" href="/download">Download</a></p>
 </div>
 <figure class="today-figure">
 <div class="screen"><img src="/feel/img/deck-wall.webp" width="1800" height="1126" loading="lazy" alt="DataDeck's Wall view: a grid of cards, each with a chart preview, a title such as Global temperature time series or Arctic sea ice, and where it came from."></div>
