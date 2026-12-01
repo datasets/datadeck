@@ -55,7 +55,7 @@
 .dd-dl .note p, .dd-dl .note li { font-size: 16px; line-height: 1.6; color: #2a2a2a; }
 .dd-dl .note p + p, .dd-dl .note pre + p { margin-top: 10px; }
 .dd-dl .note pre { margin: 14px 0; padding: 14px 16px; background: var(--wash); border: 1px solid var(--rule); border-radius: 2px; font: 400 13px/1.65 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
-.dd-dl .note code { font: 400 0.9em var(--mono); }
+.dd-dl .note code { font: 400 0.9em var(--mono); color: var(--ink) !important; background: none; padding: 0; }
 .dd-dl details { margin-top: 6px; }
 .dd-dl summary { cursor: pointer; font: 500 14px/1.6 var(--mono); }
 .dd-dl details ol { margin: 12px 0 0; padding-left: 1.3em; }
