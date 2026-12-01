@@ -124,3 +124,7 @@ He also liked the board page's own look as inspiration for the app and the site:
 ## Headings (2026-11-30)
 
 Home page headings stay in Plex Sans semibold. Tried Iosevka 600 on the hero (too thin and tall, clashed with Plex Sans) and Plex Mono 600 (Rufus: go back to Plex Sans). The heavy mono he liked on tryinbox.app is a system fallback, not Iosevka. A full Iosevka setup (Aile, Etoile, weights) is being explored as a separate mockup. Story page: no picture captions or per-image credits (all public domain/CC0; sources in `site/feel/img/CREDITS.md`).
+
+## Type: setup E shipped (2026-12-01)
+
+Rufus picked setup E from the Iosevka mockup (`docs/design/iosevka/`), with the hero brought down to about A's size. Home page and site chrome: Iosevka Extended 800 for headings and the DATADECK wordmark, Iosevka Aile 400 for reading text, Iosevka Extended 400–500 for details (nav, buttons, labels, the card snippet). The hero eyebrow is "Think Pinterest for data, stored as files you own." in orange (#c2410c). "in one deck." always starts its own line. The story page keeps Bodoni and Source Serif.

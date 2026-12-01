@@ -13,7 +13,6 @@
 @font-face { font-family: "Plex Sans"; src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Plex Sans"; src: url("/fonts/ibm-plex-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Plex Sans"; src: url("/fonts/ibm-plex-sans-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Iosevka"; src: url("/fonts/iosevka-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Iosevka Ext"; src: url("/fonts/iosevka-ext-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Iosevka Ext"; src: url("/fonts/iosevka-ext-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Iosevka Ext"; src: url("/fonts/iosevka-ext-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
@@ -87,4 +86,3 @@ a:hover > .dd-fan .c3, .dd-foot-brand:hover .dd-fan .c3 { animation: dd-flick-3 
 @media (prefers-reduced-motion: reduce) { .dd-fan g { animation: none !important; } }
 .dd-foot-brand { display: inline-flex; align-items: center; gap: 9px; }
 .dd-foot-brand .dd-fan { width: 22px; height: 22px; }
-@font-face { font-family: "Iosevka"; src: url("/fonts/iosevka-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
