@@ -154,12 +154,13 @@ jobs:
           set -euo pipefail
           # Xvfb is a virtual X screen; lavapipe (mesa-vulkan-drivers) is software Vulkan,
           # so GPUI can draw without a graphics card.
-          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers imagemagick
+          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers imagemagick x11-utils vulkan-tools
           cp -R tests/fixtures/config "$RUNNER_TEMP/config"
           Xvfb :99 -screen 0 1440x900x24 &
-          export DISPLAY=:99 XDG_CONFIG_HOME="$RUNNER_TEMP/config" DATADECK_TODAY=2026-11-28
+          export DISPLAY=:99 XDG_CONFIG_HOME="$RUNNER_TEMP/config" DATADECK_TODAY=2026-11-28 RUST_LOG=info
           unset WAYLAND_DISPLAY
           sleep 2
+          vulkaninfo --summary 2>&1 | grep -iE "deviceName|driverName|apiVersion" || true
           target/release/datadeck --view list --window-size 1280x800 > launch.out 2> launch.err &
           pid=$!
           sleep 15
@@ -168,8 +169,9 @@ jobs:
           if ! kill -0 "$pid" 2>/dev/null; then
             echo "DataDeck exited during launch:" >&2; cat launch.out launch.err >&2; exit 1
           fi
+          xwininfo -root -tree | grep -i -E "datadeck|[0-9]+x[0-9]+\+" | head -20 || true
           kill "$pid"
-          cat launch.err
+          echo "--- app output"; cat launch.out launch.err | tail -60
           # A blank or black screen has a handful of colours; a drawn deck has many.
           colours=$(identify -format %k shots/linux.png)
           echo "Screenshot colours: $colours"
