@@ -31,6 +31,7 @@ scripts:
 </div>
 <div class="words">
 <section class="hero" data-scene="all">
+<p class="eyebrow">Think Pinterest for data, stored as files you own.</p>
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
 <div class="cta">
@@ -42,7 +43,6 @@ scripts:
 <div class="job-head"><span>Save</span><span class="state">from the web</span></div>
 <h2>Paste a link. It becomes a card.</h2>
 <p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
-<p>Think Pinterest for data, stored as files you own.</p>
 <pre class="file"><span class="k">---</span>
 <span class="k">title:</span> Trends in atmospheric CO₂
 <span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
