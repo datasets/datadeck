@@ -128,3 +128,5 @@ Home page headings stay in Plex Sans semibold. Tried Iosevka 600 on the hero (to
 ## Type: setup E shipped (2026-12-01)
 
 Rufus picked setup E from the Iosevka mockup (`docs/design/iosevka/`), with the hero brought down to about A's size. Home page and site chrome: Iosevka Extended 800 for headings and the DATADECK wordmark, Iosevka Aile 400 for reading text, Iosevka Extended 400–500 for details (nav, buttons, labels, the card snippet). The hero eyebrow is "Think Pinterest for data, stored as files you own." in orange (#c2410c). "in one deck." always starts its own line. The story page keeps Bodoni and Source Serif.
+
+Later the same day Rufus switched to setup A for the headings: Iosevka Etoile 800 for headings, Iosevka Aile 400 for reading text, Iosevka Extended for the nav, wordmark, details and code. The eyebrow now reads "Pinterest for data, stored as files you own." (not "Think Pinterest…"). On desktop "Collect data, charts" sits on one line.
