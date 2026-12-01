@@ -1,0 +1,69 @@
+/* Download page (/download). Scoped to .dd-dl; same type as the home page: Iosevka Etoile headings, Aile text, Iosevka Extended details. */
+
+.dd-dl {
+  --ink: #111111;
+  --mute: #6a6a6a;
+  --rule: #dcdcdc;
+  --wash: #f6f6f5;
+  --accent: #c2410c;
+  --head: "Iosevka Etoile", "Iosevka Aile", Georgia, serif;
+  --sans: "Iosevka Aile", "Plex Sans", -apple-system, sans-serif;
+  --mono: "Iosevka Ext", "Plex Mono", ui-monospace, Menlo, monospace;
+  --pad: clamp(20px, 4vw, 56px);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 72px;
+}
+.dd-dl *, .dd-dl *::before, .dd-dl *::after { box-sizing: border-box; margin: 0; }
+.rendered-mdx .dd-dl :is(h1, h2, h3) { margin-left: 0 !important; padding-left: 0 !important; position: static; }
+.dd-dl .heading-link { display: none; }
+.dd-dl a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.dd-dl a:hover { text-decoration-color: var(--ink); }
+
+/* Hero */
+.dd-dl .dl-hero { display: grid; gap: 40px; padding: 56px 0 48px; align-items: center; }
+.dd-dl p.eyebrow { font: 500 15px/1.4 var(--mono); color: var(--accent) !important; margin-bottom: 20px; }
+.dd-dl h1 { font: 800 clamp(40px, 11vw, 64px)/1.02 var(--head); letter-spacing: -0.03em; }
+.dd-dl .standfirst { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; margin-top: 20px; max-width: 30ch; color: #2a2a2a; }
+.dd-dl .dl-main { margin-top: 32px; }
+.dd-dl a.btn { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; font: 500 15px/1 var(--mono); padding: 16px 22px; border-radius: 2px; transition: background 120ms; }
+.dd-dl a.btn-big { font-size: 17px; padding: 20px 28px; }
+.dd-dl a.btn::after { content: " ↓"; }
+.dd-dl a.btn:hover { background: #333; }
+.dd-dl p.fine { font: 400 12.5px/1.5 var(--mono); color: var(--mute); margin-top: 12px; }
+.dd-dl .dl-also { margin-top: 28px; font: 400 14px/1.5 var(--mono); color: var(--mute); }
+.dd-dl .dl-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .35); }
+
+/* The three builds */
+.dd-dl .dl-builds { display: grid; gap: 12px; padding: 8px 0 56px; }
+.dd-dl a.build { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 20px; border: 1px solid var(--rule); border-radius: 4px; text-decoration: none; transition: border-color 120ms, background 120ms; }
+.dd-dl a.build:hover { border-color: var(--ink); background: var(--wash); }
+.dd-dl .build .os { font: 800 20px/1.2 var(--head); letter-spacing: -0.01em; }
+.dd-dl .build .os em, .dd-dl .note h2 em { font: 400 12px/1 var(--mono); font-style: normal; color: var(--mute); letter-spacing: 0; vertical-align: 3px; margin-left: 6px; }
+.dd-dl .build .get { grid-column: 2; grid-row: 1 / span 3; align-self: center; font: 500 14px/1 var(--mono); }
+.dd-dl .build .get::after { content: " ↓"; }
+.dd-dl .build .req { font-size: 15px; color: #2a2a2a; }
+.dd-dl .build .file { font: 400 12px/1.4 var(--mono); color: var(--mute); overflow-wrap: anywhere; }
+
+/* Instructions, quieter */
+.dd-dl .dl-notes { display: grid; gap: 40px; border-top: 1px solid var(--rule); padding-top: 48px; }
+.dd-dl .note { scroll-margin-top: calc(var(--navbar-height, 3.75rem) + 16px); max-width: 40rem; }
+.dd-dl .note h2 { font: 800 22px/1.2 var(--head); letter-spacing: -0.015em; margin-bottom: 10px; }
+.dd-dl .note p, .dd-dl .note li { font-size: 16px; line-height: 1.6; color: #2a2a2a; }
+.dd-dl .note p + p, .dd-dl .note pre + p { margin-top: 10px; }
+.dd-dl .note pre { margin: 14px 0; padding: 14px 16px; background: var(--wash); border: 1px solid var(--rule); border-radius: 2px; font: 400 13px/1.65 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dd-dl .note code { font: 400 0.9em var(--mono); }
+.dd-dl details { margin-top: 6px; }
+.dd-dl summary { cursor: pointer; font: 500 14px/1.6 var(--mono); }
+.dd-dl details ol { margin: 12px 0 0; padding-left: 1.3em; }
+.dd-dl details li + li { margin-top: 6px; }
+.dd-dl details p { margin-top: 12px; }
+
+@media (min-width: 900px) {
+  .dd-dl .dl-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 64px; padding: 88px 0 72px; }
+  .dd-dl .dl-builds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dd-dl .dl-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; }
+}

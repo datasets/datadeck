@@ -5,6 +5,7 @@
 
 @import url("/css/home.css");
 @import url("/css/story.css");
+@import url("/css/download.css");
 
 /* ---------- fonts (all OFL, self-hosted; see /fonts/LICENCES.md) ---------- */
 @font-face { font-family: "Plex Mono"; src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
