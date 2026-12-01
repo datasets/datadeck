@@ -16,6 +16,7 @@
 @font-face { font-family: "Iosevka Ext"; src: url("/fonts/iosevka-ext-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Iosevka Ext"; src: url("/fonts/iosevka-ext-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Iosevka Ext"; src: url("/fonts/iosevka-ext-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Iosevka Etoile"; src: url("/fonts/iosevka-etoile-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 @font-face { font-family: "Iosevka Aile"; src: url("/fonts/iosevka-aile-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Iosevka Aile"; src: url("/fonts/iosevka-aile-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/bodoni-moda-var.woff2") format("woff2"); }

@@ -31,7 +31,7 @@ scripts:
 </div>
 <div class="words">
 <section class="hero" data-scene="all">
-<p class="eyebrow">Think Pinterest for data, stored as files you own.</p>
+<p class="eyebrow">Pinterest for data, stored as files you own.</p>
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
 <div class="cta">
