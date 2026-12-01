@@ -153,5 +153,8 @@
 .dd-home h1 span + span::before { content: " "; }
 .dd-home h2 { font-family: var(--mono); font-weight: 800; letter-spacing: -0.025em; }
 .dd-home .cap-line { font-family: var(--mono); font-weight: 800; letter-spacing: -0.02em; }
-.dd-home .eyebrow { font: 500 15px/1.4 var(--mono); color: #c2410c; margin-bottom: 22px; }
+.dd-home .hero p.eyebrow { font: 500 15px/1.4 var(--mono); color: #c2410c !important; margin-bottom: 22px; }
+/* "in one deck." always starts its own line, so "in" never hangs */
+.dd-home h1 span:last-child { display: block; }
+.dd-home h1 span:last-child::before { content: none; }
 @media (min-width: 980px) { .dd-home h1 { font-size: clamp(40px, 4vw, 58px); } }
