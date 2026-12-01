@@ -152,6 +152,10 @@
 .dd-home h1 { font: 800 clamp(34px, 9.4vw, 44px)/1.06 var(--head); letter-spacing: -0.03em; text-wrap: balance; }
 .dd-home h1 span { display: inline; white-space: normal; }
 .dd-home h1 span + span::before { content: " "; }
+/* "in one deck." always starts its own line, so "in" never hangs */
+.dd-home h1 span:last-child { display: block; }
+.dd-home h1 span:last-child::before { content: none; }
+.dd-home h1 + .standfirst { margin-top: 30px; }
 .dd-home h2 { font-family: var(--head); font-weight: 800; letter-spacing: -0.02em; }
 .dd-home .cap-line { font-family: var(--head); font-weight: 800; letter-spacing: -0.015em; }
 .dd-home .hero p.eyebrow { font: 500 15px/1.4 var(--mono); color: #c2410c !important; margin-bottom: 22px; }
