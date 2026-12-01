@@ -38,6 +38,7 @@ body { font: 400 15px/1.55 -apple-system, "Helvetica Neue", sans-serif; -webkit-
 .meta h2 { font: 600 17px/1.35 "Plex Sans", sans-serif; letter-spacing: -0.01em; }
 .meta h2 .tag { display: inline-block; min-width: 1.6em; color: var(--accent); }
 .meta p { color: #444; }
+.meta .rec { color: var(--accent); }
 .meta .risk { color: var(--mute); }
 
 /* ---------- the slice of the home page ---------- */
@@ -118,6 +119,19 @@ pre.file .k { color: var(--mute); }
 .s-d .standfirst { font-size: 17px; line-height: 1.6; max-width: 40ch; }
 .s-d .job p:not(.fine) { font-size: 15px; line-height: 1.65; }
 
+/* ---------- E: C, refined (recommended) ---------- */
+.s-e .slice { font-family: "Iosevka Aile", sans-serif; }
+.s-e .wm { font-family: "Iosevka Ext"; font-weight: 800; letter-spacing: 0.14em; }
+.s-e :is(.links, .btn, .fine, .job-head, pre.file) { font-family: "Iosevka Ext", monospace; font-weight: 400; }
+.s-e .btn, .s-e .navcta, .s-e .job-head { font-weight: 500; }
+.s-e .job-head .state { font-weight: 400; }
+.s-e .links { font-size: 12.5px; }
+.s-e pre.file { font-size: 12px; }
+.s-e .hero h1 { font: 800 68px/1.02 "Iosevka Ext"; letter-spacing: -0.035em; text-wrap: balance; max-width: 13ch; }
+.s-e .hero h1 span { display: inline; white-space: normal; }
+.s-e .hero h1 span + span::before { content: " "; }
+.s-e .job h2 { font: 800 30px/1.14 "Iosevka Ext"; letter-spacing: -0.025em; }
+
 @media (max-width: 900px) {
   .cols { grid-template-columns: minmax(0, 1fr); }
   .job { border-left: 0; border-top: 1px solid var(--rule); padding: 40px 20px; }
@@ -127,6 +141,7 @@ pre.file .k { color: var(--mute); }
   .hero h1 { font-size: 34px !important; }
   .s-c .hero h1, .s-d .hero h1 { font-size: 26px !important; }
   .hero h1 span { white-space: normal; }
+  .s-e .hero h1 { font-size: 38px !important; }
   .job h2 { font-size: 24px !important; }
 }
 </style>
@@ -135,23 +150,52 @@ pre.file .k { color: var(--mute); }
 <div class="wrap">
 <header class="intro">
 <h1>DataDeck home page, set in Iosevka</h1>
-<p>Four complete type setups using the Iosevka family, against the live page (Now). Each slice is the real nav, hero and the first section. Every heading uses a heavy weight (800–900), and C and D use the Extended width, to fix "too thin and too high". All fonts are embedded and subset to Latin (Iosevka 34.9.2 from GitHub; Aile and Etoile 22.1 from Fontsource). <b>Recommended: C.</b></p>
+<p>Five complete type setups using the Iosevka family, against the live page (Now). Each slice is the real nav, hero and the first section. Every heading uses a heavy weight (800–900), and C, D and E use the Extended width, to fix "too thin and too high". All fonts are embedded and subset to Latin (Iosevka 34.9.2 from GitHub; Aile and Etoile 22.1 from Fontsource). <b>Recommended: E</b> (C, refined).</p>
 </header>
 <section class="setup s-now">
 <div class="meta"><h2><span class="tag">Now</span> Live site: Plex Sans 600 headings, Plex Sans 400 body, Plex Mono details, Iosevka 500 wordmark</h2><p>Clean and neutral; reads like a well-made tool page.</p><p class="risk">Risk: generic. Nothing here says DataDeck rather than any other SaaS page.</p></div>
 <div class="slice">
 <div class="nav"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g transform="rotate(22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect class="pip" x="23.9" y="13.9" width="3.3" height="8.25" rx="0.9"/></g></svg><span class="wm">DataDeck</span></span>
-<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download for Mac</span></span></div>
+<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download</span></span></div>
 <div class="cols">
 <div class="hero">
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
-<div class="cta"><span class="btn">Download for Mac</span><span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span></div>
+<div class="cta"><span class="btn">Download</span><span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span></div>
 </div>
 <div class="job">
 <div class="job-head"><span>Save</span><span class="state">from the web</span></div>
 <h2>Paste a link. It becomes a card.</h2>
 <p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
+<p>Think Pinterest for data, stored as files you own.</p>
+<pre class="file"><span class="k">---</span>
+<span class="k">title:</span> Trends in atmospheric CO₂
+<span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
+<span class="k">captured:</span> 2026-11-28T09:14
+<span class="k">---</span>
+Monthly mean back to 1958. Good for
+the baseline chart.</pre>
+<p class="fine">Each card is one Markdown file. Open it in any editor. Copy the folder and it still works.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="setup s-e">
+<div class="meta"><h2><span class="tag">E</span> Iosevka Extended 800 headings and wordmark, Iosevka Aile 400 body, Iosevka Extended 400–500 for every detail <span class="rec">(recommended)</span></h2><p>C refined: a much bigger hero that wraps naturally, and one wide mono for all the small print, so the page has two voices, not three.</p><p class="risk">Risk: the hero takes four lines at desktop width, so the fold sits lower; Extended details take more room than Plex Mono did.</p></div>
+<div class="slice">
+<div class="nav"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g transform="rotate(22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect class="pip" x="23.9" y="13.9" width="3.3" height="8.25" rx="0.9"/></g></svg><span class="wm">DataDeck</span></span>
+<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download</span></span></div>
+<div class="cols">
+<div class="hero">
+<h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
+<p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
+<div class="cta"><span class="btn">Download</span><span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span></div>
+</div>
+<div class="job">
+<div class="job-head"><span>Save</span><span class="state">from the web</span></div>
+<h2>Paste a link. It becomes a card.</h2>
+<p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
+<p>Think Pinterest for data, stored as files you own.</p>
 <pre class="file"><span class="k">---</span>
 <span class="k">title:</span> Trends in atmospheric CO₂
 <span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
@@ -168,17 +212,18 @@ the baseline chart.</pre>
 <div class="meta"><h2><span class="tag">A</span> Iosevka Etoile 800 headings, Iosevka Aile 400 body, Iosevka 400/700 details</h2><p>The whole page from one family: slab headings with a bookish, almanac feel, the sans body and the mono details clearly related.</p><p class="risk">Risk: the slab serifs pull towards editorial and away from tool; Etoile is the least common of the three, so it may read as quirky.</p></div>
 <div class="slice">
 <div class="nav"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g transform="rotate(22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect class="pip" x="23.9" y="13.9" width="3.3" height="8.25" rx="0.9"/></g></svg><span class="wm">DataDeck</span></span>
-<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download for Mac</span></span></div>
+<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download</span></span></div>
 <div class="cols">
 <div class="hero">
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
-<div class="cta"><span class="btn">Download for Mac</span><span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span></div>
+<div class="cta"><span class="btn">Download</span><span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span></div>
 </div>
 <div class="job">
 <div class="job-head"><span>Save</span><span class="state">from the web</span></div>
 <h2>Paste a link. It becomes a card.</h2>
 <p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
+<p>Think Pinterest for data, stored as files you own.</p>
 <pre class="file"><span class="k">---</span>
 <span class="k">title:</span> Trends in atmospheric CO₂
 <span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
@@ -195,17 +240,18 @@ the baseline chart.</pre>
 <div class="meta"><h2><span class="tag">B</span> Iosevka Aile throughout: 900 headings, 400 body, 700–800 labels; Iosevka mono only in the file snippet</h2><p>One voice from nav to footer, compact and rounded; the heavy Aile has a lot of character for a sans.</p><p class="risk">Risk: Aile has no wide variant, so it stays a little narrow and tall at display size; the closest to a plain sans of the four.</p></div>
 <div class="slice">
 <div class="nav"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g transform="rotate(22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect class="pip" x="23.9" y="13.9" width="3.3" height="8.25" rx="0.9"/></g></svg><span class="wm">DataDeck</span></span>
-<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download for Mac</span></span></div>
+<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download</span></span></div>
 <div class="cols">
 <div class="hero">
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
-<div class="cta"><span class="btn">Download for Mac</span><span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span></div>
+<div class="cta"><span class="btn">Download</span><span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span></div>
 </div>
 <div class="job">
 <div class="job-head"><span>Save</span><span class="state">from the web</span></div>
 <h2>Paste a link. It becomes a card.</h2>
 <p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
+<p>Think Pinterest for data, stored as files you own.</p>
 <pre class="file"><span class="k">---</span>
 <span class="k">title:</span> Trends in atmospheric CO₂
 <span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
@@ -222,17 +268,18 @@ the baseline chart.</pre>
 <div class="meta"><h2><span class="tag">C</span> Iosevka Extended 800 headings and labels, Iosevka Aile 400 body, Iosevka 400 details</h2><p>Sturdy, wide monospace headings like tryinbox.app (which really renders in Menlo Bold), with a readable sans for the prose: says data tool and is unmistakable.</p><p class="risk">Risk: the hero needs a smaller size (50px) to keep each line on one row, and mono headings can wrap awkwardly on phones.</p></div>
 <div class="slice">
 <div class="nav"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g transform="rotate(22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect class="pip" x="23.9" y="13.9" width="3.3" height="8.25" rx="0.9"/></g></svg><span class="wm">DataDeck</span></span>
-<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download for Mac</span></span></div>
+<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download</span></span></div>
 <div class="cols">
 <div class="hero">
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
-<div class="cta"><span class="btn">Download for Mac</span><span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span></div>
+<div class="cta"><span class="btn">Download</span><span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span></div>
 </div>
 <div class="job">
 <div class="job-head"><span>Save</span><span class="state">from the web</span></div>
 <h2>Paste a link. It becomes a card.</h2>
 <p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
+<p>Think Pinterest for data, stored as files you own.</p>
 <pre class="file"><span class="k">---</span>
 <span class="k">title:</span> Trends in atmospheric CO₂
 <span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
@@ -249,17 +296,18 @@ the baseline chart.</pre>
 <div class="meta"><h2><span class="tag">D</span> All Iosevka Extended: 900 headings, 400 body, Iosevka 400 for the file snippet</h2><p>Full terminal print, the closest to tryinbox: everything mono, one font, very distinctive and of a piece with the app's file-first story.</p><p class="risk">Risk: long paragraphs in mono are slower to read, and it narrows the audience to people who already like terminals.</p></div>
 <div class="slice">
 <div class="nav"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/></g><g transform="rotate(22 32 56)"><rect x="20" y="10" width="24" height="36" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect class="pip" x="23.9" y="13.9" width="3.3" height="8.25" rx="0.9"/></g></svg><span class="wm">DataDeck</span></span>
-<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download for Mac</span></span></div>
+<span class="links"><span>Home</span><span>Story</span><span>Changelog</span><span>GitHub</span><span class="navcta">Download</span></span></div>
 <div class="cols">
 <div class="hero">
 <h1><span>Collect data, charts</span><span>and insights,</span><span>in one deck.</span></h1>
 <p class="standfirst">Curate data and insights from anywhere as cards on one deck: a find on the web, a folder on your disk, a GitHub repo, a bucket. Share if you want.</p>
-<div class="cta"><span class="btn">Download for Mac</span><span class="fine">Free. For Mac;<br>Windows and Linux to follow.</span></div>
+<div class="cta"><span class="btn">Download</span><span class="fine">Free. For Mac;<br>Windows and Linux in preview.</span></div>
 </div>
 <div class="job">
 <div class="job-head"><span>Save</span><span class="state">from the web</span></div>
 <h2>Paste a link. It becomes a card.</h2>
 <p>You find good data all the time and lose most of it in tabs and bookmarks. Paste or drop a link, or paste an image, and DataDeck keeps it: the title, a preview, the data files it can find on the page, and a note you type or dictate.</p>
+<p>Think Pinterest for data, stored as files you own.</p>
 <pre class="file"><span class="k">---</span>
 <span class="k">title:</span> Trends in atmospheric CO₂
 <span class="k">url:</span> https://gml.noaa.gov/ccgg/trends/
