@@ -58,8 +58,8 @@
 .dd-home .words li b { font-weight: 500; }
 .dd-home .words li span { color: var(--mute); }
 
-.dd-home pre.file { margin-top: 20px; max-width: var(--measure); border: 1px solid var(--rule); border-radius: 2px; padding: 14px 16px; font: 400 12.5px/1.65 var(--mono); overflow-x: auto; background: var(--wash); color: var(--ink); white-space: pre; }
-.dd-home pre.file .k { color: var(--mute); }
+.dd-home pre.file, .dd-home .job pre { margin-top: 20px; max-width: var(--measure); border: 1px solid var(--rule); border-radius: 2px; padding: 14px 16px; font: 400 12.5px/1.65 var(--mono); overflow-x: auto; background: var(--wash); color: var(--ink); white-space: pre; }
+.dd-home pre .k { color: var(--mute); }
 .dd-home figure.shot { margin-top: 22px; max-width: var(--measure); }
 .dd-home figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 2px; }
 .dd-home figure.shot figcaption { font: 400 12px/1.5 var(--mono); color: var(--mute); margin-top: 10px; }

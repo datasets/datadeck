@@ -76,7 +76,6 @@ the baseline chart.</pre>
 <p>DataDeck is built on GPUI, the framework behind the Zed editor. It is a native app with no browser inside. Every frame is drawn by your graphics card, so a big deck scrolls and filters as you type. Mac first; Windows and Linux in preview.</p>
 <figure class="shot">
 <img src="/img/saved.png" width="2280" height="1442" alt="DataDeck's Saved view: a list of six captured data links with notes and dates, and a Paste a link field." loading="lazy">
-<figcaption>Saved links, newest first.</figcaption>
 </figure>
 </section>
 <section id="get">
