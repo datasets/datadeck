@@ -40,5 +40,9 @@
   "syntaxMode": "md",
   "showBuiltWithButton": false,
   "image": "/img/og-home.jpg",
-  "head": "<script src=\"/js/logo.js\" defer></script>"
+  "head": "<script src=\"/js/logo.js\" defer></script>",
+  "umami": {
+    "websiteId": "5cae200a-a57a-4ff8-a0a8-ae7e6acc4a72",
+    "src": "https://umami.lifeitself.org/script.js"
+  }
 }
