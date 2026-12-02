@@ -1,8 +1,22 @@
 # DataDeck site design: index and history
 
-Everything made for the site on branch `site`, 28–29 November 2026, in order, with where it lives and what Rufus said about it. Start a new session from [reboot.md](reboot.md). Rufus's reactions in full, in his words, are in [brief.md](brief.md).
+Everything made for the DataDeck site and brand, in order, with where it lives and what Rufus said. Current brand: [docs/brand.md](../brand.md). Rufus's reactions in his words: [brief.md](brief.md).
 
-Live preview: https://datadeck-rufuspollock.flowershow.me (Flowershow site `datadeck`; republish with `fl --name datadeck --yes site`; directory URLs don't resolve, so use `…/index.html`).
+Live site: https://datadeck.datahub.io (Flowershow, published from `site/` on every push to `main`). Rows 1–13 were the first round on the old `site` branch (28–29 Nov, all superseded); rows 14 on are the reboot (30 Nov–1 Dec), which is what shipped.
+
+## Review pages (private Claude artifacts)
+
+Owned by Rufus; share from each page's Share menu. A local copy of each sits in the folder named.
+
+| Page | Link | Local copy | Outcome |
+| --- | --- | --- | --- |
+| Mood board, round 1–2 | https://claude.ai/artifact/9HuprLSRh8vvzr2QrRbVkq | `mood/` | Superseded (first round) |
+| Direction specimens A/B/C | https://claude.ai/artifact/TjsCo6pBu2hAZdCH1dpEWF | `directions/` | Rejected (first round) |
+| Reboot review: narrative, two landing pages | https://claude.ai/artifact/XA7LRSWZCcQg8x8iDKUptt | `core-narrative.md`, `lines.md` | Narrative and lines agreed |
+| Type and mark, round 1 | https://claude.ai/artifact/XNJh6PcYyhcRAUJQ1Wy5ob | `type-mark/` | Led to round 2 |
+| Marks, round 2 (13 marks, 8 wordmarks, animations) | https://claude.ai/artifact/2GX83W14vfbnjQeT4fx6G1 | `marks-2/` | Hand of cards + DATADECK chosen; Rufus liked the board's own look |
+| Elephant, squarer and animated | https://claude.ai/artifact/87dYLzMFVC89897qmmegfu | `elephant/` | Open: bead datadeck-wtb |
+| Iosevka type setups (Now, A–E) | https://claude.ai/artifact/VNct5wQtWchBQhZcN3Jmb7 | `iosevka/` | E shipped, then A's headings with E's nav and details |
 
 ## Timeline
 
@@ -18,9 +32,16 @@ Live preview: https://datadeck-rufuspollock.flowershow.me (Flowershow site `data
 | 8 | **Plates** full page | `site/plates/` · capture `docs/images/site/plates-hero.jpg` · video `docs/videos/site-plates-desktop.mp4` | Part of the rejected set. |
 | 9 | **Deck** full page: mono overnight log with the tilted deck rebuilt | `site/deck/` · `docs/images/site/deck-hero.jpg` · `docs/videos/site-deck-desktop.mp4` | "it looks terrible the new animation. you can't use this style unchanged with original design." |
 | 10 | **Hybrid** full page: bridge hero with a three-card deck, product left, history timeline right | `site/hybrid/` · `docs/images/site/hybrid-*.jpg` · `docs/videos/site-hybrid-*.mp4` | "this is ugly… get rid of that ugly wide dashboard… there is no elegance"; not convinced by the bridge picture or the history scroll on the right. |
-| 11 | **Brand guide v2** (written for the Hybrid) | `docs/brand.md` | Superseded by the reboot; do not treat as agreed. |
+| 11 | **Brand guide v2** (written for the Hybrid) | git history of `docs/brand.md` | Superseded by brand v3 (2026-12-02). |
 | 12 | **v4**: a few rotating historic images (John Snow first) with captions, headline top right, plain product rows | `site/v4/` · `docs/images/site/v4-hero.jpg` | Not reviewed; finished as the reboot was called. |
 | 13 | **Reboot plan** and fresh-session handoff | `reboot.md` | Agreed in outline: narrative first, then feel, two directions. |
+| 14 | **Core narrative** and lines: "Collect data, charts and insights, in one deck"; Pinterest for data as the hook | `core-narrative.md`, `lines.md` | Agreed; "Share if you want." |
+| 15 | **Two landing pages**: the original build refreshed as the home page, and the story page ("Data has always moved the world.", Uruk tablet onwards) | `site/index.md`, `site/story.md`; old builds in `archive/site-builds/` | Original "pretty brilliant… super clean"; story page kept its Bodoni |
+| 16 | **Mark and wordmark**: hand of cards, DATADECK; favicon; fan animation in nav and footer | `marks-2/`, `site/img/`, `site/js/logo.js` | "The animation is now super cool" |
+| 17 | **Flowershow site** with navbar, footer, changelog, social images, datadeck.datahub.io | `site/config.json`, `site/custom.css` | Live |
+| 18 | **Headings**: Iosevka hero (too thin), Plex Mono (no), back to Plex Sans; then the Iosevka mockup; E shipped; then Etoile headings (A) with Extended for nav and code | `iosevka/`, `brief.md` | Current: Etoile + Aile + Extended |
+| 19 | **No captions** on the story page; preference logged in the skills repo | `site/story.md`; `designing-look-and-feel/principles.md` | Done |
+| 20 | **Download page**: one big button for your platform, three build cards, notes below; Intel Mac dropped | `site/download.md`, `site/css/download.css` | "perfect job. beautiful." |
 
 Git tag `site-preview-v3` is the site as first published (Hybrid as front page). The original's own capture today: `docs/images/site/original-hero.jpg`.
 

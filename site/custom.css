@@ -1,7 +1,7 @@
 /* DataDeck site chrome: fonts, colours, the navbar and the footer.
    Page styles live in their own files, scoped to the page's wrapper:
-   /css/home.css (.dd-home, the home page) and /css/story.css (.dd-story, the story page).
-   Brand rules: docs/brand.md. Wordmark: docs/design/marks-2 (hand mark + DATADECK in Iosevka tracked caps). */
+   /css/home.css (.dd-home), /css/story.css (.dd-story), /css/download.css (.dd-dl).
+   Brand rules: docs/brand.md. Wordmark: hand mark + DATADECK in Iosevka Extended 800 tracked caps. */
 
 @import url("/css/home.css");
 @import url("/css/story.css");
