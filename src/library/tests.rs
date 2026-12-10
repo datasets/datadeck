@@ -129,7 +129,7 @@ fn fetches_title_and_thumbnail_and_discovers_downloads_without_fetching_data() {
         ]
     );
     let thumbnail = image::load_from_memory(enriched.image.as_deref().unwrap()).unwrap();
-    assert_eq!((thumbnail.width(), thumbnail.height()), (320, 160));
+    assert_eq!((thumbnail.width(), thumbnail.height()), (640, 320));
     let mut edit = draft(&original.url);
     edit.notes = "Note edited while preview loaded".into();
     let updated = db.update(&original, edit).unwrap();

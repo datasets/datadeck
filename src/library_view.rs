@@ -43,7 +43,7 @@ pub struct FoundItem {
     pub files: Vec<String>,
     /// The first non-empty line of the note.
     pub note: String,
-    /// A small PNG (at most 320 × 200).
+    /// The cached page preview or the capture's first pasted image.
     pub thumbnail: Option<Arc<Image>>,
     /// The note's first paragraph, its lines joined, for a post's text.
     pub paragraph: String,

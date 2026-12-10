@@ -165,12 +165,16 @@ fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
     limits.max_alloc = Some(64 * 1024 * 1024);
     reader.limits(limits);
     let image = reader.decode().ok()?;
+    // Wall cards use up to 960 physical pixels. A 960 px square RGBA PNG
+    // also fits the 4 MiB read limit, even with incompressible pixels.
+    let max_side = 960;
+    let image = if image.width().max(image.height()) > max_side {
+        image.thumbnail(max_side, max_side)
+    } else {
+        image
+    };
     let mut png = Cursor::new(Vec::new());
-    image
-        .thumbnail(320, 200)
-        .to_rgba8()
-        .write_to(&mut png, ImageFormat::Png)
-        .ok()?;
+    image.to_rgba8().write_to(&mut png, ImageFormat::Png).ok()?;
     Some(png.into_inner())
 }
 
