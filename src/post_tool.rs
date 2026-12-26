@@ -1,4 +1,4 @@
-//! The owner's governed post tool for Factory stories (`datopian/marketing`
+//! The owner's governed post tool for Factory stories (`datasets/marketing`
 //! `tools/post/post.mjs`). The Deck runs its dry run (`--json`) to show whether a
 //! channel's copy passes the checks and the posting rule, and, when every gate
 //! clears and the user confirms, runs it with `--post` under `dotenvx` so the tool
@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 
 pub const TOOL_PREFERENCE: &str = "post-tool";
 pub const ENV_PREFERENCE: &str = "post-tool-env";
-pub const DEFAULT_TOOL: &str = "~/src/datopian/marketing/tools/post/post.mjs";
+pub const DEFAULT_TOOL: &str = "~/src/datasets/marketing/tools/post/post.mjs";
 pub const DEFAULT_ENV: &str = "~/src/rufuspollock/secrets/.env";
 /// Output shown in the panel is cut to this many characters.
 pub const OUTPUT_CAP: usize = 4000;
@@ -644,7 +644,7 @@ mod tests {
         assert_eq!(
             paths(None, Some("  ".into()), Some(home)),
             (
-                PathBuf::from("/Users/me/src/datopian/marketing/tools/post/post.mjs"),
+                PathBuf::from("/Users/me/src/datasets/marketing/tools/post/post.mjs"),
                 PathBuf::from("/Users/me/src/rufuspollock/secrets/.env")
             )
         );

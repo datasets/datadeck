@@ -1303,7 +1303,7 @@ Environment:
 
 Preferences for Factory stories (files in ~/Library/Application Support/DataDeck):
   post-tool                The owner's post tool (default
-                           ~/src/datopian/marketing/tools/post/post.mjs)
+                           ~/src/datasets/marketing/tools/post/post.mjs)
   post-tool-env            Secrets file for dotenvx (default
                            ~/src/rufuspollock/secrets/.env)
 

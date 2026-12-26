@@ -49,7 +49,7 @@ const BODY_LABELS: [&str; 7] = [
 /// Parses a `PROMOTION.md` found in release directory `dir`. Only the six channel
 /// sections are kept; image paths resolve against `dir` (existence is not checked).
 ///
-/// The parsing follows the owner's post tool (`datopian/marketing` `tools/post/lib.mjs`)
+/// The parsing follows the owner's post tool (`datasets/marketing` `tools/post/lib.mjs`)
 /// line for line, so each caption is exactly the text the tool would post: in a
 /// section with ``` fences only the copy fence counts; in an older unfenced section
 /// everything but `approve:`/`posted:` lines, leading `title:`/`subreddit:` fields
